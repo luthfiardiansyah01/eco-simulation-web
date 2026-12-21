@@ -40,3 +40,19 @@ test('flood monitor fits a phone screen without horizontal scroll', async ({ pag
   )
   expect(overflow).toBeLessThanOrEqual(0)
 })
+
+test('observation posts, warning board and alert history follow the scenario', async ({ page }) => {
+  await page.goto('/flood')
+  const posts = page.getByRole('region', { name: 'Pos pengamatan' })
+  await expect(posts.getByRole('row')).toHaveCount(4)
+  await expect(page.getByRole('region', { name: /Papan peringatan/ })).toContainText('STATUS SUNGAI HILIR')
+  await expect(page.getByText(/Belum ada perubahan status/)).toBeVisible()
+
+  await page.getByRole('button', { name: /Banjir besar/ }).click()
+  await page.getByRole('button', { name: '4×' }).click()
+  await page.getByRole('button', { name: /Mulai/ }).first().click()
+
+  const history = page.getByRole('region', { name: 'Riwayat peringatan' })
+  await expect(history.getByRole('listitem').first()).toBeVisible({ timeout: 30_000 })
+  await expect(posts).toContainText('Hujan')
+})

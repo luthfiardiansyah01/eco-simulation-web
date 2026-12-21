@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ALERT_CONTENT,
+  alertEvents,
   alertRank,
+  isRaining,
   communityAlert,
   levelForReading,
   maxAlert,
@@ -278,5 +280,48 @@ describe('SimulatedSensorSource', () => {
     const calls = controls.mock.calls.length
     source.stop()
     expect(controls.mock.calls.length).toBe(calls)
+  })
+})
+
+describe('rain status and alert history', () => {
+  it('reports rain at or above the threshold and not below it', () => {
+    expect(isRaining(0)).toBe(false)
+    expect(isRaining(0.9)).toBe(false)
+    expect(isRaining(1)).toBe(true)
+    expect(isRaining(45)).toBe(true)
+  })
+
+  it('has no events while every post stays normal', () => {
+    const source = new SimulatedSensorSource('normal')
+    source.reset()
+    const snapshot = source.getSnapshot()
+    expect(alertEvents(snapshot!.history)).toEqual([])
+  })
+
+  it('lists level changes newest first, upstream before downstream', () => {
+    const history = { upstream: [], midstream: [], downstream: [] } as unknown as FloodSnapshot['history']
+    for (let minute = 0; minute <= 1000; minute += SIM_STEP_MIN) {
+      const readings = readingsAt('major-flood', minute)
+      for (const id of SENSOR_NODE_IDS) history[id].push(readings[id])
+    }
+    const events = alertEvents(history, 50)
+    expect(events.length).toBeGreaterThan(0)
+    for (let i = 1; i < events.length; i += 1) {
+      expect(events[i - 1].timestamp).toBeGreaterThanOrEqual(events[i].timestamp)
+    }
+    const firstUp = events.filter((e) => e.nodeId === 'upstream').at(-1)
+    const firstDown = events.filter((e) => e.nodeId === 'downstream').at(-1)
+    expect(firstUp?.from).toBe('normal')
+    expect(firstDown!.timestamp).toBeGreaterThan(firstUp!.timestamp)
+    expect(events.some((e) => e.nodeId === 'downstream' && e.to === 'awas')).toBe(true)
+  })
+
+  it('respects the limit', () => {
+    const history = { upstream: [], midstream: [], downstream: [] } as unknown as FloodSnapshot['history']
+    for (let minute = 0; minute <= 1000; minute += SIM_STEP_MIN) {
+      const readings = readingsAt('major-flood', minute)
+      for (const id of SENSOR_NODE_IDS) history[id].push(readings[id])
+    }
+    expect(alertEvents(history, 3)).toHaveLength(3)
   })
 })

@@ -30,6 +30,9 @@ export const TREND_THRESHOLD_CM_PER_H = 10
 /** Window used to estimate the trend, in simulation steps. */
 export const TREND_WINDOW_STEPS = 6
 
+/** Rainfall (mm/h) at or above which a post is reported as "Hujan". */
+export const RAIN_THRESHOLD_MMH = 1
+
 /** Newest readings kept per node. 160 steps x 5 min = 800 simulated minutes. */
 export const HISTORY_LIMIT = 160
 

@@ -666,6 +666,19 @@ const EN: Record<string, string> = {
     'Coloured dashed lines mark the downstream warning thresholds.',
   'Grafik tinggi muka air tiga simpul sepanjang skenario':
     'Chart of the water level at three nodes across the scenario',
+  'Pos pengamatan': 'Observation posts',
+  'Pos': 'Post',
+  'Tinggi muka air': 'Water level',
+  'Tinggi': 'Level',
+  'Hujan': 'Rain',
+  'Tidak hujan': 'No rain',
+  'Diperbarui: {time} (waktu simulasi)': 'Updated: {time} (simulated time)',
+  'Papan peringatan (simulasi)': 'Warning board (simulated)',
+  'Tampilan LED': 'LED display',
+  'STATUS SUNGAI HILIR': 'DOWNSTREAM RIVER STATUS',
+  'Riwayat peringatan': 'Alert history',
+  'Belum ada perubahan status. Semua pos masih Normal.':
+    'No status changes yet. All posts are still Normal.',
 }
 
 export function translate(

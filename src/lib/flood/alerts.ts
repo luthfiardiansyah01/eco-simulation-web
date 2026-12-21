@@ -1,10 +1,12 @@
-import { ALERT_ORDER, NODE_CONFIG } from './config'
+import { ALERT_ORDER, NODE_CONFIG, RAIN_THRESHOLD_MMH } from './config'
 import type {
   AlertLevel,
   FloodSnapshot,
   Forecast,
+  SensorHistory,
   SensorNodeId,
 } from './types'
+import { SENSOR_NODE_IDS } from './types'
 
 export function alertRank(level: AlertLevel): number {
   return ALERT_ORDER.indexOf(level)
@@ -93,4 +95,36 @@ export const ALERT_CONTENT: Record<AlertLevel, AlertContent> = {
     vibration: [500, 150, 500, 150, 500],
     soundRepeats: 3,
   },
+}
+
+/** Whether a post reports rain, as a plain yes/no like a rain gauge board. */
+export function isRaining(rainfallMmH: number): boolean {
+  return rainfallMmH >= RAIN_THRESHOLD_MMH
+}
+
+export type AlertEvent = {
+  timestamp: number
+  nodeId: SensorNodeId
+  from: AlertLevel
+  to: AlertLevel
+}
+
+/**
+ * Every change of alert level seen in the history, newest first. Derived from
+ * the readings, so it needs no extra state and stays correct after a reset.
+ */
+export function alertEvents(history: SensorHistory, limit = 8): AlertEvent[] {
+  const events: AlertEvent[] = []
+  for (const nodeId of SENSOR_NODE_IDS) {
+    let previous: AlertLevel = 'normal'
+    for (const reading of history[nodeId]) {
+      const level = levelForReading(nodeId, reading.waterLevelCm)
+      if (level !== previous) {
+        events.push({ timestamp: reading.timestamp, nodeId, from: previous, to: level })
+        previous = level
+      }
+    }
+  }
+  events.sort((a, b) => b.timestamp - a.timestamp)
+  return events.slice(0, limit)
 }

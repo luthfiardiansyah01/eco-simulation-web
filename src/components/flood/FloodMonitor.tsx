@@ -12,10 +12,10 @@ import { useSound } from '@/components/audio/SoundProvider'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import {
   ALERT_CONTENT,
+  alertEvents,
   alertRank,
   communityAlert,
 } from '@/lib/flood/alerts'
-import { NODE_CONFIG } from '@/lib/flood/config'
 import { forecastFromSnapshot } from '@/lib/flood/forecast'
 import { SimulatedSensorSource } from '@/lib/flood/simulated-source'
 import {
@@ -30,7 +30,10 @@ import type {
   SimulationSpeed,
   Trend,
 } from '@/lib/flood/types'
+import AlertLog from './AlertLog'
+import LedBoard from './LedBoard'
 import RiverDiagram from './RiverDiagram'
+import StationTable from './StationTable'
 import TrendChart from './TrendChart'
 import { LEVEL_COLOR, LEVEL_SYMBOL, formatDuration } from './flood-ui'
 
@@ -77,6 +80,10 @@ export default function FloodMonitor() {
     [snapshot, forecast]
   )
   const level: AlertLevel = alert?.level ?? 'normal'
+  const events = useMemo(
+    () => (snapshot ? alertEvents(snapshot.history) : []),
+    [snapshot]
+  )
 
   // Sound and vibration fire only when the level goes up, never on a refresh.
   const previousRank = useRef(0)
@@ -192,6 +199,8 @@ export default function FloodMonitor() {
       </section>
 
       <RiverDiagram snapshot={snapshot} />
+
+      <StationTable snapshot={snapshot} />
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <ForecastPanel forecast={forecast} snapshot={snapshot} />
@@ -310,28 +319,13 @@ export default function FloodMonitor() {
         </section>
       </div>
 
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <LedBoard level={level} />
+        <AlertLog events={events} />
+      </div>
+
       <TrendChart history={snapshot.history} durationMin={control.durationMin} />
 
-      {/* Plain table for screen readers and keyboard users. */}
-      <table className="sr-only">
-        <caption>{t('Pembacaan terbaru tiap simpul')}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('Simpul')}</th>
-            <th scope="col">{t('Tinggi muka air (cm)')}</th>
-            <th scope="col">{t('Curah hujan (mm/jam)')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {(['upstream', 'midstream', 'downstream'] as const).map((id) => (
-            <tr key={id}>
-              <th scope="row">{t(NODE_CONFIG[id].label)}</th>
-              <td>{snapshot.readings[id].waterLevelCm}</td>
-              <td>{snapshot.readings[id].rainfallMmH}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   )
 }

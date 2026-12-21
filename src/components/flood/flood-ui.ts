@@ -26,3 +26,14 @@ export function formatDuration(minutes: number, t: Translator): string {
   if (rest === 0) return t('{hours} jam', { hours })
   return t('{hours} jam {minutes} menit', { hours, minutes: rest })
 }
+
+const DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+
+/** Simulated clock, read in UTC so it is the same on every device. */
+export function formatSimClock(timestamp: number): string {
+  const d = new Date(timestamp)
+  const hh = String(d.getUTCHours()).padStart(2, '0')
+  const mm = String(d.getUTCMinutes()).padStart(2, '0')
+  return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${hh}.${mm}`
+}
