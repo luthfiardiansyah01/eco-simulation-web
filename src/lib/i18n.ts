@@ -707,6 +707,22 @@ const EN: Record<string, string> = {
   'Depok (tengah)': 'Depok (midstream)',
   'Pintu Air Manggarai': 'Manggarai Sluice Gate',
   'Jakarta (hilir)': 'Jakarta (downstream)',
+  'Curah hujan sekitar pos': 'Rainfall around the posts',
+  'Data hujan belum dihubungkan. Server butuh kunci WeatherAPI.':
+    'Rain data is not connected yet. The server needs a WeatherAPI key.',
+  'Memuat data hujan…': 'Loading rain data…',
+  'Data hujan tidak dapat diambil.': 'Rain data could not be retrieved.',
+  'Lokasi': 'Location',
+  'Sekarang': 'Now',
+  '{hours} jam ke depan': 'Next {hours} hours',
+  'hingga {mm} mm/jam': 'up to {mm} mm/h',
+  'peluang hujan {chance}%': '{chance}% chance of rain',
+  'Pembaruan terakhir gagal. Data di atas dari {time} WIB.':
+    'The last update failed. The data above is from {time} WIB.',
+  'Diperbarui {time} WIB.': 'Updated {time} WIB.',
+  'Ini perkiraan layanan cuaca untuk titik sekitar pos, bukan alat ukur hujan resmi, dan bukan peringatan banjir.':
+    'This is a weather service estimate for a point near the post, not an official rain gauge and not a flood warning.',
+  'Data cuaca oleh WeatherAPI.com': 'Weather data by WeatherAPI.com',
 }
 
 export function translate(

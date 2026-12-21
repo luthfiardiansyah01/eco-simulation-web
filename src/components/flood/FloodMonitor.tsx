@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useSound } from '@/components/audio/SoundProvider'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import LiveView from './LiveView'
+import RainPanel from './RainPanel'
 import SimulationView from './SimulationView'
 
 type Mode = 'simulation' | 'live'
@@ -42,6 +43,8 @@ export default function FloodMonitor() {
       </div>
 
       {mode === 'simulation' ? <SimulationView /> : <LiveView />}
+
+      <RainPanel />
     </div>
   )
 }

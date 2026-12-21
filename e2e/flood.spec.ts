@@ -112,3 +112,41 @@ test('official data mode never shows "normal" when the feed fails', async ({ pag
   await expect(banner).toContainText('Data resmi tidak dapat diambil')
   await expect(banner).toContainText('Jangan anggap sungai aman')
 })
+
+test('rain panel shows weather-service rainfall with attribution and a disclaimer', async ({ page }) => {
+  const report = (currentMm: number) => ({
+    observedAt: Date.now(),
+    currentMm,
+    condition: 'Light rain',
+    nextMaxMm: 2.5,
+    nextMaxChance: 80,
+  })
+  await page.route('**/api/flood/rain', (route) =>
+    route.fulfill({
+      json: {
+        configured: true,
+        fetchedAt: Date.now(),
+        locations: { upstream: report(1.2), midstream: report(0), downstream: null },
+      },
+    })
+  )
+  await page.goto('/flood')
+  const panel = page.getByRole('region', { name: 'Curah hujan sekitar pos' })
+  await expect(panel).toContainText('Bendung Katulampa')
+  await expect(panel).toContainText('1.2 mm')
+  await expect(panel).toContainText('peluang hujan 80%')
+  await expect(panel).toContainText('Tidak tersedia')
+  await expect(panel).toContainText('bukan alat ukur hujan resmi')
+  await expect(panel.getByRole('link', { name: /WeatherAPI.com/ })).toHaveAttribute(
+    'href',
+    'https://www.weatherapi.com/'
+  )
+})
+
+test('rain panel says so when no key is configured', async ({ page }) => {
+  await page.route('**/api/flood/rain', (route) => route.fulfill({ json: { configured: false } }))
+  await page.goto('/flood')
+  await expect(page.getByRole('region', { name: 'Curah hujan sekitar pos' })).toContainText(
+    'belum dihubungkan'
+  )
+})
