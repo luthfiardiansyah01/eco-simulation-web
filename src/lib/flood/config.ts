@@ -76,3 +76,8 @@ export const ALERT_ORDER: AlertLevel[] = ['normal', 'waspada', 'siaga', 'awas']
 
 /** Longest water level shown on the diagram scale, in cm. */
 export const DIAGRAM_MAX_LEVEL_CM = 420
+
+/** How often the live feed is polled, in milliseconds. */
+export const LIVE_POLL_MS = 60_000
+/** Live data older than this is shown as stale, never as current. */
+export const LIVE_STALE_AFTER_MS = 60 * 60_000

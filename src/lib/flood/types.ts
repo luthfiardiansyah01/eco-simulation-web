@@ -24,6 +24,16 @@ export type SensorReading = {
   /** Rainfall intensity in millimetres per hour. */
   rainfallMmH: number
   quality: SensorQuality
+  /**
+   * Official alert level reported by the data provider. Live readings carry it
+   * because real posts have their own thresholds; the simulator leaves it out
+   * and the demo thresholds in `config.ts` apply.
+   */
+  status?: AlertLevel
+  /** Yes/no rain report, when the provider gives only a weather code. */
+  raining?: boolean
+  /** `false` when the provider reports no rainfall amount, only a weather code. */
+  rainfallReported?: boolean
 }
 
 export type SensorHistory = Record<SensorNodeId, SensorReading[]>
@@ -36,6 +46,19 @@ export type FloodSnapshot = {
 }
 
 export type SensorSourceKind = 'simulated' | 'live'
+
+/**
+ * State of the live feed. `ok` is the only state in which readings may be
+ * shown as current; every other state must be shown as "no data", never as
+ * "normal".
+ */
+export type LiveFeedState = 'idle' | 'loading' | 'ok' | 'stale' | 'unconfigured' | 'error'
+
+export type LiveFeedStatus = {
+  state: LiveFeedState
+  /** Provider timestamp of the newest data, milliseconds since the Unix epoch. */
+  updatedAt: number | null
+}
 
 /**
  * Anything that can feed the flood monitor. The demo uses

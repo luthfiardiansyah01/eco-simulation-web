@@ -56,3 +56,59 @@ test('observation posts, warning board and alert history follow the scenario', a
   await expect(history.getByRole('listitem').first()).toBeVisible({ timeout: 30_000 })
   await expect(posts).toContainText('Hujan')
 })
+
+function livePayload(downstreamStatus: string) {
+  const now = Date.now()
+  const post = (waterLevelCm: number, status: string) => ({
+    waterLevelCm,
+    rainfallMmH: null,
+    raining: false,
+    status,
+  })
+  return {
+    configured: true,
+    updatedAt: now,
+    posts: {
+      upstream: post(40, 'normal'),
+      midstream: post(220, 'waspada'),
+      downstream: post(670, downstreamStatus),
+    },
+  }
+}
+
+test('official data mode explains when no source is connected', async ({ page }) => {
+  await page.route('**/api/flood/live', (route) => route.fulfill({ json: { configured: false } }))
+  await page.goto('/flood')
+  await page.getByRole('button', { name: 'Data resmi' }).click()
+  const banner = page.getByTestId('flood-alert')
+  await expect(banner).toContainText('Sumber data resmi belum dihubungkan')
+  await expect(banner).not.toContainText('Normal')
+})
+
+test('official data mode shows the provider status and post names', async ({ page }) => {
+  await page.route('**/api/flood/live', (route) => route.fulfill({ json: livePayload('siaga') }))
+  await page.goto('/flood')
+  await page.getByRole('button', { name: 'Data resmi' }).click()
+
+  await expect(page.getByTestId('flood-alert')).toContainText('Siaga')
+  const posts = page.getByRole('region', { name: 'Pos pengamatan' })
+  await expect(posts).toContainText('Bendung Katulampa')
+  await expect(posts).toContainText('Pintu Air Manggarai')
+  await expect(posts).toContainText('670 cm')
+  await expect(page.getByText('DATA RESMI', { exact: true })).toBeVisible()
+  await expect(page.getByText('DATA SIMULASI', { exact: true })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Simulasi' }).click()
+  await expect(page.getByText('DATA SIMULASI')).toBeVisible()
+})
+
+test('official data mode never shows "normal" when the feed fails', async ({ page }) => {
+  await page.route('**/api/flood/live', (route) =>
+    route.fulfill({ status: 502, json: { configured: true, error: 'upstream' } })
+  )
+  await page.goto('/flood')
+  await page.getByRole('button', { name: 'Data resmi' }).click()
+  const banner = page.getByTestId('flood-alert')
+  await expect(banner).toContainText('Data resmi tidak dapat diambil')
+  await expect(banner).toContainText('Jangan anggap sungai aman')
+})

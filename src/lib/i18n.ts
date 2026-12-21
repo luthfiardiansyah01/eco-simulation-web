@@ -679,6 +679,34 @@ const EN: Record<string, string> = {
   'Riwayat peringatan': 'Alert history',
   'Belum ada perubahan status. Semua pos masih Normal.':
     'No status changes yet. All posts are still Normal.',
+  'Sumber data': 'Data source',
+  'Simulasi': 'Simulation',
+  'Data resmi': 'Official data',
+  'DATA RESMI': 'OFFICIAL DATA',
+  'Sumber: Dinas SDA Prov. DKI Jakarta lewat BPBD DKI. Diperbarui {time} WIB.':
+    'Source: Jakarta Water Resources Agency via BPBD DKI. Updated {time} WIB.',
+  'Sumber: Dinas SDA Prov. DKI Jakarta lewat BPBD DKI.':
+    'Source: Jakarta Water Resources Agency via BPBD DKI.',
+  'Status resmi Pintu Air Manggarai': 'Official status of Manggarai Sluice Gate',
+  'Memuat data resmi…': 'Loading official data…',
+  'Sumber data resmi belum dihubungkan': 'The official data source is not connected yet',
+  'Data resmi belum diperbarui': 'Official data has not been updated',
+  'Data resmi tidak dapat diambil': 'Official data could not be retrieved',
+  'Mode ini butuh API atau izin dari Dinas SDA DKI Jakarta. Sementara itu gunakan mode Simulasi.':
+    'This mode needs an API or permission from the Jakarta Water Resources Agency. Use Simulation mode for now.',
+  'Jangan anggap sungai aman karena data tidak tampil. Pantau bpbd.jakarta.go.id/waterlevel atau hubungi 112.':
+    'Do not assume the river is safe because no data is shown. Check bpbd.jakarta.go.id/waterlevel or call 112.',
+  'VRASS meneruskan peringatan resmi dan tidak menerbitkan peringatan resmi.':
+    'VRASS relays official warnings and does not issue them.',
+  'Data terakhir: {time} (tidak terbarui)': 'Last data: {time} (not updated)',
+  'Diperbarui: {time}': 'Updated: {time}',
+  'Tidak tersedia': 'Not available',
+  'Bendung Katulampa': 'Katulampa Weir',
+  'Bogor (hulu)': 'Bogor (upstream)',
+  'Pos Depok': 'Depok Post',
+  'Depok (tengah)': 'Depok (midstream)',
+  'Pintu Air Manggarai': 'Manggarai Sluice Gate',
+  'Jakarta (hilir)': 'Jakarta (downstream)',
 }
 
 export function translate(

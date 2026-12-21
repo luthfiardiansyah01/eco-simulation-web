@@ -3,9 +3,19 @@
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import { ALERT_CONTENT, type AlertEvent } from '@/lib/flood/alerts'
 import { NODE_CONFIG } from '@/lib/flood/config'
-import { LEVEL_COLOR, LEVEL_SYMBOL, formatSimClock } from './flood-ui'
+import type { SensorNodeId } from '@/lib/flood/types'
+import { LEVEL_COLOR, LEVEL_SYMBOL, formatSimClock, formatWib } from './flood-ui'
 
-export default function AlertLog({ events }: { events: AlertEvent[] }) {
+export default function AlertLog({
+  events,
+  labels = NODE_CONFIG,
+  realTime = false,
+}: {
+  events: AlertEvent[]
+  /** Timestamps are real (shown in WIB), not the simulated clock. */
+  realTime?: boolean
+  labels?: Record<SensorNodeId, { label: string }>
+}) {
   const { t } = useI18n()
 
   return (
@@ -22,9 +32,9 @@ export default function AlertLog({ events }: { events: AlertEvent[] }) {
               key={`${event.nodeId}-${event.timestamp}`}
               className="flex flex-wrap items-baseline gap-x-2 border-t border-[var(--border-card)] pt-1.5 first:border-t-0 first:pt-0"
             >
-              <span className="text-[var(--text-muted)]">{formatSimClock(event.timestamp)}</span>
+              <span className="text-[var(--text-muted)]">{realTime ? `${formatWib(event.timestamp)} WIB` : formatSimClock(event.timestamp)}</span>
               <span className="font-semibold text-foreground">
-                {t(NODE_CONFIG[event.nodeId].label)}
+                {t(labels[event.nodeId].label)}
               </span>
               <span style={{ color: LEVEL_COLOR[event.to] }} className="font-semibold">
                 {t(ALERT_CONTENT[event.from].title)} → {LEVEL_SYMBOL[event.to]}{' '}

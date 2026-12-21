@@ -5,6 +5,7 @@ import type {
   Forecast,
   SensorHistory,
   SensorNodeId,
+  SensorReading,
 } from './types'
 import { SENSOR_NODE_IDS } from './types'
 
@@ -27,6 +28,14 @@ export function levelForReading(
   return 'normal'
 }
 
+/**
+ * The alert level of a reading: the provider's own status when it has one,
+ * otherwise the demo thresholds.
+ */
+export function levelOf(reading: SensorReading): AlertLevel {
+  return reading.status ?? levelForReading(reading.nodeId, reading.waterLevelCm)
+}
+
 export type CommunityAlert = {
   level: AlertLevel
   /** `current` when the downstream gauge already shows it, `forecast` when it is expected. */
@@ -41,10 +50,7 @@ export function communityAlert(
   snapshot: FloodSnapshot,
   forecast: Forecast
 ): CommunityAlert {
-  const current = levelForReading(
-    'downstream',
-    snapshot.readings.downstream.waterLevelCm
-  )
+  const current = levelOf(snapshot.readings.downstream)
   if (forecast.status === 'incoming') {
     const level = maxAlert(current, forecast.predictedLevel)
     return {
@@ -113,12 +119,19 @@ export type AlertEvent = {
  * Every change of alert level seen in the history, newest first. Derived from
  * the readings, so it needs no extra state and stays correct after a reset.
  */
-export function alertEvents(history: SensorHistory, limit = 8): AlertEvent[] {
+export function alertEvents(
+  history: SensorHistory,
+  limit = 8,
+  /** Live data starts mid-story, so the first reading is the baseline, not a change. */
+  baselineFromFirst = false
+): AlertEvent[] {
   const events: AlertEvent[] = []
   for (const nodeId of SENSOR_NODE_IDS) {
-    let previous: AlertLevel = 'normal'
-    for (const reading of history[nodeId]) {
-      const level = levelForReading(nodeId, reading.waterLevelCm)
+    const readings = history[nodeId]
+    let previous: AlertLevel =
+      baselineFromFirst && readings.length > 0 ? levelOf(readings[0]) : 'normal'
+    for (const reading of readings) {
+      const level = levelOf(reading)
       if (level !== previous) {
         events.push({ timestamp: reading.timestamp, nodeId, from: previous, to: level })
         previous = level

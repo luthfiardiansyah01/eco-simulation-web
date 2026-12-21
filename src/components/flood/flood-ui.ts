@@ -37,3 +37,11 @@ export function formatSimClock(timestamp: number): string {
   const mm = String(d.getUTCMinutes()).padStart(2, '0')
   return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${hh}.${mm}`
 }
+
+/** A real timestamp as HH.mm in Western Indonesia Time (UTC+7). */
+export function formatWib(timestamp: number): string {
+  const d = new Date(timestamp + 7 * 60 * 60_000)
+  const hh = String(d.getUTCHours()).padStart(2, '0')
+  const mm = String(d.getUTCMinutes()).padStart(2, '0')
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${hh}.${mm}`
+}
