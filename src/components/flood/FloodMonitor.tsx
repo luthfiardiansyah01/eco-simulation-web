@@ -159,6 +159,7 @@ export default function FloodMonitor() {
         role={alertRank(level) >= 2 ? 'alert' : 'status'}
         aria-live={alertRank(level) >= 2 ? 'assertive' : 'polite'}
         aria-label={t('Peringatan untuk sekolah dan komunitas hilir')}
+        data-testid="flood-alert"
         className="eco-card p-5"
         style={{ borderColor: color, boxShadow: `0 0 0 1px ${color} inset` }}
       >
