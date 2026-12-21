@@ -127,6 +127,12 @@ export default function Home() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
             <SoundLink
+              href="/flood"
+              className="badge badge-teal text-[10px] transition-opacity hover:opacity-80"
+            >
+              {t('🌊 Pantau Banjir')}
+            </SoundLink>
+            <SoundLink
               href="/leaderboard"
               className="badge badge-amber text-[10px] transition-opacity hover:opacity-80"
             >

@@ -576,6 +576,96 @@ const EN: Record<string, string> = {
   'Kebijakan Privasi — VRASS': 'Privacy Policy — VRASS',
   'Privacy Policy for VRASS River Awareness Simulation System':
     'Privacy Policy for VRASS River Awareness Simulation System',
+
+  // Flood monitor (simulated demo)
+  '🌊 Pantau Banjir': '🌊 Flood Monitor',
+  'Pantau Banjir': 'Flood Monitor',
+  'Pantau Banjir Hulu-Hilir': 'Upstream-Downstream Flood Monitor',
+  'Lihat bagaimana kenaikan air di hulu merambat ke hilir dan kapan sekolah serta komunitas perlu bersiap.':
+    'See how a rise in water upstream travels downstream and when schools and communities need to get ready.',
+  'DATA SIMULASI': 'SIMULATED DATA',
+  'Angka, jeda, dan ambang peringatan pada demo ini hanya contoh, bukan data sungai sebenarnya.':
+    'The numbers, delays, and warning thresholds in this demo are examples, not real river data.',
+  'Peringatan untuk sekolah dan komunitas hilir':
+    'Alert for downstream schools and communities',
+  'Berdasarkan prakiraan': 'Based on the forecast',
+  'Berdasarkan pembacaan hilir': 'Based on the downstream reading',
+  'Waspada': 'Watch',
+  'Siaga': 'Prepare',
+  'Awas': 'Danger',
+  'Kondisi sungai aman. Tidak ada tindakan khusus.':
+    'The river is safe. No special action is needed.',
+  'Muka air mulai naik. Pantau informasi terbaru dan siapkan tas darurat.':
+    'The water level is starting to rise. Follow the latest information and prepare an emergency bag.',
+  'Bersiap mengungsi. Pindahkan barang penting ke tempat tinggi dan siapkan pendamping bagi lansia dan penyandang disabilitas.':
+    'Get ready to evacuate. Move valuables to higher ground and arrange helpers for older people and people with disabilities.',
+  'Segera menuju titik evakuasi. Dahulukan lansia, anak-anak, dan penyandang disabilitas.':
+    'Head to the evacuation point now. Help older people, children, and people with disabilities first.',
+  'Ini simulasi untuk pembelajaran. VRASS meneruskan peringatan resmi dan tidak menerbitkan peringatan resmi.':
+    'This is a simulation for learning. VRASS relays official warnings and does not issue them.',
+  'Kontrol simulasi': 'Simulation controls',
+  'Skenario': 'Scenario',
+  'Hujan di hulu': 'Rain upstream',
+  'Banjir besar': 'Major flood',
+  'Gerimis ringan di hulu. Sungai tetap aman.':
+    'Light drizzle upstream. The river stays safe.',
+  'Hujan deras 2 jam di hulu. Hilir naik hingga Waspada.':
+    'Two hours of heavy rain upstream. Downstream rises to Watch.',
+  'Hujan sangat deras berkepanjangan. Hilir mencapai Awas.':
+    'Prolonged very heavy rain. Downstream reaches Danger.',
+  '⏸ Jeda': '⏸ Pause',
+  '▶ Lanjut': '▶ Resume',
+  '↺ Ulang': '↺ Restart',
+  'Kecepatan': 'Speed',
+  'Kemajuan skenario': 'Scenario progress',
+  'Skenario selesai. Pilih Ulang atau skenario lain.':
+    'Scenario finished. Choose Restart or another scenario.',
+  'Waktu simulasi: {elapsed} dari {total}': 'Simulated time: {elapsed} of {total}',
+  '📳 Getaran aktif': '📳 Vibration on',
+  '📳 Getaran nonaktif': '📳 Vibration off',
+  'Uji getaran': 'Test vibration',
+  'Suara mengikuti pengaturan volume.': 'Sound follows the volume setting.',
+  'Pembacaan terbaru tiap simpul': 'Latest reading of each node',
+  'Simpul': 'Node',
+  'Tinggi muka air (cm)': 'Water level (cm)',
+  'Curah hujan (mm/jam)': 'Rainfall (mm/h)',
+  'Simpul Hulu': 'Upstream Node',
+  'Simpul Tengah': 'Midstream Node',
+  'Simpul Hilir': 'Downstream Node',
+  'Bogor': 'Bogor',
+  'Antara hulu dan hilir': 'Between upstream and downstream',
+  'Jakarta': 'Jakarta',
+  'Prakiraan simpul hilir': 'Downstream forecast',
+  'Model demo': 'Demo model',
+  'Belum ada kenaikan berarti di hulu. Tidak ada kiriman air yang perlu diwaspadai.':
+    'No significant rise upstream yet. No incoming water to watch for.',
+  'Kenaikan dari hulu diperkirakan tiba di hilir dalam':
+    'The rise from upstream is expected to reach downstream in',
+  'Puncak di hilir (perkiraan)': 'Downstream peak (estimate)',
+  'Level yang diperkirakan': 'Expected level',
+  'Tren di hulu': 'Upstream trend',
+  'Tinggi di hulu': 'Upstream level',
+  'Naik': 'Rising',
+  'Turun': 'Falling',
+  'Stabil': 'Steady',
+  'jam': 'h',
+  'Kenaikan dari hulu sudah tiba di hilir. Ikuti pembacaan simpul hilir.':
+    'The rise from upstream has reached downstream. Follow the downstream reading.',
+  'Prakiraan memakai model jeda sederhana. Model terlatih menyusul setelah ada data sensor nyata.':
+    'The forecast uses a simple lag model. A trained model comes once real sensor data exists.',
+  'Aliran sungai dari hulu ke hilir': 'River flow from upstream to downstream',
+  'Hulu → Hilir': 'Upstream → Downstream',
+  'Diagram tinggi muka air tiga simpul sungai':
+    'Diagram of the water level at three river nodes',
+  'Jeda ±{duration}': 'Delay ±{duration}',
+  '{minutes} menit': '{minutes} min',
+  '{hours} jam': '{hours} h',
+  '{hours} jam {minutes} menit': '{hours} h {minutes} min',
+  'Tren tinggi muka air': 'Water level trend',
+  'Garis putus-putus berwarna menandai ambang peringatan simpul hilir.':
+    'Coloured dashed lines mark the downstream warning thresholds.',
+  'Grafik tinggi muka air tiga simpul sepanjang skenario':
+    'Chart of the water level at three nodes across the scenario',
 }
 
 export function translate(
