@@ -35,7 +35,13 @@ import RiverDiagram from './RiverDiagram'
 import StationTable from './StationTable'
 import { useAlertSignals } from './use-alert-signals'
 import TrendChart from './TrendChart'
-import { LEVEL_COLOR, LEVEL_SYMBOL, formatDuration } from './flood-ui'
+import {
+  LEVEL_COLOR,
+  LEVEL_SYMBOL,
+  formatDuration,
+  simClockLabel,
+  useClientStartMs,
+} from './flood-ui'
 
 const SPEEDS: SimulationSpeed[] = [1, 2, 4]
 
@@ -54,6 +60,7 @@ export default function SimulationView() {
   const { play } = useSound()
   const [source] = useState(() => new SimulatedSensorSource('upstream-rain'))
   const [vibrationOn, setVibrationOn] = useState(true)
+  const clockStartMs = useClientStartMs()
 
   const snapshot = useSyncExternalStore(
     useCallback((onChange: () => void) => source.subscribe(onChange), [source]),
@@ -167,9 +174,31 @@ export default function SimulationView() {
         </p>
       </section>
 
+      {control.elapsedMin === 0 && !control.running && (
+        <section
+          role="status"
+          data-testid="scenario-hint"
+          className="eco-card flex flex-wrap items-center gap-3 p-3"
+          style={{ borderColor: 'var(--accent-teal)' }}
+        >
+          <p className="min-w-0 flex-1 text-sm text-foreground">
+            {t('Skenario "{name}" sudah dipilih tetapi belum berjalan. Hujan dan kenaikan air baru muncul setelah simulasi dimulai.', {
+              name: t(SCENARIO_COPY[control.scenarioId].title),
+            })}
+          </p>
+          <button type="button" onClick={handleStart} className="eco-btn-primary px-4 py-2 text-sm">
+            {t('▶ Mulai skenario ini')}
+          </button>
+        </section>
+      )}
+
       <RiverDiagram snapshot={snapshot} />
 
-      <StationTable snapshot={snapshot} />
+      <StationTable
+        snapshot={snapshot}
+        clock={simClockLabel(snapshot.timestamp, clockStartMs)}
+        simulated
+      />
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <ForecastPanel forecast={forecast} snapshot={snapshot} />
@@ -290,7 +319,10 @@ export default function SimulationView() {
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <LedBoard level={level} />
-        <AlertLog events={events} />
+        <AlertLog
+          events={events}
+          formatTime={(timestamp) => simClockLabel(timestamp, clockStartMs)}
+        />
       </div>
 
       <TrendChart history={snapshot.history} durationMin={control.durationMin} />

@@ -1,11 +1,12 @@
 'use client'
 
+import { useState } from 'react'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import { ALERT_CONTENT, isRaining, levelOf } from '@/lib/flood/alerts'
 import { NODE_CONFIG } from '@/lib/flood/config'
 import type { FloodSnapshot, SensorNodeId } from '@/lib/flood/types'
 import { SENSOR_NODE_IDS } from '@/lib/flood/types'
-import { LEVEL_COLOR, LEVEL_SYMBOL, formatSimClock } from './flood-ui'
+import { LEVEL_COLOR, LEVEL_SYMBOL } from './flood-ui'
 
 /**
  * Observation posts in one table: water level, rain and status per post,
@@ -17,17 +18,21 @@ export default function StationTable({
   snapshot,
   labels = NODE_CONFIG,
   clock,
+  simulated = false,
   stale = false,
 }: {
   snapshot: FloodSnapshot
   /** Post names; the demo node names by default. */
   labels?: Labels
-  /** Time label for live data; the simulated clock by default. */
+  /** Time label of the newest reading. */
   clock?: string
+  /** The clock belongs to a simulation and is labelled as such. */
+  simulated?: boolean
   /** True when the readings are old or the feed failed. */
   stale?: boolean
 }) {
   const { t } = useI18n()
+  const [helpOpen, setHelpOpen] = useState(false)
 
   return (
     <section className="eco-card p-4" aria-label={t('Pos pengamatan')}>
@@ -36,11 +41,9 @@ export default function StationTable({
         <span className="text-[11px] text-[var(--text-muted)]">
           {stale
             ? t('Data terakhir: {time} (tidak terbarui)', { time: clock ?? '-' })
-            : clock !== undefined
-              ? t('Diperbarui: {time}', { time: clock })
-              : t('Diperbarui: {time} (waktu simulasi)', {
-                  time: formatSimClock(snapshot.timestamp),
-                })}
+            : simulated
+              ? t('Diperbarui: {time} (waktu simulasi)', { time: clock ?? '—' })
+              : t('Diperbarui: {time}', { time: clock ?? '—' })}
         </span>
       </div>
 
@@ -51,7 +54,22 @@ export default function StationTable({
             <tr className="text-[var(--text-muted)]">
               <th scope="col" className="py-1.5 pr-1.5 font-semibold">{t('Pos')}</th>
               <th scope="col" className="py-1.5 pr-1.5 font-semibold">{t('Tinggi')}</th>
-              <th scope="col" className="py-1.5 pr-1.5 font-semibold">{t('Hujan')}</th>
+              <th scope="col" className="py-1.5 pr-1.5 font-semibold">
+                {simulated ? (
+                  <button
+                    type="button"
+                    aria-expanded={helpOpen}
+                    aria-controls="rain-help"
+                    onClick={() => setHelpOpen((open) => !open)}
+                    className="inline-flex items-center gap-1 font-semibold underline decoration-dotted underline-offset-2"
+                  >
+                    {t('Hujan (simulasi)')}
+                    <span aria-hidden="true">{helpOpen ? '▴' : 'ⓘ'}</span>
+                  </button>
+                ) : (
+                  t('Hujan')
+                )}
+              </th>
               <th scope="col" className="py-1.5 font-semibold">{t('Status')}</th>
             </tr>
           </thead>
@@ -94,6 +112,14 @@ export default function StationTable({
             })}
           </tbody>
         </table>
+        {simulated && helpOpen && (
+          <p
+            id="rain-help"
+            className="mt-2 rounded-lg bg-[var(--surface-muted)] p-2 text-[11px] text-[var(--text-secondary)]"
+          >
+            {t('Hujan di sini bagian dari skenario simulasi, bukan pengukuran. Awan hujan bergerak dari hulu ke hilir dengan jeda sekitar 1 jam ke Depok dan 2 jam ke Manggarai, dan hujan bisa berhenti padahal air masih naik menuju hilir. Hujan nyata ada di panel Curah hujan sekitar pos.')}
+          </p>
+        )}
       </div>
     </section>
   )

@@ -134,7 +134,11 @@ export default function LiveView() {
           {known && (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <LedBoard level={level} />
-              <AlertLog events={events} labels={LIVE_POST_LABELS} realTime />
+              <AlertLog
+                events={events}
+                labels={LIVE_POST_LABELS}
+                formatTime={(timestamp) => `${formatWib(timestamp)} WIB`}
+              />
             </div>
           )}
         </>
