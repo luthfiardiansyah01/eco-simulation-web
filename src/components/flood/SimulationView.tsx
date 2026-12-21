@@ -174,6 +174,24 @@ export default function SimulationView() {
         </p>
       </section>
 
+      {control.elapsedMin === 0 && !control.running && (
+        <section
+          role="status"
+          data-testid="scenario-hint"
+          className="eco-card flex flex-wrap items-center gap-3 p-3"
+          style={{ borderColor: 'var(--accent-teal)' }}
+        >
+          <p className="min-w-0 flex-1 text-sm text-foreground">
+            {t('Skenario "{name}" sudah dipilih tetapi belum berjalan. Hujan dan kenaikan air baru muncul setelah simulasi dimulai.', {
+              name: t(SCENARIO_COPY[control.scenarioId].title),
+            })}
+          </p>
+          <button type="button" onClick={handleStart} className="eco-btn-primary px-4 py-2 text-sm">
+            {t('▶ Mulai skenario ini')}
+          </button>
+        </section>
+      )}
+
       <RiverDiagram snapshot={snapshot} />
 
       <StationTable

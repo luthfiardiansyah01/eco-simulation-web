@@ -723,6 +723,12 @@ const EN: Record<string, string> = {
   'Ini perkiraan layanan cuaca untuk titik sekitar pos, bukan alat ukur hujan resmi, dan bukan peringatan banjir.':
     'This is a weather service estimate for a point near the post, not an official rain gauge and not a flood warning.',
   'Data cuaca oleh WeatherAPI.com': 'Weather data by WeatherAPI.com',
+  'Hujan (simulasi)': 'Rain (simulated)',
+  'Hujan di sini bagian dari skenario simulasi, bukan pengukuran. Awan hujan bergerak dari hulu ke hilir dengan jeda sekitar 1 jam ke Depok dan 2 jam ke Manggarai, dan hujan bisa berhenti padahal air masih naik menuju hilir. Hujan nyata ada di panel Curah hujan sekitar pos.':
+    'The rain here is part of the simulated scenario, not a measurement. Rain clouds move from upstream to downstream with a delay of about 1 hour to Depok and 2 hours to Manggarai, and the rain can stop while the water is still rising toward downstream. Real rain is in the Rainfall around the posts panel.',
+  'Skenario "{name}" sudah dipilih tetapi belum berjalan. Hujan dan kenaikan air baru muncul setelah simulasi dimulai.':
+    'Scenario "{name}" is selected but not running. Rain and rising water only appear once the simulation starts.',
+  '▶ Mulai skenario ini': '▶ Start this scenario',
 }
 
 export function translate(

@@ -161,3 +161,24 @@ test('simulation clock starts at the current date, not a fixed old one', async (
   await expect(posts).toContainText(today)
   await expect(posts).not.toContainText('5 Des')
 })
+
+test('a chosen scenario shows a start hint, and the rain label explains itself', async ({ page }) => {
+  await page.goto('/flood')
+  await page.getByRole('button', { name: /Banjir besar/ }).click()
+
+  const hint = page.getByTestId('scenario-hint')
+  await expect(hint).toContainText('Banjir besar')
+  await expect(hint).toContainText('belum berjalan')
+
+  const toggle = page.getByRole('button', { name: /Hujan \(simulasi\)/ })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#rain-help')).toContainText('bukan pengukuran')
+  await toggle.click()
+  await expect(page.locator('#rain-help')).toHaveCount(0)
+
+  await hint.getByRole('button', { name: /Mulai skenario ini/ }).click()
+  await expect(hint).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Jeda/ })).toBeVisible()
+})
