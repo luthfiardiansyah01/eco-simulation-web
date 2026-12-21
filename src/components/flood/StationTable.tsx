@@ -5,7 +5,7 @@ import { ALERT_CONTENT, isRaining, levelOf } from '@/lib/flood/alerts'
 import { NODE_CONFIG } from '@/lib/flood/config'
 import type { FloodSnapshot, SensorNodeId } from '@/lib/flood/types'
 import { SENSOR_NODE_IDS } from '@/lib/flood/types'
-import { LEVEL_COLOR, LEVEL_SYMBOL, formatSimClock } from './flood-ui'
+import { LEVEL_COLOR, LEVEL_SYMBOL } from './flood-ui'
 
 /**
  * Observation posts in one table: water level, rain and status per post,
@@ -17,13 +17,16 @@ export default function StationTable({
   snapshot,
   labels = NODE_CONFIG,
   clock,
+  simulated = false,
   stale = false,
 }: {
   snapshot: FloodSnapshot
   /** Post names; the demo node names by default. */
   labels?: Labels
-  /** Time label for live data; the simulated clock by default. */
+  /** Time label of the newest reading. */
   clock?: string
+  /** The clock belongs to a simulation and is labelled as such. */
+  simulated?: boolean
   /** True when the readings are old or the feed failed. */
   stale?: boolean
 }) {
@@ -36,11 +39,9 @@ export default function StationTable({
         <span className="text-[11px] text-[var(--text-muted)]">
           {stale
             ? t('Data terakhir: {time} (tidak terbarui)', { time: clock ?? '-' })
-            : clock !== undefined
-              ? t('Diperbarui: {time}', { time: clock })
-              : t('Diperbarui: {time} (waktu simulasi)', {
-                  time: formatSimClock(snapshot.timestamp),
-                })}
+            : simulated
+              ? t('Diperbarui: {time} (waktu simulasi)', { time: clock ?? '—' })
+              : t('Diperbarui: {time}', { time: clock ?? '—' })}
         </span>
       </div>
 

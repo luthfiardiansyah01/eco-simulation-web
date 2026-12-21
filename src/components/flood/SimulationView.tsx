@@ -35,7 +35,13 @@ import RiverDiagram from './RiverDiagram'
 import StationTable from './StationTable'
 import { useAlertSignals } from './use-alert-signals'
 import TrendChart from './TrendChart'
-import { LEVEL_COLOR, LEVEL_SYMBOL, formatDuration } from './flood-ui'
+import {
+  LEVEL_COLOR,
+  LEVEL_SYMBOL,
+  formatDuration,
+  simClockLabel,
+  useClientStartMs,
+} from './flood-ui'
 
 const SPEEDS: SimulationSpeed[] = [1, 2, 4]
 
@@ -54,6 +60,7 @@ export default function SimulationView() {
   const { play } = useSound()
   const [source] = useState(() => new SimulatedSensorSource('upstream-rain'))
   const [vibrationOn, setVibrationOn] = useState(true)
+  const clockStartMs = useClientStartMs()
 
   const snapshot = useSyncExternalStore(
     useCallback((onChange: () => void) => source.subscribe(onChange), [source]),
@@ -169,7 +176,11 @@ export default function SimulationView() {
 
       <RiverDiagram snapshot={snapshot} />
 
-      <StationTable snapshot={snapshot} />
+      <StationTable
+        snapshot={snapshot}
+        clock={simClockLabel(snapshot.timestamp, clockStartMs)}
+        simulated
+      />
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <ForecastPanel forecast={forecast} snapshot={snapshot} />
@@ -290,7 +301,10 @@ export default function SimulationView() {
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <LedBoard level={level} />
-        <AlertLog events={events} />
+        <AlertLog
+          events={events}
+          formatTime={(timestamp) => simClockLabel(timestamp, clockStartMs)}
+        />
       </div>
 
       <TrendChart history={snapshot.history} durationMin={control.durationMin} />

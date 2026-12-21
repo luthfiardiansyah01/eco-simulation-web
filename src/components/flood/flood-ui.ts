@@ -1,4 +1,6 @@
+import { useSyncExternalStore } from 'react'
 import type { Translator } from '@/lib/i18n'
+import { SIM_EPOCH_MS } from '@/lib/flood/config'
 import type { AlertLevel } from '@/lib/flood/types'
 
 export const LEVEL_COLOR: Record<AlertLevel, string> = {
@@ -29,13 +31,41 @@ export function formatDuration(minutes: number, t: Translator): string {
 
 const DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+const WIB_OFFSET_MS = 7 * 60 * 60_000
 
-/** Simulated clock, read in UTC so it is the same on every device. */
-export function formatSimClock(timestamp: number): string {
-  const d = new Date(timestamp)
+/** Day, date and time in WIB, e.g. "Sen 21 Des, 15.25". */
+export function formatWibFull(timestamp: number): string {
+  const d = new Date(timestamp + WIB_OFFSET_MS)
   const hh = String(d.getUTCHours()).padStart(2, '0')
   const mm = String(d.getUTCMinutes()).padStart(2, '0')
   return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${hh}.${mm}`
+}
+
+/**
+ * The simulation runs on a virtual clock. To the reader it starts at the
+ * moment the page was opened and moves forward with the simulation, so the
+ * demo never shows an old date.
+ */
+export function simClockLabel(
+  virtualTimestamp: number,
+  clockStartMs: number | null
+): string {
+  if (clockStartMs === null) return '—'
+  return `${formatWibFull(clockStartMs + (virtualTimestamp - SIM_EPOCH_MS))} WIB`
+}
+
+let clientStartMs: number | null = null
+
+/**
+ * The time this page was opened, read on the client only. The server render
+ * gets `null`, so the text never differs between server and browser.
+ */
+export function useClientStartMs(): number | null {
+  return useSyncExternalStore(
+    () => () => {},
+    () => (clientStartMs ??= Date.now()),
+    () => null
+  )
 }
 
 /** A real timestamp as HH.mm in Western Indonesia Time (UTC+7). */
