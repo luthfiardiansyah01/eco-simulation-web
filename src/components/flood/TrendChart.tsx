@@ -61,11 +61,17 @@ export default function TrendChart({
         {t('Garis putus-putus berwarna menandai ambang peringatan simpul hilir.')}
       </p>
 
+      <div
+        className="overflow-x-auto"
+        tabIndex={0}
+        role="group"
+        aria-label={t('Grafik tren, geser ke samping untuk melihat seluruhnya')}
+      >
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={t('Grafik tinggi muka air tiga simpul sepanjang skenario')}
-        className="h-auto w-full"
+        className="h-auto w-full min-w-[640px]"
       >
         {levelTicks.map((value) => (
           <g key={value}>
@@ -81,14 +87,14 @@ export default function TrendChart({
               x={PAD.left - 6}
               y={y(value) + 4}
               textAnchor="end"
-              fontSize="10"
+              fontSize="12"
               fill="var(--text-muted)"
             >
               {value}
             </text>
           </g>
         ))}
-        <text x={4} y={PAD.top + 8} fontSize="10" fill="var(--text-muted)">
+        <text x={4} y={PAD.top + 8} fontSize="12" fill="var(--text-muted)">
           cm
         </text>
 
@@ -100,7 +106,7 @@ export default function TrendChart({
               x={px}
               y={H - 12}
               textAnchor="middle"
-              fontSize="10"
+              fontSize="12"
               fill="var(--text-muted)"
             >
               {`${minute / 60} ${t('jam')}`}
@@ -129,7 +135,7 @@ export default function TrendChart({
             <text
               x={W - PAD.right + 4}
               y={y(value) + 3}
-              fontSize="10"
+              fontSize="12"
               fill={LEVEL_COLOR[name]}
             >
               {name === 'waspada'
@@ -162,6 +168,7 @@ export default function TrendChart({
           )
         })}
       </svg>
+      </div>
 
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[var(--text-secondary)]">
         {SENSOR_NODE_IDS.map((id) => {

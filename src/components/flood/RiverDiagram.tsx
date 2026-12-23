@@ -51,11 +51,17 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
         </span>
       </div>
 
+      <div
+        className="overflow-x-auto"
+        tabIndex={0}
+        role="group"
+        aria-label={t('Diagram sungai, geser ke samping untuk melihat seluruhnya')}
+      >
       <svg
         viewBox="0 0 720 320"
         role="img"
         aria-label={`${t('Diagram tinggi muka air tiga simpul sungai')}. ${summary}`}
-        className="h-auto w-full"
+        className="h-auto w-full min-w-[640px]"
       >
         {/* River band and flow arrows */}
         <path
@@ -148,7 +154,7 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
                   <text
                     x={x + GAUGE_WIDTH / 2 + 10}
                     y={levelToY(value) + 4}
-                    fontSize="10"
+                    fontSize="12"
                     fill={LEVEL_COLOR[name]}
                   >
                     {name === 'waspada'
@@ -187,7 +193,7 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
                 x={x}
                 y={labelY + 17}
                 textAnchor="middle"
-                fontSize="11"
+                fontSize="12"
                 fill="var(--text-muted)"
               >
                 {t(config.place)}
@@ -196,7 +202,7 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
                 x={x}
                 y={labelY + 35}
                 textAnchor="middle"
-                fontSize="12"
+                fontSize="13"
                 fill="var(--text-secondary)"
               >
                 {`🌧 ${reading.rainfallMmH} mm/${t('jam')}`}
@@ -205,6 +211,7 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
           )
         })}
       </svg>
+      </div>
     </div>
   )
 }

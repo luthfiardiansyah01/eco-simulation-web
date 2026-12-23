@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
 import type { Translator } from '@/lib/i18n'
 import { SIM_EPOCH_MS } from '@/lib/flood/config'
 import type { AlertLevel } from '@/lib/flood/types'
@@ -54,16 +54,16 @@ export function simClockLabel(
   return `${formatWibFull(clockStartMs + (virtualTimestamp - SIM_EPOCH_MS))} WIB`
 }
 
-let clientStartMs: number | null = null
-
 /**
- * The time this page was opened, read on the client only. The server render
- * gets `null`, so the text never differs between server and browser.
+ * The time this component was mounted, read on the client only. The server
+ * render gets `null`, so the text never differs between server and browser.
+ * It is per mount, so coming back to the page later starts from "now" again.
  */
 export function useClientStartMs(): number | null {
+  const startRef = useRef<number | null>(null)
   return useSyncExternalStore(
     () => () => {},
-    () => (clientStartMs ??= Date.now()),
+    () => (startRef.current ??= Date.now()),
     () => null
   )
 }
