@@ -11,6 +11,25 @@ export default function AuthButton() {
   const { play } = useSound()
   const { t } = useI18n()
   const [user, setUser] = useState<User | null>(null)
+  const [profile, setProfile] = useState<{ id: string; username: string; role: string } | null>(null)
+  const userId = user?.id
+
+  // The pseudonym, not the email, is what a shared screen should show.
+  useEffect(() => {
+    if (!userId) return
+    let cancelled = false
+    async function load() {
+      const { data } = await createClient()
+        .from('profiles')
+        .select('username, role')
+        .eq('id', userId)
+        .maybeSingle()
+      if (!cancelled && data) setProfile({ id: userId!, username: data.username, role: data.role })
+    }
+    void load().catch(() => {})
+    return () => { cancelled = true }
+  }, [userId])
+  const own = profile && profile.id === userId ? profile : null
 
   useEffect(() => {
     const supabase = createClient()
@@ -33,8 +52,13 @@ export default function AuthButton() {
       <div className="flex items-center gap-2">
         <SoundLink href="/profile" className="flex items-center gap-1.5 badge badge-green hover:opacity-80 transition-opacity">
           <span>🌿</span>
-          <span>{user.email?.split('@')[0]}</span>
+          <span>{own?.username ?? t('Akun')}</span>
         </SoundLink>
+        {own?.role === 'teacher' && (
+          <SoundLink href="/teacher" className="badge badge-amber hover:opacity-80 transition-opacity">
+            {t('Area guru')}
+          </SoundLink>
+        )}
         <button onClick={handleSignOut} className="badge badge-gray hover:badge-red transition-colors text-[10px]">
           {t('Keluar')}
         </button>

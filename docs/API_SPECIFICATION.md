@@ -39,6 +39,23 @@ Query `code`, or `token_hash` with `type`, optional `next`. Verifies an email or
 
 `/auth/recovery` is a client page, not an API.
 
+## POST `/api/student/login`
+
+Body `{ "code", "number", "pin" }`. Same-origin only. Checks the PIN with `verify_student_pin`, then creates the session with a one-time token. Sets the auth cookies.
+
+| Status | Body |
+|---|---|
+| 200 | `{ "ok": true }` |
+| 400, 401, 403 | `{ "error": "invalid" }` |
+| 429 | `{ "error": "locked" }` (five wrong PINs, 15 minutes) |
+| 503 | `{ "error": "unavailable" }` |
+
+## POST `/api/teacher/students`
+
+Body `{ "classId", "aliases": string[] }` with 1 to 40 aliases. Same-origin, signed-in teacher who owns the class. Returns `{ "students": [{ "alias", "number", "pin" }], "requested" }`; PINs are returned only here and by a reset. Errors: 400 `invalid`, 401 or 403 `forbidden`, 503 `unavailable`.
+
+Both routes need `SUPABASE_SERVICE_ROLE_KEY` on the server.
+
 # Supabase Auth used by the app
 
 `signUp`, `signInWithPassword`, `signOut`, `getUser`, `getClaims`, `getSession`, `setSession`, `resetPasswordForEmail`, `verifyOtp`, `exchangeCodeForSession`, `updateUser`.
@@ -86,6 +103,19 @@ Returns `{ "outcome": "...", "progress": <user_progress row or null> }`. The ser
 
 Takes no parameters. Grants every achievement the caller has earned according to stored progress and completed missions, and returns the newly granted ids as a JSON array. Error: `28000`.
 
+## Student account functions
+
+| Function | Caller | Returns |
+|---|---|---|
+| `register_student(p_teacher_id, p_class_id, p_student_id, p_alias)` | server key only | `{ number, pin }`; at most 50 per class |
+| `verify_student_pin(p_code, p_number, p_pin)` | server key only | `{ status: ok, invalid or locked, student_id }` |
+| `reset_student_pin(p_student_id)` | the class teacher | new PIN |
+| `delete_student(p_student_id)` | the class teacher | nothing; deletes the account and its data |
+| `teaches_account(p_student_id)` | signed in | whether the caller manages the account |
+| `set_student_pin(p_student_id)` | internal | |
+
+`join_class` and `remove_class_member` refuse issued accounts, and `delete_my_account` refuses a teacher who still has some.
+
 ## Other functions
 
 | Function | Caller | Returns | Notes and errors |
@@ -99,11 +129,10 @@ Takes no parameters. Grants every achievement the caller has earned according to
 | `get_leaderboard(p_limit)` | **closed to clients** by `20261223000000` | ranking rows | Adapter remains, unused by any page |
 | `replay_mission(...)`, `random_pseudonym()`, `handle_new_user()` | internal | | Not callable by clients |
 
-No screen calls `create_class`, `join_class` or `remove_class_member` yet.
+The teacher screen calls `create_class` and `remove_class_member`. No screen calls `join_class` yet.
 
 # Proposed (not built, no signatures defined)
 
-- Create student accounts for a class (needs a server-side secret key).
 - Assign missions and read class reports.
 - Read-only aggregated statistics for viewers.
 

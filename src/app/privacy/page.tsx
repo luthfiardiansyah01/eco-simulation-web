@@ -42,6 +42,7 @@ export default async function PrivacyPage() {
             <ul className="mt-2 space-y-1 list-disc list-inside">
               <li>{t('Alamat email saat registrasi akun. Nama pengguna dibuat acak, bukan dari email atau nama asli')}</li>
               <li>{t('Data progres permainan (misi selesai, poin riset, pencapaian), riwayat percobaan misi (aksi yang dipilih, hasil, dan lama bermain), jawaban kuis, dan tulisan refleksi, yang bisa dilihat guru kelas yang kamu ikuti')}</li>
+              <li>{t('Untuk akun siswa buatan guru: nama panggilan atau nomor absen yang diisi guru, hanya terlihat oleh guru itu. Akun ini tidak memakai email asli')}</li>
               <li>{t('Preferensi pengaturan aplikasi (volume, bahasa, notifikasi)')}</li>
             </ul>
           </section>

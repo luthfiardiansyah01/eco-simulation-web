@@ -33,6 +33,7 @@ erDiagram
 | `classes` | `id`, `school_id`, `teacher_id`, `name`, `created_at` | |
 | `class_codes` | `class_id`, `code` unique | Separate so only the teacher can read it |
 | `class_members` | `class_id`, `student_id`, `joined_at` | |
+| `student_accounts` | `student_id`, `class_id`, `number` (unique in class), `alias`, `pin_salt`, `pin_hash`, `failed_attempts`, `locked_until` | Accounts issued by a teacher |
 | `user_progress` | `user_id`, `region_id` (unique together), `current_level`, `completed_levels[]`, `research_points`, `unlocked_items[]`, `updated_at` | `unlocked_items` is never filled |
 | `mission_results` | `user_id`, `region_id`, `level` (unique together), final metrics, `research_points_earned`, `completed_at` | Latest result only; overwritten on replay |
 | `mission_attempts` | `(user_id, id)` key, `region_id`, `level`, `difficulty`, `outcome`, `actions[]`, `final_state`, `duration_seconds`, `created_at` | `outcome`: `completed`, `failed`, `abandoned`. Duration is reported by the client |
@@ -62,6 +63,7 @@ Row level security is enabled on every table above.
 | `schools` | Profiles assigned to that school |
 | `classes` | Its teacher and its members |
 | `class_codes` | Its teacher |
+| `student_accounts` | Its class teacher, without the salt and hash |
 | `class_members` | The member, and the class teacher |
 
 Teacher access requires both owning the class and still having the `teacher` role. `viewer` and `admin` have no extra access.
@@ -86,6 +88,7 @@ Apply in file name order.
 | `20261225000000_mission_attempts.sql` | Attempt history and replay. Apply **after** the matching app version is deployed |
 | `20261226000000_quiz_reflection.sql` | Quiz answers, scores and reflections |
 | `20261227000000_server_achievements.sql` | Server-granted achievements; removes client inserts. Apply **after** the matching app version is deployed |
+| `20261228000000_student_accounts.sql` | Teacher-issued accounts with class code, number and PIN |
 
 The migrations and `supabase/schema.sql` produce the same database (`src/test/migrations.test.ts`). Projects set up before the baseline was added may lack three value checks (`level`, `current_level` and `research_points` minimums); the server functions validate these values anyway.
 
@@ -96,7 +99,8 @@ select to_regprocedure('public.delete_my_account()') is not null as privacy,
        to_regclass('public.classes') is not null              as classes,
        to_regclass('public.mission_attempts') is not null     as attempts,
        to_regclass('public.quiz_attempts') is not null        as quizzes,
-       to_regprocedure('public.claim_achievements()') is not null as achievements;
+       to_regprocedure('public.claim_achievements()') is not null as achievements,
+       to_regclass('public.student_accounts') is not null     as student_accounts;
 ```
 
 # Part 2: proposed (not built)
@@ -105,7 +109,6 @@ Names are suggestions. Nothing below exists.
 
 | Table or change | Purpose |
 |---|---|
-| `class_members.alias` | A name or register number only that teacher sees |
 | `assignments` | Mission given to a class, with an optional due date |
 | Viewer functions | Aggregated counts with a minimum group size |
 

@@ -52,6 +52,9 @@ export default function DeleteAccount() {
       if (rpcError) {
         console.error('delete_my_account failed', rpcError)
         failed()
+        if (rpcError.message?.includes('Delete your students first')) {
+          setError(t('Hapus dulu semua akun siswa yang kamu buat di Area guru.'))
+        }
         return
       }
       // The account is gone, so only the session on this device is left.
