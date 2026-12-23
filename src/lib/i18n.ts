@@ -748,6 +748,10 @@ const EN: Record<string, string> = {
   'Ketik {word} untuk konfirmasi': 'Type {word} to confirm',
   'Akun belum terhapus. Periksa koneksi lalu coba lagi.':
     'The account was not deleted. Check your connection and try again.',
+
+  // Teacher area
+  'Area guru': 'Teacher area',
+  'Pengelolaan kelas akan tersedia di tahap berikutnya.': 'Class management will arrive in a later stage.',
 }
 
 export function translate(

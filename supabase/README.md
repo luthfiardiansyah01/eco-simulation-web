@@ -121,3 +121,25 @@ pseudonym and cannot be undone. It also removes client write access to `profiles
 `get_leaderboard` to clients, and adds `delete_my_account()`. Until it is applied, the
 **Delete account** button in Settings reports that the account was not deleted.
 
+## Roles, schools and classes
+
+`20261224000000_roles_classes.sql` adds `profiles.role` (`student` by default), `schools`,
+`classes`, `class_codes` and `class_members`. Clients cannot write any of them directly:
+classes are changed through `create_class`, `join_class` and `remove_class_member`.
+
+Appoint a teacher in the SQL editor, after they have signed up and you have verified who
+they are. A teacher can read the progress of every student who joins their class.
+
+```sql
+insert into public.schools (name) values ('Nama Sekolah') returning id;
+
+update public.profiles
+set role = 'teacher', school_id = '<school id>'
+where id = (select id from auth.users where email = 'guru@example.com');
+```
+
+To remove access, set `role` back to `student`. Deleting a teacher's account also deletes
+their classes and memberships, but not the students' own progress.
+
+`src/test/rls.test.ts` checks these rules on an embedded Postgres (part of `npm test`).
+
