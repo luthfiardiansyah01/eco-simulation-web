@@ -8,10 +8,10 @@
 
 | Area | Acceptance criteria | Status today |
 |---|---|---|
-| Environmental learning | Each mission states a learning objective; players get an explanation of cause and effect | **Proposed** |
+| Environmental learning | Each mission states a learning objective; players get an explanation of cause and effect | **Partial**: objectives and quiz explanations; no feedback during play |
 | Adventure missions | Choose region and mission, read the briefing, play, succeed or fail, try again | **Partial**: two missions |
 | Simulation | Actions change the environment predictably; readable on a phone | **Partial**: engine done, small text on phones |
-| Assessment | Short quiz and one reflection per mission, stored per student | **Proposed** |
+| Assessment | Short quiz and one reflection per mission, stored per student | **Implemented**; content needs teacher review, teachers have no screen yet |
 | Gamification | Points and achievements granted by the server; promised rewards really unlock | **Partial** |
 | Attempt history | Completed, failed and abandoned runs are recorded and verified | **Implemented** |
 | Student accounts | Pseudonymous, safe for children, issued through a class | **Partial**: pseudonyms done; email still required |

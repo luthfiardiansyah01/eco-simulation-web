@@ -1,6 +1,7 @@
 import SoundLink from '@/components/audio/SoundLink'
 import GuestProgressBanner from '@/components/auth/GuestProgressBanner'
 import { AdventureSteps, BackLink, Breadcrumbs } from '@/components/layout/Navigation'
+import { findLesson } from '@/data/lessons'
 import { MISSIONS, MISSION_LEVELS } from '@/data/regions'
 import {
   DIFFICULTIES,
@@ -34,6 +35,7 @@ export default async function BriefingPage({
     notFound()
   }
   const localizedMission = localizeMission(mission, language)
+  const lesson = findLesson(regionId, levelNumber)
 
   const difficulty = parseDifficulty(difficultyParam)
   const selectedDifficulty = DIFFICULTIES[difficulty]
@@ -107,6 +109,16 @@ export default async function BriefingPage({
             {localizedMission.story}
           </p>
         </div>
+
+        {lesson && (
+          <div className="eco-card mb-4 p-5">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--accent-teal)]">{t('Tujuan belajar')}</h2>
+            <p className="mt-2 text-sm text-[var(--foreground)] opacity-90">{lesson.objective[language]}</p>
+            <SoundLink href={`/learn/${regionId}/${level}`} className="mt-3 inline-block text-xs text-[var(--accent-green)] underline">
+              {t('Sudah pernah bermain? Buka kuis dan refleksi')}
+            </SoundLink>
+          </div>
+        )}
 
         {/* Objectives */}
         <div className="eco-card mb-4 p-5">

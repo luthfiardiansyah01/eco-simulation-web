@@ -159,6 +159,10 @@ their classes and memberships, but not the students' own progress.
 
 `src/test/rls.test.ts` checks these rules on an embedded Postgres (part of `npm test`).
 
+## Quiz and reflection
+
+`20261226000000_quiz_reflection.sql` adds `lesson_catalog`, `quiz_attempts`, `reflections`, `submit_quiz()` and `save_reflection()`. Until it is applied the app scores quizzes in the browser and says they are not saved. When you change a correct answer in `src/data/lessons.ts`, update `lesson_catalog` in a new migration.
+
 ## Mission attempts
 
 `20261225000000_mission_attempts.sql` adds `mission_attempts` and `submit_attempt()`, which

@@ -42,6 +42,7 @@ The browser talks to Supabase directly with the public anon key. Row level secur
 | `/region`, `/mission/[regionId]` | Choose region and level | Public |
 | `/briefing/[regionId]/[level]` | Story, objectives, difficulty | Public |
 | `/play/[regionId]/[level]` | Gameplay | Public |
+| `/learn/[regionId]/[level]` | Quiz and reflection | Public |
 | `/flood` | Flood monitor | Public |
 | `/leaderboard` | Notice that the public ranking is closed | Public |
 | `/profile`, `/settings`, `/privacy` | Achievements, device preferences, policy | Public |
@@ -67,6 +68,10 @@ Nothing links to `/teacher` yet. Level order is not enforced on `/play`: the pag
 The engine is deterministic: the same mission, difficulty and action list give the same result. `clean_waste`, `plant_tree`, `build_filter` and `deploy_drone` change the environment. `scan_water` spends energy and reports a value. `open_map`, `analyze_area` and `return_base` only write a log line.
 
 The rules live in code, not in a configurable format. Mission definitions are in `src/data/regions.ts`; Indonesian mission text is in `src/lib/i18n-content.ts`.
+
+## Quiz and reflection
+
+Content is in `src/data/lessons.ts`: one objective, three questions with explanations, and a reflection prompt per mission, in Indonesian and English. The objective appears on the briefing page and the completion dialog links to `/learn`. The UI is `src/components/learning/LessonActivity.tsx`. Guests are scored in the browser and nothing is stored. For signed-in users `submit_quiz` scores on the server against `lesson_catalog`.
 
 ## Flood simulation
 

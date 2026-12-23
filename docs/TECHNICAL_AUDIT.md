@@ -11,7 +11,7 @@
 | ID | Finding | Evidence | Suggested action |
 |---|---|---|---|
 | H2 | **The production database state is unknown.** If the four migrations from `20261223` onwards are not applied, real names derived from emails may still be publicly readable | No record in the repository | Check in the Supabase SQL editor; see [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) |
-| H3 | **No environmental learning or assessment system**, which is an MVP priority | No tables, components or content for objectives, quizzes or reflection | Build next |
+| H3 | **Learning content is a draft.** Objectives, quizzes and reflections exist for both missions but no teacher has reviewed them, and there is no cause and effect feedback during play | `src/data/lessons.ts` | Teacher review; step 2c |
 | H4 | **Child consent is stated but not enforced.** The privacy page requires parent, guardian or teacher permission; sign-up asks for an email and password only | `src/app/privacy/page.tsx`, `LoginForm.tsx` | School-issued student accounts; legal review |
 
 ## Medium

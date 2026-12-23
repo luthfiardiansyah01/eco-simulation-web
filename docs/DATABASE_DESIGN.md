@@ -37,6 +37,9 @@ erDiagram
 | `mission_results` | `user_id`, `region_id`, `level` (unique together), final metrics, `research_points_earned`, `completed_at` | Latest result only; overwritten on replay |
 | `mission_attempts` | `(user_id, id)` key, `region_id`, `level`, `difficulty`, `outcome`, `actions[]`, `final_state`, `duration_seconds`, `created_at` | `outcome`: `completed`, `failed`, `abandoned`. Duration is reported by the client |
 | `mission_catalog` | `region_id`, `level`, `research_points`, `min_completion_seconds`, objective limits, `starting_credits`, `starting_energy` | Two rows: West Java levels 1 and 2 |
+| `lesson_catalog` | `region_id`, `level`, `answer_key[]` | Server answer key for the two quizzes |
+| `quiz_attempts` | `(user_id, id)` key, `region_id`, `level`, `answers[]`, `score`, `total`, `created_at` | Every submission is kept |
+| `reflections` | `(user_id, region_id, level)` key, `body` (1–1000 characters), `updated_at` | Writing again replaces it |
 | `achievements` | `id`, `title`, `description`, `icon`, `condition_type`, `condition_value` | Seven seeded rows |
 | `user_achievements` | `user_id`, `achievement_id`, `unlocked_at` | |
 
@@ -49,10 +52,10 @@ Row level security is enabled on every table above.
 | Table | Own rows | Teacher of the student | Guest | Client writes |
 |---|---|---|---|---|
 | `profiles` | read | read | none | none |
-| `user_progress`, `mission_results`, `mission_attempts` | read | read | none | none |
+| `user_progress`, `mission_results`, `mission_attempts`, `quiz_attempts`, `reflections` | read | read | none | none |
 | `user_achievements` | read | read | none | **insert own** (audit M1) |
 | `achievements` | read all | | read all | none |
-| `mission_catalog` | none | none | none | none |
+| `mission_catalog`, `lesson_catalog` | none | none | none | none |
 
 | Table | Readable by |
 |---|---|
@@ -81,6 +84,7 @@ Apply in file name order.
 | `20261223000000_child_privacy.sql` | Pseudonyms (**overwrites all usernames, irreversible**), account deletion, leaderboard closed |
 | `20261224000000_roles_classes.sql` | Roles, schools, classes |
 | `20261225000000_mission_attempts.sql` | Attempt history and replay. Apply **after** the matching app version is deployed |
+| `20261226000000_quiz_reflection.sql` | Quiz answers, scores and reflections |
 
 The migrations and `supabase/schema.sql` produce the same database (`src/test/migrations.test.ts`). Projects set up before the baseline was added may lack three value checks (`level`, `current_level` and `research_points` minimums); the server functions validate these values anyway.
 
@@ -89,7 +93,8 @@ To check what a real project has:
 ```sql
 select to_regprocedure('public.delete_my_account()') is not null as privacy,
        to_regclass('public.classes') is not null              as classes,
-       to_regclass('public.mission_attempts') is not null     as attempts;
+       to_regclass('public.mission_attempts') is not null     as attempts,
+       to_regclass('public.quiz_attempts') is not null        as quizzes;
 ```
 
 # Part 2: proposed (not built)
@@ -98,8 +103,6 @@ Names are suggestions. Nothing below exists.
 
 | Table or change | Purpose |
 |---|---|
-| `quiz_attempts` | Answers and score per student and mission |
-| `reflections` | Short written answers, visible to the student and class teacher |
 | `class_members.alias` | A name or register number only that teacher sees |
 | `assignments` | Mission given to a class, with an optional due date |
 | Viewer functions | Aggregated counts with a minimum group size |
