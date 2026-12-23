@@ -1,5 +1,6 @@
 import { createClient } from './client'
 import { mapUserProgress, type UserProgressRow } from './mappers'
+import type { AttemptRecord } from '@/lib/gameplay/session'
 import type { UserProgress } from '@/types'
 
 export type MissionResultStats = {
@@ -18,6 +19,93 @@ export type CompleteMissionResult =
       reason: 'guest' | 'rate_limited' | 'invalid_progress' | 'error'
       message?: string
     }
+
+const INVALID_PROGRESS: CompleteMissionResult = {
+  ok: false,
+  reason: 'invalid_progress',
+  message: 'Progress misi tidak valid. Reset misi lalu selesaikan semua objektif sebelum menyimpan.',
+}
+
+function failure(error: { code?: string; message?: string }): CompleteMissionResult {
+  const message = error.message ?? ''
+
+  if (error.code === 'P0001' && /rate limit/i.test(message)) {
+    return {
+      ok: false,
+      reason: 'rate_limited',
+      message: 'Batas penyelesaian misi tercapai. Tunggu sebentar sebelum menyelesaikan misi berikutnya.',
+    }
+  }
+
+  if (error.code === 'P0001' && /objective|not met/i.test(message)) {
+    return INVALID_PROGRESS
+  }
+
+  const friendlyMessage = error.code === 'PGRST202'
+    ? 'Fungsi complete_mission belum tersedia. Jalankan migrasi Supabase.'
+    : message
+  return { ok: false, reason: 'error', message: friendlyMessage }
+}
+
+function attemptArgs(attempt: AttemptRecord, reason: 'completed' | 'failed' | 'abandoned') {
+  return {
+    p_attempt_id: attempt.id,
+    p_region_id: attempt.regionId,
+    p_level: attempt.level,
+    p_difficulty: attempt.difficulty,
+    p_actions: attempt.actions,
+    p_duration_seconds: attempt.durationSeconds,
+    p_reason: reason,
+  }
+}
+
+/**
+ * Saves a finished mission. The server replays the actions and decides whether
+ * the objectives are met. `stats` is only used while the database has not been
+ * migrated yet; remove that fallback once it has.
+ */
+export async function submitCompletedAttempt(
+  attempt: AttemptRecord,
+  stats: MissionResultStats
+): Promise<CompleteMissionResult> {
+  const supabase = createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { ok: false, reason: 'guest' }
+
+  const { data, error } = await supabase.rpc('submit_attempt', attemptArgs(attempt, 'completed'))
+
+  if (error) {
+    if (error.code === 'PGRST202') {
+      return completeMission(attempt.regionId, attempt.level, stats)
+    }
+    console.error('submit_attempt failed', error)
+    return failure(error)
+  }
+
+  const result = data as { outcome?: string; progress?: UserProgressRow | null } | null
+  if (result?.outcome !== 'completed' || !result.progress) return INVALID_PROGRESS
+  return { ok: true, progress: mapUserProgress(result.progress) }
+}
+
+/**
+ * Records a failed or abandoned play-through. Best effort: history must never
+ * get in the way of playing, and guests are not recorded.
+ */
+export async function recordIncompleteAttempt(
+  attempt: AttemptRecord,
+  reason: 'failed' | 'abandoned'
+): Promise<void> {
+  try {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+
+    const { error } = await supabase.rpc('submit_attempt', attemptArgs(attempt, reason))
+    if (error) console.warn('Attempt was not recorded', error.message)
+  } catch (error) {
+    console.warn('Attempt was not recorded', error)
+  }
+}
 
 /**
  * Persists a completed mission atomically:
@@ -51,28 +139,7 @@ export async function completeMission(
 
   if (error) {
     console.error('complete_mission failed', error)
-    const message = error.message ?? ''
-
-    if (error.code === 'P0001' && /rate limit/i.test(message)) {
-      return {
-        ok: false,
-        reason: 'rate_limited',
-        message: 'Batas penyelesaian misi tercapai. Tunggu sebentar sebelum menyelesaikan misi berikutnya.',
-      }
-    }
-
-    if (error.code === 'P0001' && /objective|not met/i.test(message)) {
-      return {
-        ok: false,
-        reason: 'invalid_progress',
-        message: 'Progress misi tidak valid. Reset misi lalu selesaikan semua objektif sebelum menyimpan.',
-      }
-    }
-
-    const friendlyMessage = error.code === 'PGRST202'
-      ? 'Fungsi complete_mission belum tersedia. Jalankan migrasi Supabase.'
-      : message
-    return { ok: false, reason: 'error', message: friendlyMessage }
+    return failure(error)
   }
 
   const row = (Array.isArray(data) ? data[0] : data) as UserProgressRow | null

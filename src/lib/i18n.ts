@@ -342,8 +342,8 @@ const EN: Record<string, string> = {
     'VRASS collects the following information when you use the app:',
   'Alamat email saat registrasi akun. Nama pengguna dibuat acak, bukan dari email atau nama asli':
     'Email address when registering an account. Usernames are generated at random, not from your email or real name',
-  'Data progres permainan (misi selesai, poin riset, pencapaian)':
-    'Game progress data (completed missions, research points, achievements)',
+  'Data progres permainan (misi selesai, poin riset, pencapaian) dan riwayat percobaan misi (aksi yang dipilih, hasil, dan lama bermain), yang bisa dilihat guru kelas yang kamu ikuti':
+    'Game progress data (completed missions, research points, achievements) and mission attempt history (chosen actions, outcome, and play time), which the teacher of a class you join can see',
   'Preferensi pengaturan aplikasi (volume, bahasa, notifikasi)':
     'App settings preferences (volume, language, notifications)',
   '2. Cara Kami Menggunakan Informasi': '2. How We Use Information',
