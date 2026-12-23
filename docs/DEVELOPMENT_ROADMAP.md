@@ -13,15 +13,15 @@ Each item is its own branch and pull request. The owner merges.
 | 2a. Attempt history | Verified replay, completed, failed and abandoned runs | #7 |
 | Documentation | `docs/` | #8 |
 | Baseline migration | Migrations build an empty database, checked against `schema.sql` | #9 |
-| 2b. Quiz and reflection | Objective, quiz and reflection per mission, scored and stored | (this change) |
+| 2b. Quiz and reflection | Objective, quiz and reflection per mission, scored and stored | #10 |
+| 2c. Feedback and rewards | Cause and effect after each action; server-granted achievements; honest reward list | (this change) |
 
 ## Next
 
 | Step | Content | Done when | Needs |
 |---|---|---|---|
 | **Now: confirm the database** | Check which migrations are applied; apply the rest in order; appoint one test teacher | The check query in [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) returns true for all | Supabase access |
-| **Teacher review of lessons** | Check objectives, questions and explanations in `src/data/lessons.ts` | A teacher has approved the text | A teacher |
-| 2c. Feedback and rewards | Cause and effect explanations; server-granted achievements; real unlocks (audit M1, M7) | A client can no longer grant itself anything | |
+| **Teacher review of lessons** | Check the text in `src/data/lessons.ts` and `src/lib/gameplay/effects.ts` | A teacher has approved it | A teacher |
 | 2d. Phone gameplay | Readable layout and controls (M8) | Passes on a small physical phone | Test device |
 
 ## Later
@@ -55,8 +55,7 @@ Remove the unused `phaser` dependency and update `README.md` (L1), unify the nam
 
 ```mermaid
 flowchart LR
-  D[Confirm database] --> F[2c Feedback and rewards]
-  D --> T[3 Teacher]
+  D[Confirm database] --> T[3 Teacher]
   P[2d Phone gameplay] --> M[5 Mobile release]
   T --> V[4 Viewers]
   T --> M

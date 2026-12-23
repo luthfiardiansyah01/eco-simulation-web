@@ -81,13 +81,25 @@ function isConditionMet(achievement: Achievement, stats: AchievementStats): bool
 }
 
 /**
- * Evaluates every locked achievement against the player's cumulative stats
- * and inserts all newly earned rows in one request.
+ * Asks the server which achievements the player has newly earned. `stats` is
+ * only used while the database has not been migrated yet; remove that fallback
+ * once it has.
  */
 export async function checkAndUnlockAchievements(stats: AchievementStats): Promise<Achievement[]> {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return []
+
+  const claim = await supabase.rpc('claim_achievements')
+  if (!claim.error) {
+    const ids = new Set(Array.isArray(claim.data) ? (claim.data as string[]) : [])
+    if (ids.size === 0) return []
+    return (await getAllAchievements()).filter((achievement) => ids.has(achievement.id))
+  }
+  if (claim.error.code !== 'PGRST202') {
+    console.error('Failed to claim achievements', claim.error)
+    return []
+  }
 
   const [allResult, unlockedResult] = await Promise.all([
     supabase.from('achievements').select('*'),

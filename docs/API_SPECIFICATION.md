@@ -48,7 +48,7 @@ Query `code`, or `token_hash` with `type`, optional `next`. Verifies an email or
 | Table | Operation | Used by |
 |---|---|---|
 | `achievements` | select | `src/lib/supabase/achievements.ts` |
-| `user_achievements` | select, upsert | same |
+| `user_achievements` | select (upsert only before `20261227000000`) | same |
 | `user_progress` | select | `src/lib/supabase/progress-server.ts` |
 | `reflections` | select own | `src/lib/supabase/lessons-server.ts` |
 | `profiles` | select `role` | `src/lib/auth/roles.ts` |
@@ -82,6 +82,10 @@ Returns `{ "outcome": "...", "progress": <user_progress row or null> }`. The ser
 
 `save_reflection(p_region_id text, p_level integer, p_body text)` returns nothing and replaces the player's reflection for that mission. The text is trimmed and must be 1 to 1000 characters (`22023`).
 
+## `claim_achievements` (signed-in users)
+
+Takes no parameters. Grants every achievement the caller has earned according to stored progress and completed missions, and returns the newly granted ids as a JSON array. Error: `28000`.
+
 ## Other functions
 
 | Function | Caller | Returns | Notes and errors |
@@ -99,7 +103,6 @@ No screen calls `create_class`, `join_class` or `remove_class_member` yet.
 
 # Proposed (not built, no signatures defined)
 
-- Grant achievements and unlocks on the server.
 - Create student accounts for a class (needs a server-side secret key).
 - Assign missions and read class reports.
 - Read-only aggregated statistics for viewers.
