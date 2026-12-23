@@ -143,3 +143,15 @@ their classes and memberships, but not the students' own progress.
 
 `src/test/rls.test.ts` checks these rules on an embedded Postgres (part of `npm test`).
 
+## Mission attempts
+
+`20261225000000_mission_attempts.sql` adds `mission_attempts` and `submit_attempt()`, which
+replays a player's actions on the server, and closes direct client access to
+`complete_mission`. The app falls back to `complete_mission` while this migration is not
+applied, so deploy the app first and apply the migration afterwards.
+
+When you add or change a mission, update `mission_catalog` (including `starting_credits`
+and `starting_energy`). When you change action costs, effects or difficulty presets in
+`src/lib/gameplay`, update `replay_mission` in a new migration. `src/test/attempts.test.ts`
+fails if they differ.
+

@@ -89,7 +89,16 @@ beforeAll(async () => {
   await join('budi', 'otherGuru', otherClassId)
 
   for (const student of ['ani', 'budi'] as const) {
-    await run(student, `select public.complete_mission('west-java',1,10,50,50,70,60,3)`)
+    const actions = [
+      ...Array(12).fill('clean_waste'),
+      ...Array(2).fill('build_filter'),
+      ...Array(27).fill('plant_tree'),
+    ]
+    await run(
+      student,
+      `select public.submit_attempt(gen_random_uuid(), 'west-java', 1, 'normal',
+         '{${actions.join(',')}}', 60, 'completed')`
+    )
     await run(
       student,
       `insert into public.user_achievements (user_id, achievement_id)
@@ -115,6 +124,7 @@ describe('students', () => {
     ['profiles', 'id'],
     ['user_progress', 'user_id'],
     ['mission_results', 'user_id'],
+    ['mission_attempts', 'user_id'],
     ['user_achievements', 'user_id'],
   ])('read only their own rows in %s', async (table, column) => {
     expect(await visibleIds('ani', table, column)).toEqual([ids.ani])
@@ -155,6 +165,7 @@ describe('teachers', () => {
   it.each([
     ['user_progress', 'user_id'],
     ['mission_results', 'user_id'],
+    ['mission_attempts', 'user_id'],
     ['user_achievements', 'user_id'],
   ])('read %s of their own students only', async (table, column) => {
     expect(await visibleIds('guru', table, column)).toEqual([ids.ani])

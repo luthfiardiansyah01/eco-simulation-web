@@ -6,7 +6,12 @@ import { useRouter } from 'next/navigation'
 import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { Mission, EnvironmentStatus, EventLog, GameAction, Achievement, ObjectiveMetric } from '@/types'
-import { completeMission, type CompleteMissionResult } from '@/lib/supabase/progress'
+import {
+  recordIncompleteAttempt,
+  submitCompletedAttempt,
+  type CompleteMissionResult,
+} from '@/lib/supabase/progress'
+import { createAttemptTracker, type AttemptRecord } from '@/lib/gameplay/session'
 import { checkAndUnlockAchievements } from '@/lib/supabase/achievements'
 import {
   canAdvanceObjective,
@@ -135,6 +140,16 @@ export default function GameplayClient({
   const startedRef = useRef(false)
   const completionGuardRef = useRef(false)
   const mapActionRef = useRef<MapActionTrigger | null>(null)
+  const [attempt] = useState(() => createAttemptTracker(regionId, level, difficulty))
+  const finishedAttemptRef = useRef<AttemptRecord | null>(null)
+
+  const abandonAttempt = useCallback(async () => {
+    const record = attempt.close()
+    if (record) await recordIncompleteAttempt(record, 'abandoned')
+  }, [attempt])
+
+  // Leaving the screen mid-mission is part of the learning history too.
+  useEffect(() => () => { void abandonAttempt() }, [abandonAttempt])
 
   const treeTarget = objectiveTarget(mission.objectives, 'trees', 50)
   const droneTarget = objectiveTarget(mission.objectives, 'drones', 5)
@@ -239,6 +254,9 @@ export default function GameplayClient({
 
   const resetMission = useCallback(() => {
     completionGuardRef.current = false
+    void abandonAttempt()
+    attempt.restart()
+    finishedAttemptRef.current = null
     setStatus(getStartingStatus(mission, difficulty))
     setLogs(initialLogs.map((log) => ({ ...log })))
     setMissionComplete(false)
@@ -251,13 +269,15 @@ export default function GameplayClient({
     logSeq.current = 0
     pushLog('info', t('Misi direset. Sumber daya dan lingkungan dipulihkan.'))
     play('click')
-  }, [difficulty, initialLogs, mission, play, pushLog, t])
+  }, [abandonAttempt, attempt, difficulty, initialLogs, mission, play, pushLog, t])
 
   const exitApplication = useCallback(async () => {
     play('click')
     setShowExitConfirm(false)
 
     if (Capacitor.isNativePlatform()) {
+      // Give the history a moment to be sent before the app closes.
+      await Promise.race([abandonAttempt(), new Promise((done) => setTimeout(done, 1500))])
       try {
         await App.exitApp()
         return
@@ -268,7 +288,7 @@ export default function GameplayClient({
 
     // Browsers cannot close a normal tab. Fall back to the main menu.
     router.push('/')
-  }, [play, router])
+  }, [abandonAttempt, play, router])
 
   const closeGuide = useCallback(() => setShowGuide(false), [])
 
@@ -301,9 +321,11 @@ export default function GameplayClient({
     setSaveError('')
 
     let result: CompleteMissionResult
+    const record = finishedAttemptRef.current
+    if (!record) return
 
     try {
-      result = await completeMission(regionId, level, {
+      result = await submitCompletedAttempt(record, {
         pollutionFinal: snapshot.pollution,
         biodiversityFinal: snapshot.biodiversity,
         waterQualityFinal: snapshot.waterQuality,
@@ -348,7 +370,7 @@ export default function GameplayClient({
       // Mission progress is already saved; achievement errors are non-fatal.
       console.error('Failed to evaluate achievements', error)
     }
-  }, [level, play, regionId, t])
+  }, [play, t])
 
   const checkMissionComplete = useCallback(async (snapshot: EnvironmentStatus, progressPct: number) => {
     if (progressPct < 100 || missionComplete || completionGuardRef.current) return
@@ -417,6 +439,7 @@ export default function GameplayClient({
       droneTarget,
       language
     )
+    attempt.record(definition.action)
     mapActionRef.current?.(definition.action)
     setStatus(result.status)
     setHasActed(true)
@@ -446,11 +469,23 @@ export default function GameplayClient({
 
     // Status only changes through this handler, so evaluate completion here
     // instead of triggering a cascading state update from an effect.
-    void checkMissionComplete(
-      result.status,
-      missionProgressPercent(mission.objectives, result.status)
-    )
-  }, [status, treeTarget, droneTarget, pushLog, checkMissionComplete, mission.objectives, missionComplete, missionFailed, play, language, t, showActionFeedback])
+    const nextProgress = missionProgressPercent(mission.objectives, result.status)
+
+    if (nextProgress >= 100) {
+      finishedAttemptRef.current ??= attempt.close()
+    } else if (
+      !ACTIONS.some(
+        ({ action }) =>
+          canAdvanceObjective(action, mission.objectives, result.status)
+          && canAfford(ACTION_COSTS[action], result.status)
+      )
+    ) {
+      const record = attempt.close()
+      if (record) void recordIncompleteAttempt(record, 'failed')
+    }
+
+    void checkMissionComplete(result.status, nextProgress)
+  }, [attempt, status, treeTarget, droneTarget, pushLog, checkMissionComplete, mission.objectives, missionComplete, missionFailed, play, language, t, showActionFeedback])
 
   const handleHotspotAction = () => {
     if (!selectedHotspotAction) return
