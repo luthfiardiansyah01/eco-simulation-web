@@ -133,12 +133,6 @@ export default function Home() {
               {t('🌊 Pantau Banjir')}
             </SoundLink>
             <SoundLink
-              href="/leaderboard"
-              className="badge badge-amber text-[10px] transition-opacity hover:opacity-80"
-            >
-              🏆 {t('Leaderboard')}
-            </SoundLink>
-            <SoundLink
               href="/settings"
               className="badge badge-gray text-[10px] transition-opacity hover:opacity-80"
             >

@@ -12,7 +12,7 @@ test('home, region, mission, briefing, and gameplay pages render', async ({ page
   await expect(page.getByRole('heading', { name: 'VRASS' })).toBeVisible()
   await expect(page.getByRole('link', { name: /Mode Petualangan/ })).toBeVisible()
   await expect(page.getByText('Jelajah Bebas Klasik')).toBeVisible()
-  await expect(page.getByRole('link', { name: /Leaderboard/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Leaderboard/ })).toHaveCount(0)
   await expect(page.getByRole('link', { name: /Pengaturan/ })).toBeVisible()
 
   await gotoApp(page, '/region')
@@ -67,7 +67,7 @@ test('legal, auth, leaderboard, profile, and settings pages render', async ({ pa
 
   await gotoApp(page, '/leaderboard')
   await expect(page.getByRole('heading', { name: 'Leaderboard' })).toBeVisible()
-  await expect(page.getByText('Belum ada peneliti di leaderboard')).toBeVisible()
+  await expect(page.getByText(/Peringkat publik ditutup/)).toBeVisible()
 
   await gotoApp(page, '/profile')
   await expect(page.getByRole('heading', { name: 'Player' })).toBeVisible()

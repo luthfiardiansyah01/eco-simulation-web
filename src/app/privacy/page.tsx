@@ -31,7 +31,7 @@ export default async function PrivacyPage() {
               <p className="text-xs text-[var(--text-muted)]">VRASS — Virtual River Awareness Simulation System</p>
             </div>
           </div>
-          <p className="text-xs text-[var(--text-muted)]">{t('Terakhir diperbarui: Oktober 2026')}</p>
+          <p className="text-xs text-[var(--text-muted)]">{t('Terakhir diperbarui: Desember 2026')}</p>
         </div>
 
         <div className="space-y-4 text-sm text-[var(--text-muted)] leading-relaxed">
@@ -40,7 +40,7 @@ export default async function PrivacyPage() {
             <h2 className="text-sm font-semibold text-[var(--accent-green)] uppercase tracking-wide mb-3">{t('1. Informasi yang Kami Kumpulkan')}</h2>
             <p>{t('VRASS mengumpulkan informasi berikut saat kamu menggunakan aplikasi:')}</p>
             <ul className="mt-2 space-y-1 list-disc list-inside">
-              <li>{t('Alamat email dan nama pengguna saat registrasi akun')}</li>
+              <li>{t('Alamat email saat registrasi akun. Nama pengguna dibuat acak, bukan dari email atau nama asli')}</li>
               <li>{t('Data progres permainan (misi selesai, poin riset, pencapaian)')}</li>
               <li>{t('Preferensi pengaturan aplikasi (volume, bahasa, notifikasi)')}</li>
             </ul>
@@ -51,9 +51,9 @@ export default async function PrivacyPage() {
             <p>{t('Informasi yang dikumpulkan digunakan untuk:')}</p>
             <ul className="mt-2 space-y-1 list-disc list-inside">
               <li>{t('Menyimpan dan mensinkronisasi progres permainan antar perangkat')}</li>
-              <li>{t('Menampilkan leaderboard dan ranking pemain')}</li>
               <li>{t('Meningkatkan pengalaman dan performa aplikasi')}</li>
             </ul>
+            <p className="mt-2">{t('Kami tidak menampilkan peringkat publik atau data akun kepada pengguna lain.')}</p>
           </section>
 
           <section className="eco-card p-5">
@@ -66,14 +66,14 @@ export default async function PrivacyPage() {
             <p>{t('Kamu memiliki hak untuk:')}</p>
             <ul className="mt-2 space-y-1 list-disc list-inside">
               <li>{t('Mengakses data pribadi yang kami simpan')}</li>
-              <li>{t('Meminta penghapusan akun dan seluruh data terkait')}</li>
+              <li>{t('Menghapus akun dan seluruh data terkait lewat Pengaturan, atau memintanya lewat kontak di bawah')}</li>
               <li>{t('Menggunakan aplikasi tanpa membuat akun (mode tamu)')}</li>
             </ul>
           </section>
 
           <section className="eco-card p-5">
             <h2 className="text-sm font-semibold text-[var(--accent-teal)] uppercase tracking-wide mb-3">{t('5. Kebijakan Anak-Anak')}</h2>
-            <p>{t('VRASS tidak secara sengaja mengumpulkan data dari pengguna di bawah usia 13 tahun. Jika kamu adalah orang tua dan mengetahui anak kamu telah memberikan informasi pribadi, hubungi kami untuk penghapusan data.')}</p>
+            <p>{t('VRASS ditujukan untuk pelajar usia 11–16 tahun. Anak hanya boleh membuat akun dengan izin orang tua, wali, atau guru. Tanpa akun, aplikasi tetap bisa dipakai sebagai tamu. Orang tua atau wali dapat meminta penghapusan data anak lewat kontak di bawah.')}</p>
           </section>
 
           <section className="eco-card p-5">

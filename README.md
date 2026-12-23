@@ -2,7 +2,7 @@
 
 EcoSim is a browser-based environmental simulation game built with Next.js. Players restore river ecosystems across West Java, Central Java, and East Java through mission-based gameplay, research points, and achievements.
 
-The app works as a guest, and signing in with Supabase adds persistent progress, achievement tracking, and a place on the single-player leaderboard. Gameplay is online-only: missions and progress require a network connection. The app is also installable as a PWA and ships with an Android shell via Capacitor; offline mode is a fallback screen, not an offline game.
+The app works as a guest, and signing in with Supabase adds persistent progress, and achievement tracking. Gameplay is online-only: missions and progress require a network connection. The app is also installable as a PWA and ships with an Android shell via Capacitor; offline mode is a fallback screen, not an offline game.
 
 ## Tech stack
 
@@ -59,7 +59,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Supabase setup
 
-The database schema, migrations, RLS policies, achievements seed data, mission completion RPC, and public leaderboard RPC live in [`supabase/`](./supabase).
+The database schema, migrations, RLS policies, achievements seed data, mission completion RPC, and leaderboard RPC live in [`supabase/`](./supabase).
 
 Follow [`supabase/README.md`](./supabase/README.md) for the full setup. At a minimum:
 
@@ -112,11 +112,11 @@ The choice is carried in the `difficulty` query parameter, so refreshing gamepla
 
 Preferences are stored in `localStorage` under `ecosim_volume`, `ecosim_theme`, `ecosim_language`, and `ecosim_notifications`. The Settings page is reachable from the home footer and the PWA app shortcut.
 
-## Leaderboard
+## Accounts and leaderboard
 
-`/leaderboard` is a public single-player ranking for registered players. Players are ordered by total research points across all regions, then by completed missions, achievements, and active regions. Guests can view the board; signing in saves progress and adds the player to the ranking.
+Accounts get a random pseudonym, never a name taken from the email address. Signed-in users can delete their account and all related data on the Settings page.
 
-Rankings are read through the `get_leaderboard(p_limit)` RPC in `supabase/migrations/20261022000000_leaderboard.sql`. The function uses `security definer` so guests do not need direct access to `profiles` or `user_progress`, and it only returns a username plus aggregate counts. Direct writes to `user_progress` and `mission_results` are revoked; progress is written only by the server-side `complete_mission` RPC. The page is linked from the home footer, the profile page, and the PWA shortcut menu.
+The ranking is computed by the `get_leaderboard(p_limit)` RPC in `supabase/migrations/20261022000000_leaderboard.sql`. The function uses `security definer` and only returns a username plus aggregate counts. Direct writes to `user_progress` and `mission_results` are revoked; progress is written only by the server-side `complete_mission` RPC. The global public ranking is closed to protect students: `/leaderboard` shows a notice, and client access to the RPC is revoked by `supabase/migrations/20261223000000_child_privacy.sql`. The board component is kept in `src/components/leaderboard/` for a class ranking.
 
 Mission completion is validated against the server-side `mission_catalog` before progress is stored. The RPC checks the final pollution, biodiversity, water, fish, tree, and drone values, derives research points from the catalog instead of trusting the client, and enforces a 30-second cooldown between first-time completions. This prevents fabricated completion calls from spamming progress. If a mission runs out of affordable actions before its objectives are met, the gameplay screen shows a failure dialog with a **Reset Misi** action; save failures also offer retry and reset.
 
@@ -169,7 +169,7 @@ Playwright covers the critical user journeys:
 - guest and signed-in mission completion, saved metrics, rate-limit retry, and reset,
 - the **Misi Gagal** dialog after running out of resources,
 - difficulty selection and its effect on starting values and gameplay URLs,
-- leaderboard rows, current-user highlighting, errors, retry, refresh, and empty states,
+- the closed public leaderboard,
 - profile achievement progress, ranks, guest state, and empty catalogs,
 - settings persistence for theme, language, volume, mute, and notifications,
 - login, sign-up confirmation, forgot-password, recovery links, and auth redirect errors,
@@ -229,7 +229,7 @@ src/
     mission/           Mission briefing
     play/              Phaser gameplay
     profile/           Achievements and profile
-    leaderboard/       Public single-player ranking
+    leaderboard/       Closed public ranking (notice only)
     settings/          Appearance, audio, language, and notification preferences
   components/          Layout, gameplay, audio, UI, and PWA components
   data/                Regions, missions, and level definitions
@@ -274,4 +274,4 @@ The Android shell is configured in `capacitor.config.ts` and loads the deployed 
 - **Old UI still appears after deploy:** clear site data or bump `CACHE_NAME` in `public/sw.js`.
 - **Mission progress is not saved:** sign in and verify the `complete_mission` and `mission_catalog` migration has been applied. If the completion screen shows a validation error, reset the mission and finish every objective before saving.
 - **Mission completion is rate-limited:** first-time completions have a 30-second cooldown. Wait for the message to clear, then retry the save; replays of an already-completed level are not rate-limited.
-- **Leaderboard says it is unavailable:** apply `supabase/migrations/20261022000000_leaderboard.sql` in the Supabase SQL editor or with `supabase db push`.
+- **Leaderboard shows only a notice:** this is intentional; the public ranking is closed.

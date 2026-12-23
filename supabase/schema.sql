@@ -89,11 +89,7 @@ alter table public.user_achievements enable row level security;
 create policy "Users can read own profile" on public.profiles
   for select using (auth.uid() = id);
 
-create policy "Users can update own profile" on public.profiles
-  for update using (auth.uid() = id) with check (auth.uid() = id);
-
-create policy "Users can insert own profile" on public.profiles
-  for insert with check (auth.uid() = id);
+-- Profiles are written by the signup trigger only.
 
 create policy "Users can read own progress" on public.user_progress
   for select using (auth.uid() = user_id);
@@ -123,7 +119,8 @@ grant usage on schema public to anon, authenticated;
 revoke all on public.mission_catalog from anon, authenticated;
 revoke insert, update, delete on public.mission_results from anon, authenticated;
 
-grant select, insert, update on public.profiles to authenticated;
+revoke insert, update, delete on public.profiles from anon, authenticated;
+grant select on public.profiles to authenticated;
 grant select on public.user_progress to authenticated;
 grant select on public.mission_results to authenticated;
 grant select on public.achievements to anon, authenticated;
@@ -155,25 +152,36 @@ insert into public.mission_catalog (
 
 -- ---------------------------------------------------------------------------
 -- Signup trigger
+-- New accounts get a random pseudonym, never anything taken from the email.
 -- ---------------------------------------------------------------------------
+create or replace function public.random_pseudonym()
+returns text
+language plpgsql
+volatile
+set search_path = public
+as $$
+declare
+  v_name text;
+begin
+  loop
+    v_name := 'Peneliti-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8);
+    exit when not exists (select 1 from public.profiles where username = v_name);
+  end loop;
+  return v_name;
+end;
+$$;
+
+revoke all on function public.random_pseudonym() from public, anon, authenticated;
+
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = public
 as $$
-declare
-  v_base text;
-  v_username text;
 begin
-  v_base := coalesce(nullif(split_part(coalesce(new.email, ''), '@', 1), ''), 'player');
-  v_username := v_base;
-
-  if exists (select 1 from public.profiles where username = v_username) then
-    v_username := v_base || '-' || substr(new.id::text, 1, 8);
-  end if;
-
-  insert into public.profiles (id, username) values (new.id, v_username);
+  insert into public.profiles (id, username)
+  values (new.id, public.random_pseudonym());
   return new;
 end;
 $$;
@@ -351,8 +359,8 @@ grant execute on function public.complete_mission(
 
 -- ---------------------------------------------------------------------------
 -- Public single-player leaderboard
--- Security definer so guests can read rankings without exposing progress rows.
--- Only aggregate stats and the public username are returned.
+-- Closed to clients: a global public ranking is not suitable for children.
+-- Kept for the class leaderboard planned later.
 -- ---------------------------------------------------------------------------
 create or replace function public.get_leaderboard(p_limit integer default 50)
 returns table (
@@ -413,5 +421,29 @@ as $$
   order by r.position
 $$;
 
-revoke all on function public.get_leaderboard(integer) from public;
-grant execute on function public.get_leaderboard(integer) to anon, authenticated;
+revoke all on function public.get_leaderboard(integer) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Account deletion
+-- Removing the auth user cascades to profiles, progress, results and
+-- achievements.
+-- ---------------------------------------------------------------------------
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then
+    raise exception 'Not authenticated' using errcode = '28000';
+  end if;
+
+  delete from auth.users where id = v_uid;
+end;
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

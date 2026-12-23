@@ -28,8 +28,8 @@ The migrations are idempotent and add:
   replay farming, and enforces sequential level progression,
 - a completion cooldown that rejects first-time completions submitted less than 30 seconds
   after the previous mission (replays remain idempotent),
-- `get_leaderboard(...)`, a `security definer` RPC that exposes only usernames and
-  aggregate single-player stats so guests can view rankings without direct table access,
+- `get_leaderboard(...)`, a `security definer` ranking RPC (closed to clients by the child
+  privacy migration below),
 - integrity guards that revoke direct `user_progress` and `mission_results` writes, so
   progress can only be changed through `complete_mission`.
 
@@ -46,9 +46,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 
 The app calls `complete_mission` after a mission; if the RPC is missing, rejects the
 submitted objectives, or is rate-limited, the completion screen reports the save error
-and offers retry/reset actions instead of pretending progress was stored. The leaderboard
-page calls `get_leaderboard`; if that RPC is missing it shows a setup message instead of
-an empty ranking.
+and offers retry/reset actions instead of pretending progress was stored. 
 
 ## Auth redirect configuration
 
@@ -115,3 +113,11 @@ The code path requires `{{ .Token }}` in the template and an email OTP length of
 input. The link path uses `/auth/recovery`, which verifies the token hash, creates the
 recovery session, and redirects to `/reset-password`. The same route also accepts
 Supabase's default PKCE `code` links and implicit-flow fragment tokens.
+
+## Child privacy migration
+
+`20261223000000_child_privacy.sql` **overwrites every existing username** with a random
+pseudonym and cannot be undone. It also removes client write access to `profiles`, closes
+`get_leaderboard` to clients, and adds `delete_my_account()`. Until it is applied, the
+**Delete account** button in Settings reports that the account was not deleted.
+
