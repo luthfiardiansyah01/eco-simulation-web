@@ -82,17 +82,6 @@
       ]
     },
     {
-      "name": "Leaderboard",
-      "short_name": "Ranking",
-      "url": "/leaderboard",
-      "icons": [
-        {
-          "src": "/icons/icon-192x192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
       "name": "Settings",
       "short_name": "Settings",
       "url": "/settings",

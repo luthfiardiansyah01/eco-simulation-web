@@ -336,12 +336,12 @@ const EN: Record<string, string> = {
 
   // Privacy policy
   'Kebijakan Privasi': 'Privacy Policy',
-  'Terakhir diperbarui: Oktober 2026': 'Last updated: October 2026',
+  'Terakhir diperbarui: Desember 2026': 'Last updated: December 2026',
   '1. Informasi yang Kami Kumpulkan': '1. Information We Collect',
   'VRASS mengumpulkan informasi berikut saat kamu menggunakan aplikasi:':
     'VRASS collects the following information when you use the app:',
-  'Alamat email dan nama pengguna saat registrasi akun':
-    'Email address and username when registering an account',
+  'Alamat email saat registrasi akun. Nama pengguna dibuat acak, bukan dari email atau nama asli':
+    'Email address when registering an account. Usernames are generated at random, not from your email or real name',
   'Data progres permainan (misi selesai, poin riset, pencapaian)':
     'Game progress data (completed missions, research points, achievements)',
   'Preferensi pengaturan aplikasi (volume, bahasa, notifikasi)':
@@ -351,8 +351,8 @@ const EN: Record<string, string> = {
     'The information collected is used to:',
   'Menyimpan dan mensinkronisasi progres permainan antar perangkat':
     'Save and sync game progress across devices',
-  'Menampilkan leaderboard dan ranking pemain':
-    'Display the leaderboard and player rankings',
+  'Kami tidak menampilkan peringkat publik atau data akun kepada pengguna lain.':
+    'We do not show public rankings or account data to other users.',
   'Meningkatkan pengalaman dan performa aplikasi':
     'Improve the app experience and performance',
   '3. Penyimpanan Data': '3. Data Storage',
@@ -362,13 +362,13 @@ const EN: Record<string, string> = {
   'Kamu memiliki hak untuk:': 'You have the right to:',
   'Mengakses data pribadi yang kami simpan':
     'Access the personal data we store',
-  'Meminta penghapusan akun dan seluruh data terkait':
-    'Request deletion of your account and all related data',
+  'Menghapus akun dan seluruh data terkait lewat Pengaturan, atau memintanya lewat kontak di bawah':
+    'Delete your account and all related data in Settings, or request it through the contact below',
   'Menggunakan aplikasi tanpa membuat akun (mode tamu)':
     'Use the app without creating an account (guest mode)',
   '5. Kebijakan Anak-Anak': "5. Children's Policy",
-  'VRASS tidak secara sengaja mengumpulkan data dari pengguna di bawah usia 13 tahun. Jika kamu adalah orang tua dan mengetahui anak kamu telah memberikan informasi pribadi, hubungi kami untuk penghapusan data.':
-    'VRASS does not intentionally collect data from users under the age of 13. If you are a parent and learn that your child has provided personal information, contact us to have the data deleted.',
+  'VRASS ditujukan untuk pelajar usia 11–16 tahun. Anak hanya boleh membuat akun dengan izin orang tua, wali, atau guru. Tanpa akun, aplikasi tetap bisa dipakai sebagai tamu. Orang tua atau wali dapat meminta penghapusan data anak lewat kontak di bawah.':
+    'VRASS is intended for students aged 11–16. Children may only create an account with permission from a parent, guardian, or teacher. The app can still be used as a guest without an account. Parents or guardians can request deletion of a child\'s data through the contact below.',
   '6. Kontak': '6. Contact',
   'Jika ada pertanyaan mengenai kebijakan privasi ini, hubungi kami di:':
     'If you have questions about this privacy policy, contact us at:',
@@ -733,6 +733,21 @@ const EN: Record<string, string> = {
   'Skenario "{name}" sudah dipilih tetapi belum berjalan. Hujan dan kenaikan air baru muncul setelah simulasi dimulai.':
     'Scenario "{name}" is selected but not running. Rain and rising water only appear once the simulation starts.',
   '▶ Mulai skenario ini': '▶ Start this scenario',
+
+  // Child privacy and account deletion
+  'Peringkat publik ditutup untuk melindungi data siswa. Peringkat per kelas akan menyusul.':
+    'The public ranking is closed to protect student data. Class rankings will come later.',
+  'HAPUS': 'DELETE',
+  'Batal': 'Cancel',
+  'Hapus akun': 'Delete account',
+  'Hapus akun saya': 'Delete my account',
+  'Hapus permanen': 'Delete permanently',
+  'Menghapus…': 'Deleting…',
+  'Akun, progres misi, poin riset, dan pencapaian dihapus permanen dan tidak bisa dikembalikan.':
+    'Your account, mission progress, research points, and achievements are deleted permanently and cannot be restored.',
+  'Ketik {word} untuk konfirmasi': 'Type {word} to confirm',
+  'Akun belum terhapus. Periksa koneksi lalu coba lagi.':
+    'The account was not deleted. Check your connection and try again.',
 }
 
 export function translate(

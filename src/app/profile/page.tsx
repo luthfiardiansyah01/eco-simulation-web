@@ -60,12 +60,9 @@ export default function ProfilePage() {
       <div className="max-w-2xl mx-auto relative z-10">
 
         {/* Back */}
-        <div className="flex items-center justify-between gap-3 mb-5">
+        <div className="mb-5">
           <SoundLink href="/" className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--accent-green)] transition-colors">
             {t('← Kembali ke Menu')}
-          </SoundLink>
-          <SoundLink href="/leaderboard" className="badge badge-amber text-[10px] hover:opacity-80 transition-opacity">
-            🏆 {t('Leaderboard')}
           </SoundLink>
         </div>
 

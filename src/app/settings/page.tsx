@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import SoundLink from '@/components/audio/SoundLink'
 import { useSound } from '@/components/audio/SoundProvider'
+import DeleteAccount from '@/components/auth/DeleteAccount'
 import {
   usePreferences,
   type Language,
@@ -314,6 +315,8 @@ export default function SettingsPage() {
               </button>
             </div>
           </section>
+
+          <DeleteAccount />
         </div>
 
         <p className="mt-6 text-center text-[11px] text-[var(--text-muted)]">{copy.autoSave}</p>
