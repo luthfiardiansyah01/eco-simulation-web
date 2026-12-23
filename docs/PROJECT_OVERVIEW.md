@@ -103,7 +103,7 @@ Copy `.env.example` to `.env.local`. Supabase values are needed for accounts; wi
 | `FLOOD_LIVE_URL`, `FLOOD_LIVE_TOKEN` | Official flood data (server only) |
 | `WEATHERAPI_KEY` | Rainfall panel (server only) |
 
-To set up a database, run `supabase/schema.sql` on a fresh project. The migrations alone cannot create one (see [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md), H1).
+To set up a database, run `supabase/schema.sql` on a fresh project, or apply the migrations. See `supabase/README.md`.
 
 ## Checks
 

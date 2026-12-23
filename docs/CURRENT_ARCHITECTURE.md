@@ -124,7 +124,7 @@ sequenceDiagram
 | Kind | Where |
 |---|---|
 | Unit and component | `src/test/` |
-| Database rules on an embedded Postgres | `src/test/rls.test.ts`, `src/test/attempts.test.ts` |
+| Database rules on an embedded Postgres | `src/test/rls.test.ts`, `src/test/attempts.test.ts`, `src/test/migrations.test.ts` |
 | End to end, with a mocked Supabase | `e2e/` |
 
 At this commit 211 unit tests pass, and 42 end-to-end tests and the production build passed on the same code. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.

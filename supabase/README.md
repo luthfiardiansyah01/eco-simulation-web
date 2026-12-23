@@ -2,8 +2,11 @@
 
 ## Fresh project
 
-Run `schema.sql` once in the Supabase SQL editor (or `supabase db reset` if you use the CLI).
-It creates the tables, RLS policies, achievement and mission catalogs, the signup trigger,
+Run `schema.sql` once in the Supabase SQL editor, or let the CLI apply the migrations
+(`supabase db push` on a new remote project, `supabase db reset` locally). Both ways give the
+same database; `src/test/migrations.test.ts` checks this. Use one, not both.
+
+The file creates the tables, RLS policies, achievement and mission catalogs, the signup trigger,
 the validated `complete_mission` RPC, and the public `get_leaderboard` RPC.
 
 ## Existing project
@@ -15,6 +18,19 @@ supabase db push
 ```
 
 Or paste the migration files into the SQL editor in filename order.
+
+`20261011000000_baseline.sql` is for empty databases and does nothing on a project that
+already has tables.
+
+If the project was set up by pasting SQL, the CLI has no record of it and `db push` would
+run every file again. That is safe, but to record them without running them use
+`supabase migration repair --status applied <version> ...`. If the CLI already has a record
+and reports files to be inserted before the last applied one (the baseline), mark it the
+same way:
+
+```bash
+supabase migration repair --status applied 20261011000000
+```
 
 The migrations are idempotent and add:
 

@@ -73,6 +73,7 @@ Apply in file name order.
 
 | File | Effect |
 |---|---|
+| `20261011000000_baseline.sql` | Base tables and signup trigger for an empty database; does nothing if `profiles` exists |
 | `20261021000000_progress_achievements.sql` | Achievements, result key, first `complete_mission` |
 | `20261022000000_leaderboard.sql` | `get_leaderboard` |
 | `20261022000001_leaderboard_integrity.sql` | Removes direct progress writes |
@@ -81,7 +82,7 @@ Apply in file name order.
 | `20261224000000_roles_classes.sql` | Roles, schools, classes |
 | `20261225000000_mission_attempts.sql` | Attempt history and replay. Apply **after** the matching app version is deployed |
 
-**Limitation:** these files assume base tables that no migration creates. A new project must be set up from `supabase/schema.sql` (audit H1).
+The migrations and `supabase/schema.sql` produce the same database (`src/test/migrations.test.ts`). Projects set up before the baseline was added may lack three value checks (`level`, `current_level` and `research_points` minimums); the server functions validate these values anyway.
 
 To check what a real project has:
 
@@ -97,7 +98,6 @@ Names are suggestions. Nothing below exists.
 
 | Table or change | Purpose |
 |---|---|
-| Baseline migration | Make the migrations create a database by themselves |
 | `quiz_attempts` | Answers and score per student and mission |
 | `reflections` | Short written answers, visible to the student and class teacher |
 | `class_members.alias` | A name or register number only that teacher sees |
