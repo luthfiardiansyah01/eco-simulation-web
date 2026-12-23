@@ -123,7 +123,7 @@ sequenceDiagram
 
 - **PWA:** `public/manifest.json` and `public/sw.js`. Pages are network first; offline shows `public/offline.html`. There is no offline play.
 - **Android:** `capacitor.config.ts` sets `server.url`, so the app is a WebView of the deployed site. `MainActivity.java` adds a JavaScript bridge for screen orientation. minSdk 24, target 36, version 1.2.
-- **Orientation:** gameplay asks for landscape and rotates with CSS if the device stays in portrait.
+- **Orientation:** gameplay works upright and sideways (`GameplayClient.tsx`): upright, status sits above the map and actions form two rows; sideways, status is a side column. Other pages ask for portrait. The Android bridge follows the phone during gameplay only in an app built from the current `MainActivity.java`; older builds stay upright.
 
 ## Testing and delivery
 

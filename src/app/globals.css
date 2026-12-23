@@ -337,8 +337,7 @@ a {
 }
 
 /* The gameplay log is decorative; drop it when vertical space is tight so the
-   environment bars and objectives stay visible. Portrait gameplay is rotated,
-   so its effective height is the viewport width. */
+   environment bars, objectives and map stay visible. */
 @media (max-height: 430px), (orientation: portrait) {
   .gameplay-log {
     display: none;

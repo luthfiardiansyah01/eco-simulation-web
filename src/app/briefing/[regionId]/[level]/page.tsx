@@ -144,7 +144,7 @@ export default async function BriefingPage({
           </div>
           <ol className="space-y-2.5">
             {[
-              'Pantau status lingkungan di panel kiri saat bermain.',
+              'Pantau status lingkungan saat bermain.',
               'Pilih aksi di panel bawah. Setiap aksi memakai kredit atau energi.',
               'Capai semua objektif sebelum sumber daya habis untuk menang.',
             ].map((step, index) => (

@@ -28,6 +28,9 @@ public class MainActivity extends BridgeActivity {
             runOnUiThread(() -> {
                 if ("landscape".equals(orientation)) {
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+                } else if ("any".equals(orientation)) {
+                    // Follow the phone, respecting its rotation lock.
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER);
                 } else {
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
                 }

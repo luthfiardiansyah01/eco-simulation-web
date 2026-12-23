@@ -102,7 +102,7 @@ export default function GameGuide({
               <h2 id="game-guide-title" className="text-base font-bold text-foreground">
                 {t('Panduan Misi')}
               </h2>
-              <p id="game-guide-description" className="text-[11px] text-[var(--text-muted)]">
+              <p id="game-guide-description" className="text-xs text-[var(--text-muted)]">
                 {mission.title} · Lv.{mission.level} ·{' '}
                 <span style={{ color: difficultyMeta.accent }}>{t(difficultyMeta.label)}</span>
               </p>
@@ -124,12 +124,12 @@ export default function GameGuide({
             <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--accent-green)]">
               <span aria-hidden="true">🎯</span> {t('Cara Menang')}
             </h3>
-            <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+            <p className="text-xs leading-relaxed text-[var(--text-muted)]">
               {t('Selesaikan semua objektif sebelum kredit atau energi habis.')}
             </p>
             <ul className="mt-2 space-y-1.5">
               {mission.objectives.map((objective) => (
-                <li key={`${objective.metric}-${objective.target}`} className="flex items-start gap-1.5 text-[11px] leading-snug text-[var(--text-secondary)]">
+                <li key={`${objective.metric}-${objective.target}`} className="flex items-start gap-1.5 text-xs leading-snug text-[var(--text-secondary)]">
                   <span aria-hidden="true" className="mt-0.5">⬜</span>
                   <span>{objective.label}</span>
                 </li>
@@ -143,12 +143,12 @@ export default function GameGuide({
             </h3>
             <ol className="space-y-2">
               {[
-                'Pantau status lingkungan di panel kiri.',
+                'Pantau panel status lingkungan.',
                 'Pilih aksi di panel bawah. Setiap aksi memakai kredit atau energi.',
                 'Capai semua objektif untuk menyelesaikan misi.',
               ].map((step, index) => (
-                <li key={step} className="flex items-start gap-2 text-[11px] leading-snug text-[var(--text-secondary)]">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--surface-selected)] text-[9px] font-bold text-[var(--accent-teal)]">
+                <li key={step} className="flex items-start gap-2 text-xs leading-snug text-[var(--text-secondary)]">
+                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--surface-selected)] text-[11px] font-bold text-[var(--accent-teal)]">
                     {index + 1}
                   </span>
                   <span>{t(step)}</span>
@@ -169,14 +169,14 @@ export default function GameGuide({
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-base" aria-hidden="true">{action.emoji}</span>
-                    <span className="text-[9px] font-semibold text-[var(--accent-amber)]">
+                    <span className="text-[11px] font-semibold text-[var(--accent-amber)]">
                       {formatCost(ACTION_COSTS[action.action])}
                     </span>
                   </div>
-                  <p className="mt-1 text-[10px] font-semibold leading-tight text-foreground">
+                  <p className="mt-1 text-xs font-semibold leading-tight text-foreground">
                     {t(action.label)}
                   </p>
-                  <p className="mt-0.5 text-[9px] leading-tight text-[var(--text-muted)]">
+                  <p className="mt-0.5 text-[11px] leading-tight text-[var(--text-muted)]">
                     {t(ACTION_EFFECTS[action.action])}
                   </p>
                 </div>
@@ -188,7 +188,7 @@ export default function GameGuide({
             <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[var(--accent-teal)]">
               <span aria-hidden="true">🗺️</span> {t('Legenda Peta')}
             </h3>
-            <div className="grid grid-cols-2 gap-2 text-[10px] text-[var(--text-muted)]">
+            <div className="grid grid-cols-2 gap-2 text-xs text-[var(--text-muted)]">
               {[
                 ['bg-[#1e6b9c]', 'Sungai'],
                 ['bg-[#2d7a3a]', 'Tanah'],
@@ -201,7 +201,7 @@ export default function GameGuide({
                 </div>
               ))}
             </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-[var(--text-muted)]">
+            <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
               {t('Ketuk peta untuk membaca kondisi tile.')}
             </p>
           </section>
@@ -210,7 +210,7 @@ export default function GameGuide({
             <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[var(--accent-amber)]">
               <span aria-hidden="true">💡</span> {t('Tips Ranger')}
             </h3>
-            <ul className="space-y-1.5 text-[10px] leading-relaxed text-[var(--text-muted)]">
+            <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
               {[
                 'Prioritaskan aksi yang langsung mendekatkan objektif.',
                 'Simpan kredit untuk Filter dan Tanam Pohon.',
