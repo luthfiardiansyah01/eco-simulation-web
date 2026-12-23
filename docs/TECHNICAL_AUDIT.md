@@ -1,16 +1,15 @@
 # Technical audit
 
-> Verified against commit `2771a34` on `main`, 23 December 2026.
+> Verified against commit `2771a34` on `main`, 23 December 2026. H1 was resolved afterwards.
 
 **Method:** reading the source and SQL, running the unit tests, and probing the SQL on an embedded Postgres (PGlite) with imitated Supabase roles. Nothing was tested against a real Supabase project, a deployment or an Android device.
 
-**Summary:** the base is sound enough to build on. The mission rules are pure and tested, progress is verified on the server, and row level security is covered by tests. The largest gaps are learning content and assessment, class screens, and database setup and deployment that cannot yet be reproduced or confirmed.
+**Summary:** the base is sound enough to build on. The mission rules are pure and tested, progress is verified on the server, and row level security is covered by tests. The largest gaps are learning content and assessment, class screens, and database setup and deployment whose live state cannot yet be confirmed.
 
 ## High
 
 | ID | Finding | Evidence | Suggested action |
 |---|---|---|---|
-| H1 | **The migrations cannot create a database.** The first one fails with `relation "public.profiles" does not exist`. No migration creates `profiles`, `user_progress`, `mission_results` or the signup trigger. So `supabase db reset` or `db push` on an empty project fails, although `supabase/README.md` suggests it. `supabase/config.toml` also points to a missing `seed.sql` | Probe on PGlite; `supabase/migrations/`, `supabase/schema.sql` | Add a baseline migration; until then use only `schema.sql` for new projects |
 | H2 | **The production database state is unknown.** If the four migrations from `20261223` onwards are not applied, real names derived from emails may still be publicly readable | No record in the repository | Check in the Supabase SQL editor; see [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) |
 | H3 | **No environmental learning or assessment system**, which is an MVP priority | No tables, components or content for objectives, quizzes or reflection | Build next |
 | H4 | **Child consent is stated but not enforced.** The privacy page requires parent, guardian or teacher permission; sign-up asks for an email and password only | `src/app/privacy/page.tsx`, `LoginForm.tsx` | School-issued student accounts; legal review |
@@ -64,6 +63,8 @@ Recorded so they are not forgotten if official mode is revived:
 | Usernames copied from email addresses | `20261223000000_child_privacy.sql` |
 | Public leaderboard | Same migration, `src/app/leaderboard/page.tsx` |
 | Users could rename themselves publicly | Same migration |
+| H1: migrations could not create a database from empty | `20261011000000_baseline.sql`, `src/test/migrations.test.ts` |
+| `schema.sql` left table write grants on `user_progress` (row level security still refused writes) | `supabase/schema.sql` |
 | No account deletion | `delete_my_account()`, `DeleteAccount.tsx` |
 | No roles, schools or classes | `20261224000000_roles_classes.sql` |
 | Server trusted final mission numbers | `20261225000000_mission_attempts.sql` |

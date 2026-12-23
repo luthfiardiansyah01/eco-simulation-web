@@ -11,13 +11,14 @@ Each item is its own branch and pull request. The owner merges.
 | 0. Child safety | Pseudonyms, closed leaderboard, account deletion, privacy page, build in CI | #5 |
 | 1. Role foundation | Roles, schools, classes, row level security tests, guarded `/teacher` | #6 |
 | 2a. Attempt history | Verified replay, completed, failed and abandoned runs | #7 |
+| Documentation | `docs/` | #8 |
+| Baseline migration | Migrations build an empty database, checked against `schema.sql` | (this change) |
 
 ## Next
 
 | Step | Content | Done when | Needs |
 |---|---|---|---|
 | **Now: confirm the database** | Check which migrations are applied; apply the rest in order; appoint one test teacher | The check query in [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) returns true for all | Supabase access |
-| **Baseline migration** | Migrations can build an empty database; fix the setup notes | A test applies all migrations to an empty database | |
 | 2b. Quiz and reflection | One objective, a short quiz and a reflection per mission; stored and scored | A student completes the whole loop and the teacher's permissions cover the answers | Curriculum choice, teacher review |
 | 2c. Feedback and rewards | Cause and effect explanations; server-granted achievements; real unlocks (audit M1, M7) | A client can no longer grant itself anything | |
 | 2d. Phone gameplay | Readable layout and controls (M8) | Passes on a small physical phone | Test device |
@@ -53,8 +54,7 @@ Remove the unused `phaser` dependency and update `README.md` (L1), unify the nam
 
 ```mermaid
 flowchart LR
-  D[Confirm database] --> B[Baseline migration]
-  B --> Q[2b Quiz]
+  D[Confirm database] --> Q[2b Quiz]
   Q --> F[2c Feedback and rewards]
   Q --> T[3 Teacher]
   P[2d Phone gameplay] --> M[5 Mobile release]

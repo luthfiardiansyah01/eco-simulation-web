@@ -118,6 +118,7 @@ grant usage on schema public to anon, authenticated;
 
 revoke all on public.mission_catalog from anon, authenticated;
 revoke insert, update, delete on public.mission_results from anon, authenticated;
+revoke insert, update, delete on public.user_progress from anon, authenticated;
 
 revoke insert, update, delete on public.profiles from anon, authenticated;
 grant select on public.profiles to authenticated;
