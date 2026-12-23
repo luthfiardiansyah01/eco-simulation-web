@@ -1,0 +1,118 @@
+# VRASS: project overview
+
+> Verified against commit `2771a34` on `main`, 23 December 2026.
+
+VRASS (Virtual River Awareness Simulation System) is an **Environmental Learning & Simulation Platform**. Students restore river ecosystems through adventure missions and simulations. The primary users are students aged 11–16.
+
+## Status labels
+
+Used in every document in `docs/`.
+
+| Label | Meaning |
+|---|---|
+| **Implemented** | Code exists in the repository |
+| **Partial** | Code exists but does not yet do the whole job |
+| **Proposed** | Not built. A design intention only |
+| **Unknown** | Could not be verified from the repository |
+
+## Document map
+
+| Document | Answers |
+|---|---|
+| [CURRENT_ARCHITECTURE.md](CURRENT_ARCHITECTURE.md) | How does it work today? |
+| [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md) | What is wrong or missing? |
+| [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md) | Where is it going? |
+| [DATABASE_DESIGN.md](DATABASE_DESIGN.md) | What data is stored and who can read it? |
+| [API_SPECIFICATION.md](API_SPECIFICATION.md) | Which endpoints and database functions exist? |
+| [MVP_SCOPE.md](MVP_SCOPE.md) | What is in the first release? |
+| [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | In what order? |
+
+## Users and roles
+
+| Audience | Database role | Status |
+|---|---|---|
+| Student (11–16) | `student` (default) | **Partial**: can play; no learning content or class screens |
+| Teacher | `teacher` | **Partial**: data model and permissions exist; `/teacher` is a placeholder |
+| Community and government (read-only) | `viewer` | **Proposed**: the role value exists but grants nothing and has no screen |
+| Administrator | `admin` | **Proposed**: the role value exists but grants nothing |
+| Guest (no account) | none | **Implemented**: can play; nothing is saved |
+
+Roles are defined in `supabase/migrations/20261224000000_roles_classes.sql`.
+
+## What works today
+
+| Area | Status | Notes |
+|---|---|---|
+| Adventure missions | **Partial** | Two missions, both in West Java (`src/data/regions.ts`). Central and East Java are locked |
+| Ecosystem simulation | **Implemented** | Turn-based actions on an isometric Canvas map, three difficulty levels |
+| Flood simulation | **Implemented** | Three scripted scenarios with demo values at `/flood` |
+| Official flood data and rainfall | **Partial** | Relays exist; they need server keys. Outside the MVP |
+| Accounts | **Implemented** | Email and password, recovery, random pseudonym, account deletion |
+| Progress and attempt history | **Implemented** | Server replays the actions to verify a completed mission |
+| Gamification | **Partial** | Research points and seven achievements; listed mission rewards are not granted |
+| Environmental learning and assessment | **Proposed** | Only a tutorial, mission briefing and in-game guide exist |
+| Classes | **Partial** | Database functions only, no screens |
+| Languages | **Implemented** | Indonesian (default) and English (`src/lib/i18n.ts`) |
+| Installable app | **Partial** | PWA, plus an Android shell that loads the deployed website |
+
+**Unknown:** whether the database migrations are applied to the real Supabase project, the live deployment address, and behaviour on physical Android devices.
+
+## Technology stack
+
+| Layer | Technology (`package.json`) |
+|---|---|
+| Web app | Next.js 16.4.6 (App Router, Turbopack), React 19.3, TypeScript 5 |
+| Styling and motion | Tailwind CSS 4, framer-motion |
+| Graphics and audio | HTML Canvas 2D and Web Audio, both hand written |
+| Backend | Supabase (Auth, Postgres, row level security, database functions), two Next.js route handlers |
+| Mobile | Capacitor 8, Android only |
+| Tests | Vitest, Testing Library, PGlite, Playwright |
+| CI | GitHub Actions |
+
+`phaser` is listed as a dependency but no source file imports it.
+
+## Repository map
+
+```text
+src/app/          Pages and route handlers
+src/components/   UI grouped by area (game, flood, auth, layout, settings, ...)
+src/lib/gameplay/ Mission rules (pure functions) and attempt tracking
+src/lib/flood/    Flood simulator, forecast, alerts, data relays
+src/lib/supabase/ Database clients and adapters
+src/lib/auth/     Server-side role check
+src/data/         Regions and missions
+src/test/         Unit, component and database tests
+e2e/              Playwright tests and Supabase mocks
+supabase/         schema.sql, migrations, setup notes
+android/          Capacitor Android project
+public/           Icons, images, manifest, service worker
+```
+
+## Running it
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
+
+Copy `.env.example` to `.env.local`. Supabase values are needed for accounts; without them guest play works.
+
+| Variable | Needed for |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Accounts and saved data |
+| `FLOOD_LIVE_URL`, `FLOOD_LIVE_TOKEN` | Official flood data (server only) |
+| `WEATHERAPI_KEY` | Rainfall panel (server only) |
+
+To set up a database, run `supabase/schema.sql` on a fresh project. The migrations alone cannot create one (see [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md), H1).
+
+## Checks
+
+```bash
+npm test                 # unit, component and database tests
+npx tsc --noEmit
+npm run lint
+npm run build
+npm run test:e2e         # first run: npx playwright install chromium
+```
+
+Working rules are in `AGENTS.md`: never push to `main`, never commit secrets, and show missing flood data as unavailable, never as safe.

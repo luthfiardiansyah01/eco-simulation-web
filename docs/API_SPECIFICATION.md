@@ -1,0 +1,103 @@
+# API specification
+
+> Verified against commit `2771a34` on `main`, 23 December 2026. There is no versioned public API. The application uses two route handlers, two auth redirect routes, Supabase Auth, direct table reads and database functions.
+
+# HTTP routes
+
+## GET `/api/flood/live`
+
+Relays official water levels. Source: `src/app/api/flood/live/route.ts`. No authentication. Outside the MVP.
+
+| Condition | Status | Body |
+|---|---|---|
+| `FLOOD_LIVE_URL` missing, invalid or not HTTPS | 200 | `{ "configured": false }` |
+| Provider fails or times out (8 s) | 502 | `{ "configured": true, "error": "upstream" }` |
+| Provider answer unreadable | 502 | `{ "configured": true, "error": "format" }` |
+| Success | 200 | `{ "configured": true, "updatedAt": <ms>, "posts": { "upstream", "midstream", "downstream" } }` |
+
+A post is `null` or `{ waterLevelCm, rainfallMmH, raining, status }`, with `status` one of `normal`, `waspada`, `siaga`, `awas`. Success is cached for 60 s. `FLOOD_LIVE_TOKEN`, if set, is sent to the provider as a bearer token. The expected provider format is documented in `src/lib/flood/live/payload.ts`; **no real provider is connected.**
+
+## GET `/api/flood/rain`
+
+Relays WeatherAPI.com rainfall. Source: `src/app/api/flood/rain/route.ts`. No authentication. Outside the MVP.
+
+| Condition | Status | Body |
+|---|---|---|
+| `WEATHERAPI_KEY` missing | 200 | `{ "configured": false }` |
+| All three locations fail | 502 | `{ "configured": true, "error": "upstream" }` |
+| Success | 200 | `{ "configured": true, "fetchedAt": <ms>, "locations": { ... } }` |
+
+A location is `null` or `{ observedAt, currentMm, condition, nextMaxMm, nextMaxChance }`. Cached in memory for 10 minutes per server instance.
+
+## GET `/auth/callback`
+
+Query `code`, optional `next`. Exchanges the code for a session and redirects to `next` (same origin only). Failure redirects to `/login?error=auth_callback_failed`.
+
+## GET `/auth/confirm`
+
+Query `code`, or `token_hash` with `type`, optional `next`. Verifies an email or recovery link. Failure redirects to `/login` or `/forgot-password` with an error code.
+
+`/auth/recovery` is a client page, not an API.
+
+# Supabase Auth used by the app
+
+`signUp`, `signInWithPassword`, `signOut`, `getUser`, `getClaims`, `getSession`, `setSession`, `resetPasswordForEmail`, `verifyOtp`, `exchangeCodeForSession`, `updateUser`.
+
+# Direct table access
+
+| Table | Operation | Used by |
+|---|---|---|
+| `achievements` | select | `src/lib/supabase/achievements.ts` |
+| `user_achievements` | select, upsert | same |
+| `user_progress` | select | `src/lib/supabase/progress-server.ts` |
+| `profiles` | select `role` | `src/lib/auth/roles.ts` |
+
+# Database functions
+
+Called with `supabase.rpc(name, params)`.
+
+## `submit_attempt` (signed-in users)
+
+| Parameter | Type |
+|---|---|
+| `p_attempt_id` | uuid, chosen by the client; retries with the same id are stored once |
+| `p_region_id`, `p_level` | text, integer |
+| `p_difficulty` | `easy`, `normal`, `hard` |
+| `p_actions` | text[], 1 to 1000 of `clean_waste`, `plant_tree`, `scan_water`, `deploy_drone`, `build_filter`, `open_map`, `analyze_area`, `return_base` |
+| `p_duration_seconds` | integer, clamped to 0–86400 |
+| `p_reason` | `completed`, `failed`, `abandoned` |
+
+Returns `{ "outcome": "...", "progress": <user_progress row or null> }`. The server decides completion by replaying the actions.
+
+| Error code | Cause |
+|---|---|
+| `28000` | Not signed in |
+| `22023` | Invalid attempt, difficulty, action or mission |
+| `P0001` | Unaffordable action; previous level not completed; completion cooldown (30 s); more than 120 attempts in an hour for an unfinished run |
+
+## Other functions
+
+| Function | Caller | Returns | Notes and errors |
+|---|---|---|---|
+| `delete_my_account()` | signed in | nothing | Deletes the caller and all their data. `28000` |
+| `create_class(p_name text)` | teacher with a school | class id | `42501` if not allowed. Name 1–80 characters |
+| `join_class(p_code text)` | student | class id | Case and spaces ignored. `42501`, `22023` unknown code |
+| `remove_class_member(p_class_id, p_student_id)` | class teacher, or the student | nothing | `42501` |
+| `my_school_id()`, `teaches_class()`, `teaches_student()`, `in_class()` | signed in | value about the caller | Used by policies |
+| `complete_mission(...)` | **closed to clients** by `20261225000000` | progress row | Called by `submit_attempt`. The app still falls back to it before that migration |
+| `get_leaderboard(p_limit)` | **closed to clients** by `20261223000000` | ranking rows | Adapter remains, unused by any page |
+| `replay_mission(...)`, `random_pseudonym()`, `handle_new_user()` | internal | | Not callable by clients |
+
+No screen calls `create_class`, `join_class` or `remove_class_member` yet.
+
+# Proposed (not built, no signatures defined)
+
+- Submit a quiz and a reflection, scored on the server.
+- Grant achievements and unlocks on the server.
+- Create student accounts for a class (needs a server-side secret key).
+- Assign missions and read class reports.
+- Read-only aggregated statistics for viewers.
+
+# Conventions for new work
+
+Check the caller inside every security definer function, set `search_path`, revoke from `public` and `anon` and grant only what is needed, and add a case to `src/test/rls.test.ts`. A route handler may export only the names Next.js allows.
