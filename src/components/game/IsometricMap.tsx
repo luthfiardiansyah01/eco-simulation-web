@@ -692,7 +692,7 @@ function drawHotspotMarker(
 
   if (selected || hovered) {
     ctx.fillStyle = 'rgba(5, 20, 14, 0.9)'
-    ctx.font = '600 9px system-ui, sans-serif'
+    ctx.font = '600 11px system-ui, sans-serif'
     const textWidth = ctx.measureText(label).width
     roundedRect(ctx, x - textWidth / 2 - 5, y - radius - tileH * 0.52, textWidth + 10, 15, 7.5)
     ctx.fill()
@@ -720,7 +720,7 @@ function drawHotspotMarker(
     ctx.lineWidth = 1.4
     ctx.stroke()
     ctx.fillStyle = '#081812'
-    ctx.font = '700 10px system-ui, sans-serif'
+    ctx.font = '700 11px system-ui, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText('!', x, y + radius * 0.32)

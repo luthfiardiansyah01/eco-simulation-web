@@ -23,7 +23,6 @@
 | M4 | Teachers see only random pseudonyms, so they cannot tell students apart | `profiles.username` |
 | M5 | No screens to create or join a class. No way to rename or delete a class or replace its code | `20261224000000_roles_classes.sql` |
 | M6 | Only two missions. Central and East Java are hard-coded as locked although the UI says finishing a region unlocks the next | `src/data/regions.ts`, `src/app/region/page.tsx` |
-| M8 | Gameplay is hard to read on phones: forced landscape, a 150 px side panel and 8–10 px text | `GameplayClient.tsx` |
 | M9 | The Android app is a remote WebView using `server.url`, which Capacitor intends for live reload. Store acceptance is a risk. A comment there still says to replace the address | `capacitor.config.ts` |
 | M10 | Mission data and rules are kept in two places: TypeScript and SQL. A test catches drift, but every change needs both | `replay_mission`, `mission_catalog`, `src/test/attempts.test.ts` |
 | M11 | No error monitoring or product analytics | No such dependency or code |
@@ -34,7 +33,6 @@
 |---|---|
 | L1 | `phaser` is an unused dependency, and `README.md` calls it the gameplay engine |
 | L2 | Branding mixes `EcoSim` (manifest, service worker, offline page, `README.md`) and `VRASS` |
-| L3 | The tutorial says the action panel is on the right; it is at the bottom (`OnboardingTutorial.tsx`) |
 | L4 | The "plant 50 trees" achievement also counts the 23 trees present at the start |
 | L5 | The first log entries in gameplay are fixed text, not produced by the simulation |
 | L6 | The "level must be completed first" database error is shown untranslated in English |
@@ -62,6 +60,7 @@ Recorded so they are not forgotten if official mode is revived:
 | Public leaderboard | Same migration, `src/app/leaderboard/page.tsx` |
 | Users could rename themselves publicly | Same migration |
 | M1: a user could give themselves any achievement (rows inserted before remain) | `20261227000000_server_achievements.sql` |
+| M8 and L3: forced landscape, 8–10 px text, outdated tutorial layout | `GameplayClient.tsx`, `e2e/phone-layout.spec.ts`; not yet tried on a physical phone |
 | M7: listed rewards were never granted | `src/data/regions.ts` now lists only points, badges and the level unlock; `unlocked_items` stays unused |
 | H1: migrations could not create a database from empty | `20261011000000_baseline.sql`, `src/test/migrations.test.ts` |
 | `schema.sql` left table write grants on `user_progress` (row level security still refused writes) | `supabase/schema.sql` |

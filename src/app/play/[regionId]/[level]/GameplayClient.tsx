@@ -194,7 +194,8 @@ export default function GameplayClient({
   )
   const criticalHotspots = hotspots.filter((hotspot) => hotspot.level === 'critical').length
 
-  function lockOrientation(orientation: 'landscape' | 'portrait') {
+  // `any` lets the player turn the phone. The layout works both ways.
+  function lockOrientation(orientation: 'any' | 'portrait') {
     // Native Android bridge (most reliable)
     try {
       const w = window as unknown as { AndroidOrientation?: { lock: (o: string) => void } }
@@ -205,6 +206,10 @@ export default function GameplayClient({
     } catch { /* ignore */ }
     // Web fallback
     try {
+      if (orientation === 'any') {
+        screen.orientation?.unlock?.()
+        return
+      }
       if (screen.orientation && 'lock' in screen.orientation) {
         const orientationApi = screen.orientation as ScreenOrientation & {
           lock: (o: string) => Promise<void>
@@ -214,12 +219,12 @@ export default function GameplayClient({
     } catch { /* ignore */ }
   }
 
-  // Lock to landscape on mount, restore on unmount
+  // Allow rotation during play, restore portrait afterwards
   useEffect(() => {
     const el = document.documentElement
     el.style.setProperty('--gameplay-active', '1')
 
-    lockOrientation('landscape')
+    lockOrientation('any')
 
     if (!startedRef.current) {
       startedRef.current = true
@@ -522,22 +527,6 @@ export default function GameplayClient({
 
   return (
     <>
-      {/* Force landscape via CSS when JS lock fails */}
-      <style>{`
-        @media (orientation: portrait) {
-          #gameplay-root {
-            transform: rotate(90deg);
-            transform-origin: left top;
-            width: 100vh;
-            height: 100vw;
-            position: fixed;
-            top: 0;
-            left: 100%;
-            overflow: hidden;
-          }
-        }
-      `}</style>
-
       <div id="gameplay-root" className="flex flex-col" style={{ background: 'var(--background)', color: 'var(--foreground)', width: '100%', height: '100dvh', overflow: 'hidden' }}>
         <AchievementToast achievements={newAchievements} />
 
@@ -614,12 +603,12 @@ export default function GameplayClient({
         {/* Mission Complete */}
         {missionComplete && (
           <div data-testid="mission-complete" className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'var(--overlay-backdrop)', backdropFilter: 'blur(8px)' }}>
-            <div className="eco-card p-6 text-center max-w-xs w-full" style={{ borderColor: 'var(--accent-green)', boxShadow: 'var(--glow-green)' }}>
+            <div className="eco-card max-h-full w-full max-w-xs overflow-y-auto p-6 text-center" style={{ borderColor: 'var(--accent-green)', boxShadow: 'var(--glow-green)' }}>
               <div className="text-4xl mb-3">🎉</div>
               <h2 className="text-xl font-bold text-[var(--accent-green)] mb-1">{t('Misi Selesai!')}</h2>
               <p className="text-xs text-[var(--text-muted)] mb-2">{saveMessage[saveState]}</p>
               {saveState === 'error' && (
-                <p data-testid="save-error" role="alert" className="text-[11px] leading-relaxed text-[var(--accent-red)] mb-4">
+                <p data-testid="save-error" role="alert" className="text-xs leading-relaxed text-[var(--accent-red)] mb-4">
                   {saveError || t('Gagal menyimpan progress. Coba lagi atau reset misi.')}
                 </p>
               )}
@@ -662,7 +651,7 @@ export default function GameplayClient({
         {/* Mission Failed */}
         {missionFailed && (
           <div data-testid="mission-failed" className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'var(--overlay-backdrop)', backdropFilter: 'blur(8px)' }}>
-            <div className="eco-card p-6 text-center max-w-xs w-full" style={{ borderColor: 'var(--accent-red)' }}>
+            <div className="eco-card max-h-full w-full max-w-xs overflow-y-auto p-6 text-center" style={{ borderColor: 'var(--accent-red)' }}>
               <div className="text-4xl mb-3">💸</div>
               <h2 className="text-xl font-bold text-[var(--accent-red)] mb-1">{t('Misi Gagal')}</h2>
               <p className="text-xs text-[var(--text-muted)] leading-relaxed mb-4">
@@ -685,26 +674,26 @@ export default function GameplayClient({
         )}
 
         {/* Top bar */}
-        <div className="flex flex-shrink-0 items-center gap-2 border-b px-3 py-2" style={{ borderColor: 'var(--border-card)', background: 'var(--bg-card)' }}>
-          <div className="flex min-w-0 max-w-[40%] items-center gap-2">
+        <div className="flex flex-shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b px-3 py-2 landscape:flex-nowrap" style={{ borderColor: 'var(--border-card)', background: 'var(--bg-card)' }}>
+          <div className="flex min-w-0 flex-1 items-center gap-2 landscape:max-w-[40%] landscape:flex-none">
             <span className="text-base">🌿</span>
             <div className="min-w-0">
               <p className="truncate text-[13px] font-semibold text-foreground">{mission.title}</p>
-              <p className="truncate text-[10px] text-[var(--text-muted)]">
+              <p className="truncate text-xs text-[var(--text-muted)]">
                 {mission.location} · Lv.{level} ·{' '}
                 <span style={{ color: difficultyMeta.accent }}>{t(difficultyMeta.label)}</span>
               </p>
             </div>
           </div>
           {/* Progress bar */}
-          <div className="flex min-w-[72px] flex-1 items-center gap-2">
+          <div className="order-last flex min-w-[72px] basis-full items-center gap-2 landscape:order-none landscape:flex-1 landscape:basis-auto">
             <div className="h-1.5 flex-1 rounded-full" style={{ background: 'var(--track-bg)' }}>
               <div className="h-1.5 rounded-full transition-all" style={{ width: `${progress}%`, background: 'linear-gradient(90deg,#16a34a,#2dd4bf)', boxShadow: '0 0 6px rgba(45,212,191,0.5)' }} />
             </div>
-            <span data-testid="mission-progress" className="whitespace-nowrap text-[11px] font-bold text-[var(--accent-amber)]">{progress}%</span>
+            <span data-testid="mission-progress" className="whitespace-nowrap text-xs font-bold text-[var(--accent-amber)]">{progress}%</span>
           </div>
           <div className="flex flex-shrink-0 items-center gap-1.5">
-            <span className="badge badge-green hidden text-[9px] md:inline-flex">● {t('LIVE')}</span>
+            <span className="badge badge-green text-[11px] max-md:hidden!">● {t('LIVE')}</span>
             <button
               type="button"
               data-testid="open-guide"
@@ -712,23 +701,23 @@ export default function GameplayClient({
                 play('click')
                 setShowGuide(true)
               }}
-              className="flex h-8 items-center gap-1 rounded-lg border border-[var(--border-card)] bg-[var(--surface-muted)] px-2 text-[10px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-teal)] hover:text-[var(--accent-teal)] active:scale-95"
+              className="flex h-10 min-w-10 items-center justify-center gap-1 rounded-lg border border-[var(--border-card)] bg-[var(--surface-muted)] px-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-teal)] hover:text-[var(--accent-teal)] active:scale-95"
               title={t('Buka panduan')}
               aria-label={t('Buka panduan')}
             >
               <span aria-hidden="true">❔</span>
-              <span className="hidden sm:inline">{t('Panduan')}</span>
+              <span className="hidden md:inline">{t('Panduan')}</span>
             </button>
             <SoundToggle floating={false} />
             <Link
               href={`/briefing/${regionId}/${level}?difficulty=${difficulty}`}
-              className="flex h-8 items-center gap-1 rounded-lg border border-[var(--border-card)] bg-[var(--surface-muted)] px-2 text-[10px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-green)] hover:text-[var(--accent-green)]"
+              className="flex h-10 min-w-10 items-center justify-center gap-1 rounded-lg border border-[var(--border-card)] bg-[var(--surface-muted)] px-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-green)] hover:text-[var(--accent-green)]"
               title={t('Kembali ke Briefing')}
               aria-label={t('Kembali ke Briefing')}
               onClick={() => play('click')}
             >
               <span aria-hidden="true">📋</span>
-              <span className="hidden sm:inline">{t('Briefing')}</span>
+              <span className="hidden md:inline">{t('Briefing')}</span>
             </Link>
             <button
               type="button"
@@ -737,7 +726,7 @@ export default function GameplayClient({
                 play('click')
                 setShowExitConfirm(true)
               }}
-              className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-bold cursor-pointer transition-all hover:brightness-110 active:scale-95"
+              className="flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-bold cursor-pointer transition-all hover:brightness-110 active:scale-95"
               style={{
                 background: 'rgba(248, 113, 113, 0.2)',
                 border: '1px solid rgba(248, 113, 113, 0.65)',
@@ -748,23 +737,23 @@ export default function GameplayClient({
               aria-label={t('Keluar dari simulasi')}
             >
               <span aria-hidden="true">🚪</span>
-              <span>{t('Keluar Game')}</span>
+              <span className="hidden md:inline">{t('Keluar Game')}</span>
             </button>
           </div>
         </div>
 
         <GuestProgressBanner variant="bar" />
 
-        {/* Main area: status | map | actions */}
-        <div className="flex flex-1 overflow-hidden">
+        {/* Main area: status above the map in portrait, beside it in landscape */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden landscape:flex-row">
 
-          {/* Left: status panel */}
-          <div className="flex flex-col overflow-y-auto border-r flex-shrink-0" style={{ width: '150px', borderColor: 'var(--border-card)', background: 'var(--bg-card)' }}>
-            <div className="space-y-2.5 p-2.5">
+          {/* Status panel */}
+          <div data-testid="status-panel" className="max-h-[42%] flex-shrink-0 overflow-y-auto border-b landscape:max-h-none landscape:w-[clamp(180px,28%,260px)] landscape:border-b-0 landscape:border-r" style={{ borderColor: 'var(--border-card)', background: 'var(--bg-card)' }}>
+            <div className="space-y-1.5 p-2 landscape:space-y-2.5 landscape:p-2.5">
               {/* Env bars — two compact columns keep objectives visible on short screens */}
               <div>
-                <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">{t('Lingkungan')}</p>
-                <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">
+                <p className="sr-only landscape:not-sr-only mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">{t('Lingkungan')}</p>
+                <div className="grid grid-cols-4 gap-x-2 gap-y-1.5 landscape:grid-cols-2">
                   {[
                     { key: 'pollution',     label: t('Polusi'), val: status.pollution,     inv: true,  emoji: '☁️' },
                     { key: 'biodiversity',  label: t('Bio'),    val: status.biodiversity,  inv: false, emoji: '🦋' },
@@ -773,8 +762,8 @@ export default function GameplayClient({
                   ].map(({ key, label, val, inv, emoji }) => (
                     <div key={key} title={`${label}: ${val}%`}>
                       <div className="flex items-center justify-between gap-0.5">
-                        <span className="truncate text-[9px] text-[var(--text-muted)]">{emoji} {label}</span>
-                        <span data-testid={`env-${key}`} className="text-[9px] font-semibold text-foreground">{val}%</span>
+                        <span className="truncate text-[11px] text-[var(--text-muted)]">{emoji} {label}</span>
+                        <span data-testid={`env-${key}`} className="text-[11px] font-semibold text-foreground">{val}%</span>
                       </div>
                       <div className="mt-0.5 h-1 rounded-full" style={{ background: 'var(--track-bg)' }}>
                         <div className="h-1 rounded-full transition-all" style={{ width: `${val}%`, background: barColor(val, inv) }} />
@@ -786,15 +775,15 @@ export default function GameplayClient({
 
               {/* Resources */}
               <div>
-                <p className="mb-1 text-[9px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">{t('Sumber Daya')}</p>
-                <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+                <p className="sr-only landscape:not-sr-only mb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">{t('Sumber Daya')}</p>
+                <div className="grid grid-cols-4 gap-x-2 gap-y-1 landscape:grid-cols-2">
                   {[
                     { key: 'trees',   icon: '🌳', label: `${status.trees}/${treeTarget}` },
                     { key: 'energy',  icon: '⚡', label: `${status.energy}` },
                     { key: 'credits', icon: '💰', label: `${status.credits}` },
                     { key: 'drones',  icon: '🚁', label: `${status.drones}/${droneTarget}` },
                   ].map(({ key, icon, label }) => (
-                    <div key={key} className="flex items-center gap-1 text-[10px]">
+                    <div key={key} className="flex items-center gap-1 text-xs">
                       <span aria-hidden="true">{icon}</span>
                       <span data-testid={`resource-${key}`} className="font-semibold text-foreground">{label}</span>
                     </div>
@@ -804,17 +793,17 @@ export default function GameplayClient({
 
               {/* Objectives real-time */}
               <div>
-                <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">{t('Objektif')}</p>
-                <div className="space-y-2">
+                <p className="sr-only landscape:not-sr-only mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">{t('Objektif')}</p>
+                <div className="space-y-1 landscape:space-y-2">
                   {objResults.map((obj) => (
-                    <div key={`${obj.metric}-${obj.target}`}>
-                      <div className="mb-0.5 flex items-start gap-1">
-                        <span className="mt-0.5 flex-shrink-0 text-[11px]">{obj.done ? '✅' : '⬜'}</span>
-                        <p className="text-[10px] leading-tight" style={{ color: obj.done ? 'var(--accent-green)' : 'var(--text-secondary)' }}>
+                    <div key={`${obj.metric}-${obj.target}`} data-testid="objective">
+                      <div className="flex landscape:mb-0.5 items-start gap-1">
+                        <span className="mt-0.5 flex-shrink-0 text-xs">{obj.done ? '✅' : '⬜'}</span>
+                        <p className="text-xs leading-tight" style={{ color: obj.done ? 'var(--accent-green)' : 'var(--text-secondary)' }}>
                           {obj.label}
                         </p>
                       </div>
-                      <p className="pl-4 text-[9px]" style={{ color: obj.done ? 'var(--border-glow)' : 'var(--text-muted)' }}>
+                      <p className="pl-4 text-[11px]" style={{ color: obj.done ? 'var(--border-glow)' : 'var(--text-muted)' }}>
                         {obj.progress}
                       </p>
                     </div>
@@ -824,10 +813,10 @@ export default function GameplayClient({
 
               {/* Event log */}
               <div className="gameplay-log">
-                <p className="mb-1 text-[9px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">{t('Log')}</p>
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">{t('Log')}</p>
                 <div className="space-y-1">
                   {logs.slice(0, 3).map((log) => (
-                    <p key={log.id} className="text-[9px] leading-tight" style={{ color: log.type === 'alert' ? 'var(--accent-red)' : log.type === 'success' ? 'var(--accent-green)' : 'var(--text-muted)' }}>
+                    <p key={log.id} className="text-[11px] leading-tight" style={{ color: log.type === 'alert' ? 'var(--accent-red)' : log.type === 'success' ? 'var(--accent-green)' : 'var(--text-muted)' }}>
                       {log.type === 'alert' ? '⚠' : log.type === 'success' ? '✓' : '›'} {log.message}
                     </p>
                   ))}
@@ -837,8 +826,8 @@ export default function GameplayClient({
           </div>
 
           {/* Center: isometric map + action bar */}
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-            <div className="relative flex-1 overflow-hidden">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            <div className="relative min-h-0 flex-1 overflow-hidden">
               <IsometricMap
                 pollution={status.pollution}
                 biodiversity={status.biodiversity}
@@ -876,7 +865,7 @@ export default function GameplayClient({
                     play('click')
                     setShowWarnings((open) => !open)
                   }}
-                  className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold shadow-lg transition-all active:scale-95"
+                  className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-lg transition-all active:scale-95"
                   style={{
                     background: 'rgba(10, 34, 26, 0.9)',
                     borderColor: criticalHotspots > 0 ? 'var(--accent-red)' : 'var(--accent-amber)',
@@ -907,7 +896,7 @@ export default function GameplayClient({
                       borderColor: 'var(--border-card)',
                     }}
                   >
-                    <p className="px-1.5 py-1 text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                    <p className="px-1.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       {t('Peringatan lingkungan')}
                     </p>
                     {hotspots.map((hotspot) => (
@@ -922,11 +911,11 @@ export default function GameplayClient({
                           {hotspot.icon}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[10px] font-semibold text-foreground">
+                          <span className="block truncate text-xs font-semibold text-foreground">
                             {t(hotspot.label)}
                           </span>
                           <span
-                            className="block text-[9px]"
+                            className="block text-[11px]"
                             style={{ color: hotspotLevelColor(hotspot.level) }}
                           >
                             {t(hotspotLevelLabel(hotspot.level))} · {hotspot.severity}%
@@ -944,7 +933,7 @@ export default function GameplayClient({
                   data-testid="hotspot-info"
                   role="region"
                   aria-label={t(selectedHotspot.label)}
-                  className="modal-pop absolute bottom-2 left-2 z-30 w-[min(300px,calc(100%-1rem))] rounded-xl border p-2.5 shadow-xl"
+                  className="modal-pop absolute bottom-2 left-2 z-30 max-h-[calc(100%-1rem)] w-[min(300px,calc(100%-1rem))] overflow-y-auto rounded-xl border p-2.5 shadow-xl"
                   style={{
                     background: 'rgba(8, 24, 18, 0.97)',
                     borderColor: hotspotLevelColor(selectedHotspot.level),
@@ -956,11 +945,11 @@ export default function GameplayClient({
                       {selectedHotspot.icon}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] font-bold text-foreground">
+                      <p className="truncate text-xs font-bold text-foreground">
                         {t(selectedHotspot.label)}
                       </p>
                       <p
-                        className="text-[9px] font-semibold uppercase tracking-wide"
+                        className="text-[11px] font-semibold uppercase tracking-wide"
                         style={{ color: hotspotLevelColor(selectedHotspot.level) }}
                       >
                         {t(hotspotLevelLabel(selectedHotspot.level))}
@@ -976,13 +965,13 @@ export default function GameplayClient({
                         setSelectedHotspotId(null)
                       }}
                       aria-label={t('Tutup informasi')}
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--surface-muted)] text-[10px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent-red)] hover:text-[var(--accent-red)]"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--surface-muted)] text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--accent-red)] hover:text-[var(--accent-red)]"
                     >
                       ✕
                     </button>
                   </div>
 
-                  <p className="mt-1.5 text-[10px] leading-snug text-[var(--text-secondary)]">
+                  <p className="mt-1.5 text-xs leading-snug text-[var(--text-secondary)]">
                     {t(selectedHotspot.description)}
                   </p>
 
@@ -997,7 +986,7 @@ export default function GameplayClient({
                           ? t('Aksi ini belum bisa dilakukan sekarang.')
                           : undefined
                       }
-                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] font-semibold text-[#062016] transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-[#062016] transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                       style={{ background: hotspotLevelColor(selectedHotspot.level) }}
                     >
                       <span aria-hidden="true">{selectedHotspotAction.emoji}</span>
@@ -1017,7 +1006,7 @@ export default function GameplayClient({
                   <div
                     key={actionFeedback.id}
                     data-testid="action-feedback"
-                    className="feedback-pop flex max-w-[92%] items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold shadow-lg"
+                    className="feedback-pop flex max-w-[92%] items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-lg"
                     style={{
                       background: 'rgba(10, 34, 26, 0.92)',
                       borderColor: 'var(--accent-teal)',
@@ -1028,7 +1017,7 @@ export default function GameplayClient({
                     <span aria-hidden="true">{actionFeedback.emoji}</span>
                     <span className="truncate">{actionFeedback.label}</span>
                     {actionFeedback.detail && (
-                      <span className="truncate text-[10px] font-normal text-[var(--accent-amber)]">
+                      <span className="truncate text-xs font-normal text-[var(--accent-amber)]">
                         {actionFeedback.detail}
                       </span>
                     )}
@@ -1044,7 +1033,7 @@ export default function GameplayClient({
                     className="max-w-md rounded-xl border border-[var(--border-card)] bg-[rgba(10,34,26,0.9)] px-3 py-1.5 text-center leading-snug"
                   >
                     {lastEffect.changes.length > 0 && (
-                      <p className="text-[11px] font-semibold text-[#e8f5e9]">
+                      <p className="text-xs font-semibold text-[#e8f5e9]">
                         {lastEffect.changes
                           .map(({ metric, from, to }) => {
                             const unit = metric === 'trees' || metric === 'drones' ? '' : '%'
@@ -1053,7 +1042,7 @@ export default function GameplayClient({
                           .join(' · ')}
                       </p>
                     )}
-                    <p className="text-[10px] text-[#b7e4c7]">{t(lastEffect.cause)}</p>
+                    <p className="text-xs text-[#b7e4c7]">{t(lastEffect.cause)}</p>
                   </div>
                 </div>
               )}
@@ -1061,16 +1050,16 @@ export default function GameplayClient({
               {/* First-time hint strip */}
               {!hasActed && !selectedHotspot && !missionComplete && !missionFailed && (
                 <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10 flex justify-center px-2">
-                  <p className="rounded-full bg-[rgba(10,34,26,0.82)] px-3 py-1 text-center text-[10px] leading-none text-[var(--text-secondary)]">
+                  <p className="rounded-full bg-[rgba(10,34,26,0.82)] px-3 py-1 text-center text-xs leading-none text-[var(--text-secondary)]">
                     {t('💡 Ketuk peta atau penanda ⚠ untuk melihat masalah, lalu pilih aksi di bawah.')}
                   </p>
                 </div>
               )}
             </div>
 
-            {/* Bottom action bar — all actions stay visible in landscape */}
+            {/* Action bar — every action stays visible without scrolling */}
             <div
-              className="flex flex-shrink-0 gap-1 overflow-x-auto border-t p-1.5"
+              className="grid flex-shrink-0 grid-cols-4 gap-1 border-t p-1.5 landscape:flex landscape:overflow-x-auto"
               style={{ borderColor: 'var(--border-card)', background: 'var(--bg-card)' }}
               role="group"
               aria-label={t('Aksi')}
@@ -1096,7 +1085,7 @@ export default function GameplayClient({
                             ? t('Sumber daya tidak cukup')
                             : undefined
                     }
-                    className="action-btn flex min-w-[56px] flex-1 flex-col items-center justify-center rounded-lg px-1 py-1 text-center transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="action-btn flex min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 py-1 text-center transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
                     style={{ background: 'var(--surface-muted)', border: '1px solid var(--border-card)', minHeight: '54px' }}
                     onMouseEnter={(e) => {
                       if (!enabled) return
@@ -1109,10 +1098,10 @@ export default function GameplayClient({
                     }}
                   >
                     <span className="text-base leading-none">{definition.emoji}</span>
-                    <span className="mt-0.5 text-[9px] font-semibold leading-tight text-foreground">
+                    <span className="mt-0.5 text-[11px] font-semibold leading-tight text-foreground">
                       {t(definition.label)}
                     </span>
-                    <span className="text-[8px]" style={{ color: affordable ? 'var(--text-muted)' : 'var(--accent-red)' }}>
+                    <span className="text-[11px]" style={{ color: affordable ? 'var(--text-muted)' : 'var(--accent-red)' }}>
                       {formatCost(cost)}
                     </span>
                   </button>

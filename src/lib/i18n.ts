@@ -17,6 +17,12 @@ export function normalizeLanguage(value: unknown): Language {
  * scheme, and the Indonesian version always remains readable in the code.
  */
 const EN: Record<string, string> = {
+  'Panel Aksi': 'Action Panel',
+  'Peta Isometrik': 'Isometric Map',
+  'Di layar gameplay, panel status menampilkan kondisi lingkungan: Polusi, Biodiversitas, Kualitas Air, dan Populasi Ikan. Pantau terus agar tidak melewatkan peringatan!': 'In gameplay, the status panel shows the environment: Pollution, Biodiversity, Water Quality, and Fish Population. Keep watching so you do not miss warnings!',
+  'Panel Status': 'Status Panel',
+  'Pantau panel status lingkungan.': 'Watch the environment status panel.',
+  'Pantau status lingkungan saat bermain.': 'Watch the environment status as you play.',
   // Cause and effect
   'Sampah diangkat, jadi pembusukan yang menghabiskan oksigen berkurang.': 'Waste is removed, so there is less decay using up oxygen.',
   'Pohon memberi tempat hidup dan makanan bagi lebih banyak makhluk.': 'Trees give more living things a home and food.',
@@ -171,8 +177,6 @@ const EN: Record<string, string> = {
     'Difficulty only affects the starting conditions and resources. Objectives and rewards stay the same.',
   '▶ Mulai Simulasi': '▶ Start Simulation',
   'Cara Bermain': 'How to Play',
-  'Pantau status lingkungan di panel kiri saat bermain.':
-    'Watch the environment panel on the left while playing.',
   'Pilih aksi di panel bawah. Setiap aksi memakai kredit atau energi.':
     'Choose an action in the bottom panel. Each action costs credits or energy.',
   'Capai semua objektif sebelum sumber daya habis untuk menang.':
@@ -294,8 +298,6 @@ const EN: Record<string, string> = {
   'Cara Menang': 'How to Win',
   'Selesaikan semua objektif sebelum kredit atau energi habis.':
     'Complete every objective before credits or energy run out.',
-  'Pantau status lingkungan di panel kiri.':
-    'Watch the environment status in the left panel.',
   'Capai semua objektif untuk menyelesaikan misi.':
     'Reach every objective to complete the mission.',
   'Aksi & Efek': 'Actions & Effects',
@@ -564,17 +566,12 @@ const EN: Record<string, string> = {
     'Every mission has a story, objectives, and rewards. Read carefully before starting the simulation so you know what to do.',
   '🎯 Objektif adalah target yang harus dicapai untuk menyelesaikan misi.':
     '🎯 Objectives are the targets you must reach to complete the mission.',
-  'Panel Status (Kiri)': 'Status Panel (Left)',
-  'Di layar gameplay, panel kiri menampilkan kondisi lingkungan: Polusi, Biodiversitas, Kualitas Air, dan Populasi Ikan. Pantau terus agar tidak melewatkan peringatan!':
-    'During gameplay, the left panel shows environmental conditions: Pollution, Biodiversity, Water Quality, and Fish Population. Keep watching so you do not miss any warnings!',
   '⚠️ Bar merah = kondisi kritis, segera ambil tindakan!':
     '⚠️ Red bar = critical condition, take action immediately!',
-  'Peta Isometrik (Tengah)': 'Isometric Map (Center)',
   'Peta menunjukkan kondisi area secara visual. Area coklat = tercemar, biru = sungai bersih, hijau = vegetasi sehat. Sentuh tile untuk info lebih lanjut.':
     'The map shows the area visually. Brown = polluted, blue = clean river, green = healthy vegetation. Tap a tile for more information.',
   '🌊 Semakin biru peta, semakin bersih ekosistemmu!':
     '🌊 The bluer the map, the cleaner your ecosystem!',
-  'Panel Aksi (Kanan)': 'Action Panel (Right)',
   'Gunakan aksi untuk memulihkan ekosistem:\n🗑️ Bersihkan — kurangi polusi\n🌱 Tanam Pohon — tambah biodiversitas\n💧 Filter — jernihkan air & kembalikan ikan\n🚁 Drone — kirim drone survei':
     'Use actions to restore the ecosystem:\n🗑️ Clean Up — reduce pollution\n🌱 Plant Tree — increase biodiversity\n💧 Filter — clean the water & bring fish back\n🚁 Drone — send a survey drone',
   '💰 Setiap aksi butuh Kredit atau Energi. Kelola dengan bijak!':

@@ -58,17 +58,20 @@ test('volume, mute, and notification controls update the device preferences', as
 }) => {
   await page.goto('/settings')
 
-  await page.locator('#volume').evaluate((element) => {
-    const input = element as HTMLInputElement
-    const setter = Object.getOwnPropertyDescriptor(
-      HTMLInputElement.prototype,
-      'value'
-    )?.set
-    setter?.call(input, '40')
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-  })
-  await expect(page.locator('#volume')).toHaveValue('40')
-  await expect(page.locator('#volume')).toHaveAttribute('aria-valuetext', '40%')
+  // A change made before the page has hydrated is reset by React, so retry.
+  await expect(async () => {
+    await page.locator('#volume').evaluate((element) => {
+      const input = element as HTMLInputElement
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value'
+      )?.set
+      setter?.call(input, '40')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await expect(page.locator('#volume')).toHaveValue('40')
+    await expect(page.locator('#volume')).toHaveAttribute('aria-valuetext', '40%', { timeout: 1000 })
+  }).toPass()
   expect(await page.evaluate(() => localStorage.getItem('ecosim_volume'))).toBe('40')
 
   await page.getByRole('button', { name: '🔊 Bisukan semua suara' }).click()

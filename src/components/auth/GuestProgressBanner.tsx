@@ -67,12 +67,12 @@ export default function GuestProgressBanner({
           background: 'rgba(251, 191, 36, 0.08)',
         }}
       >
-        <p className="truncate text-[10px] font-medium text-[var(--accent-amber)]">
+        <p className="text-xs font-medium text-[var(--accent-amber)]">
           👤 {t('Mode tamu — progress tidak disimpan.')}
         </p>
         <SoundLink
           href="/login"
-          className="badge badge-amber flex-shrink-0 text-[9px]"
+          className="badge badge-amber flex-shrink-0 text-xs"
         >
           {t('Masuk')}
         </SoundLink>
