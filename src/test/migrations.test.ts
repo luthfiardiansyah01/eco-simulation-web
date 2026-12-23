@@ -77,6 +77,7 @@ const CATALOG = {
     select id, title, description, icon, condition_type, condition_value
     from public.achievements`,
   missionCatalog: `select * from public.mission_catalog`,
+  lessonCatalog: `select * from public.lesson_catalog`,
 }
 
 async function snapshot(db: PGlite) {

@@ -80,6 +80,8 @@ export type SupabaseMock = {
   rpcRequests: Record<string, unknown>[]
   /** Failed or abandoned play-throughs. */
   incompleteAttempts: Record<string, unknown>[]
+  /** Quiz submissions and saved reflections. */
+  lessonRequests: Record<string, unknown>[]
   readonly leaderboardRequests: number
   setRpcScenario: (scenario: RpcScenario) => void
   setSignedIn: (value: boolean) => void
@@ -112,6 +114,7 @@ export async function mockSupabase(
   let leaderboardRequestCount = 0
   const rpcRequests: Record<string, unknown>[] = []
   const incompleteAttempts: Record<string, unknown>[] = []
+  const lessonRequests: Record<string, unknown>[] = []
   const now = Math.floor(Date.now() / 1000)
   const session = {
     access_token: 'e2e-access-token',
@@ -254,6 +257,12 @@ export async function mockSupabase(
       return
     }
 
+    if (/\/rest\/v1\/rpc\/(submit_quiz|save_reflection)$/.test(url.pathname)) {
+      lessonRequests.push(JSON.parse(request.postData() ?? '{}'))
+      await json(200, null)
+      return
+    }
+
     if (url.pathname.endsWith('/rest/v1/rpc/get_leaderboard')) {
       leaderboardRequestCount += 1
       if (Array.isArray(leaderboard)) {
@@ -294,6 +303,7 @@ export async function mockSupabase(
   return {
     rpcRequests,
     incompleteAttempts,
+    lessonRequests,
     get leaderboardRequests() {
       return leaderboardRequestCount
     },

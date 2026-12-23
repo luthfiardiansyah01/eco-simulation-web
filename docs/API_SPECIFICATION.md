@@ -50,6 +50,7 @@ Query `code`, or `token_hash` with `type`, optional `next`. Verifies an email or
 | `achievements` | select | `src/lib/supabase/achievements.ts` |
 | `user_achievements` | select, upsert | same |
 | `user_progress` | select | `src/lib/supabase/progress-server.ts` |
+| `reflections` | select own | `src/lib/supabase/lessons-server.ts` |
 | `profiles` | select `role` | `src/lib/auth/roles.ts` |
 
 # Database functions
@@ -75,6 +76,12 @@ Returns `{ "outcome": "...", "progress": <user_progress row or null> }`. The ser
 | `22023` | Invalid attempt, difficulty, action or mission |
 | `P0001` | Unaffordable action; previous level not completed; completion cooldown (30 s); more than 120 attempts in an hour for an unfinished run |
 
+## `submit_quiz` and `save_reflection` (signed-in users)
+
+`submit_quiz(p_attempt_id uuid, p_region_id text, p_level integer, p_answers integer[])` takes one zero-based option index per question and returns `{ "score", "total" }`. A repeated id returns the first result. Errors: `28000`, `22023` invalid submission, `P0001` more than 30 submissions in an hour.
+
+`save_reflection(p_region_id text, p_level integer, p_body text)` returns nothing and replaces the player's reflection for that mission. The text is trimmed and must be 1 to 1000 characters (`22023`).
+
 ## Other functions
 
 | Function | Caller | Returns | Notes and errors |
@@ -92,7 +99,6 @@ No screen calls `create_class`, `join_class` or `remove_class_member` yet.
 
 # Proposed (not built, no signatures defined)
 
-- Submit a quiz and a reflection, scored on the server.
 - Grant achievements and unlocks on the server.
 - Create student accounts for a class (needs a server-side secret key).
 - Assign missions and read class reports.

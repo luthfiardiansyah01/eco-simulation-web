@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
+import { findLesson } from '@/data/lessons'
 import { useRouter } from 'next/navigation'
 import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
@@ -626,9 +627,16 @@ export default function GameplayClient({
                   </Link>
                 </div>
               ) : (
+                <div className="flex flex-col gap-2">
+                {findLesson(regionId, level) && (
+                  <Link href={`/learn/${regionId}/${level}`} className="eco-btn-primary block w-full py-2 text-xs text-center" onClick={() => play('click')}>
+                    {t('📝 Kuis dan refleksi')}
+                  </Link>
+                )}
                 <div className="flex gap-2">
-                  <Link href={`/mission/${regionId}`} className="flex-1"><button className="eco-btn-primary w-full py-2 text-xs" onClick={() => play('click')}>{t('Lanjut →')}</button></Link>
+                  <Link href={`/mission/${regionId}`} className="flex-1"><button className="eco-btn-secondary w-full py-2 text-xs" onClick={() => play('click')}>{t('Lanjut →')}</button></Link>
                   <Link href="/" className="flex-1"><button className="eco-btn-secondary w-full py-2 text-xs" onClick={() => play('click')}>{t('Menu')}</button></Link>
+                </div>
                 </div>
               )}
             </div>

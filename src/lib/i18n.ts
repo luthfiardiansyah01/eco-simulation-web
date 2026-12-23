@@ -17,6 +17,26 @@ export function normalizeLanguage(value: unknown): Language {
  * scheme, and the Indonesian version always remains readable in the code.
  */
 const EN: Record<string, string> = {
+  // Quiz and reflection
+  'Kuis dan refleksi': 'Quiz and reflection',
+  '📝 Kuis dan refleksi': '📝 Quiz and reflection',
+  'Tujuan belajar': 'Learning objective',
+  'Sudah pernah bermain? Buka kuis dan refleksi': 'Already played? Open the quiz and reflection',
+  'Pertanyaan {number}': 'Question {number}',
+  '✓ Benar': '✓ Correct',
+  '✗ Belum tepat. Jawabannya: {answer}': '✗ Not quite. The answer is: {answer}',
+  'Periksa Jawaban': 'Check Answers',
+  'Jawab semua pertanyaan dulu': 'Answer every question first',
+  'Skor: {score} dari {total}': 'Score: {score} of {total}',
+  'Menyimpan...': 'Saving...',
+  'Simpan lagi': 'Save again',
+  'Kerjakan lagi': 'Try again',
+  'Tersimpan.': 'Saved.',
+  'Kamu bermain sebagai tamu, jadi ini tidak disimpan.': 'You are playing as a guest, so this is not saved.',
+  'Penyimpanan belum tersedia, jadi ini tidak disimpan.': 'Saving is not available yet, so this is not saved.',
+  'Gagal menyimpan. Periksa koneksi lalu coba lagi.': 'Could not save. Check your connection and try again.',
+  'Gurumu di kelas bisa membaca tulisan ini. Jangan tulis nama, alamat, atau nomor telepon.': 'Your class teacher can read this. Do not write names, addresses, or phone numbers.',
+  'Simpan refleksi': 'Save reflection',
   // Shared navigation and actions
   '← Kembali ke Menu': '← Back to Menu',
   '← Kembali ke Region': '← Back to Regions',
@@ -342,8 +362,8 @@ const EN: Record<string, string> = {
     'VRASS collects the following information when you use the app:',
   'Alamat email saat registrasi akun. Nama pengguna dibuat acak, bukan dari email atau nama asli':
     'Email address when registering an account. Usernames are generated at random, not from your email or real name',
-  'Data progres permainan (misi selesai, poin riset, pencapaian) dan riwayat percobaan misi (aksi yang dipilih, hasil, dan lama bermain), yang bisa dilihat guru kelas yang kamu ikuti':
-    'Game progress data (completed missions, research points, achievements) and mission attempt history (chosen actions, outcome, and play time), which the teacher of a class you join can see',
+  'Data progres permainan (misi selesai, poin riset, pencapaian), riwayat percobaan misi (aksi yang dipilih, hasil, dan lama bermain), jawaban kuis, dan tulisan refleksi, yang bisa dilihat guru kelas yang kamu ikuti':
+    'Game progress data (completed missions, research points, achievements), mission attempt history (chosen actions, outcome, and play time), quiz answers, and written reflections, which the teacher of a class you join can see',
   'Preferensi pengaturan aplikasi (volume, bahasa, notifikasi)':
     'App settings preferences (volume, language, notifications)',
   '2. Cara Kami Menggunakan Informasi': '2. How We Use Information',
