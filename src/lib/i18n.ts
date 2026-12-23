@@ -724,6 +724,10 @@ const EN: Record<string, string> = {
     'This is a weather service estimate for a point near the post, not an official rain gauge and not a flood warning.',
   'Data cuaca oleh WeatherAPI.com': 'Weather data by WeatherAPI.com',
   'Hujan (simulasi)': 'Rain (simulated)',
+  'Diagram sungai, geser ke samping untuk melihat seluruhnya':
+    'River diagram, scroll sideways to see all of it',
+  'Grafik tren, geser ke samping untuk melihat seluruhnya':
+    'Trend chart, scroll sideways to see all of it',
   'Hujan di sini bagian dari skenario simulasi, bukan pengukuran. Awan hujan bergerak dari hulu ke hilir dengan jeda sekitar 1 jam ke Depok dan 2 jam ke Manggarai, dan hujan bisa berhenti padahal air masih naik menuju hilir. Hujan nyata ada di panel Curah hujan sekitar pos.':
     'The rain here is part of the simulated scenario, not a measurement. Rain clouds move from upstream to downstream with a delay of about 1 hour to Depok and 2 hours to Manggarai, and the rain can stop while the water is still rising toward downstream. Real rain is in the Rainfall around the posts panel.',
   'Skenario "{name}" sudah dipilih tetapi belum berjalan. Hujan dan kenaikan air baru muncul setelah simulasi dimulai.':
