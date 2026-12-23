@@ -56,7 +56,7 @@ const MISSION_ID: Record<
       'Pulihkan populasi ikan di atas 60%',
       'Tanam 50 pohon di tepi sungai',
     ],
-    rewards: ['+250 Poin Riset', 'Buka Filter Air Lanjutan', 'Buka Level 2'],
+    rewards: ['+250 Poin Riset', 'Lencana "Langkah Pertama"', 'Buka Level 2'],
   },
   'west-java-2': {
     title: 'Pemulihan Satwa Hutan',
@@ -68,7 +68,7 @@ const MISSION_ID: Record<
       'Pulihkan biodiversitas di atas 60%',
       'Terbangkan 5 drone survei untuk memetakan pembalakan liar',
     ],
-    rewards: ['+400 Poin Riset', 'Buka Armada Drone', 'Buka Level 3'],
+    rewards: ['+400 Poin Riset', 'Lencana "Penjaga Hutan"'],
   },
 }
 

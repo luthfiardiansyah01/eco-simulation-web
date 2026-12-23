@@ -112,7 +112,8 @@ sequenceDiagram
 
 - Completed, failed and abandoned runs of signed-in users are stored. Guests are not recorded.
 - If `submit_attempt` does not exist yet, the app falls back to `complete_mission` (`src/lib/supabase/progress.ts`).
-- Achievements are then evaluated **in the browser** and inserted by the browser (`src/lib/supabase/achievements.ts`).
+- The app then calls `claim_achievements`, which grants achievements from server data (`src/lib/supabase/achievements.ts`). Before that migration it falls back to evaluating them in the browser.
+- After each action the game shows what changed and why (`src/lib/gameplay/effects.ts`).
 
 ## Preferences, language and audio
 

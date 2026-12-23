@@ -33,7 +33,7 @@ async function run<T = Record<string, unknown>>(user: User | 'anon', sql: string
 }
 
 const visibleIds = async (user: User, table: string, column: string) =>
-  (await run<{ id: string }>(user, `select ${column} as id from public.${table}`))
+  (await run<{ id: string }>(user, `select distinct ${column} as id from public.${table}`))
     .map((row) => row.id)
     .sort()
 
@@ -99,11 +99,7 @@ beforeAll(async () => {
       `select public.submit_attempt(gen_random_uuid(), 'west-java', 1, 'normal',
          '{${actions.join(',')}}', 60, 'completed')`
     )
-    await run(
-      student,
-      `insert into public.user_achievements (user_id, achievement_id)
-       values ('${ids[student]}', 'first-mission')`
-    )
+    await run(student, 'select public.claim_achievements()')
   }
 }, 60_000)
 

@@ -58,7 +58,7 @@ export const MISSIONS: Mission[] = [
     ],
     rewards: [
       '+250 Research Points',
-      'Unlock Advanced Water Filters',
+      '"First Steps" badge',
       'Unlock Level 2',
     ],
     researchPoints: 250,
@@ -80,8 +80,7 @@ export const MISSIONS: Mission[] = [
     ],
     rewards: [
       '+400 Research Points',
-      'Unlock Drone Fleet',
-      'Unlock Level 3',
+      '"Forest Guardian" badge',
     ],
     researchPoints: 400,
     startingCredits: 2500,

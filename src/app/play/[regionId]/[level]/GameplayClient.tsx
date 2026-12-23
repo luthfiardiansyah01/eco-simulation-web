@@ -3,6 +3,8 @@
 import { useState, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { findLesson } from '@/data/lessons'
+import { MISSIONS } from '@/data/regions'
+import { ACTION_CAUSES, METRIC_NAMES, describeChanges, type Change } from '@/lib/gameplay/effects'
 import { useRouter } from 'next/navigation'
 import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
@@ -138,6 +140,15 @@ export default function GameplayClient({
   const logSeq = useRef(0)
   const feedbackSeq = useRef(0)
   const feedbackTimer = useRef<number | null>(null)
+  const [lastEffect, setLastEffect] = useState<{ cause: string; changes: Change[] } | null>(null)
+
+  // Long enough to read, short enough not to keep covering the map.
+  useEffect(() => {
+    if (!lastEffect) return
+    const timer = window.setTimeout(() => setLastEffect(null), 6000)
+    return () => window.clearTimeout(timer)
+  }, [lastEffect])
+
   const startedRef = useRef(false)
   const completionGuardRef = useRef(false)
   const mapActionRef = useRef<MapActionTrigger | null>(null)
@@ -265,6 +276,7 @@ export default function GameplayClient({
     setSaveError('')
     setNewAchievements([])
     setHasActed(false)
+    setLastEffect(null)
     setSelectedHotspotId(null)
     setShowWarnings(false)
     logSeq.current = 0
@@ -446,6 +458,8 @@ export default function GameplayClient({
     setHasActed(true)
     play(ACTION_SOUNDS[definition.action])
     pushLog(result.type, result.message)
+    const cause = ACTION_CAUSES[definition.action]
+    setLastEffect(cause ? { cause, changes: describeChanges(status, result.status) } : null)
 
     const newlyCompleted = mission.objectives.filter(
       (objective) =>
@@ -612,7 +626,9 @@ export default function GameplayClient({
               <div className="eco-card p-3 mb-4 space-y-1.5 text-xs">
                 <div className="flex justify-between"><span className="text-[var(--text-muted)]">{t('Poin Riset')}</span><span className="text-[var(--accent-amber)] font-bold">+{mission.researchPoints} ⭐</span></div>
                 <div className="flex justify-between"><span className="text-[var(--text-muted)]">{t('Kesulitan')}</span><span className="font-semibold" style={{ color: difficultyMeta.accent }}>{t(difficultyMeta.label)}</span></div>
-                <div className="flex justify-between"><span className="text-[var(--text-muted)]">{t('Level berikutnya')}</span><span className="text-[var(--accent-teal)]">{t('Level {level} 🔓', { level: level + 1 })}</span></div>
+                {MISSIONS.some((m) => m.regionId === regionId && m.level === level + 1) && (
+                  <div className="flex justify-between"><span className="text-[var(--text-muted)]">{t('Level berikutnya')}</span><span className="text-[var(--accent-teal)]">{t('Level {level} 🔓', { level: level + 1 })}</span></div>
+                )}
               </div>
               {saveState === 'error' ? (
                 <div className="flex flex-col gap-2">
@@ -1019,6 +1035,28 @@ export default function GameplayClient({
                   </div>
                 )}
               </div>
+
+              {/* What the last action changed, and why */}
+              {lastEffect && !selectedHotspot && !missionComplete && !missionFailed && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-1.5 z-10 flex justify-center px-2">
+                  <div
+                    data-testid="action-effect"
+                    className="max-w-md rounded-xl border border-[var(--border-card)] bg-[rgba(10,34,26,0.9)] px-3 py-1.5 text-center leading-snug"
+                  >
+                    {lastEffect.changes.length > 0 && (
+                      <p className="text-[11px] font-semibold text-[#e8f5e9]">
+                        {lastEffect.changes
+                          .map(({ metric, from, to }) => {
+                            const unit = metric === 'trees' || metric === 'drones' ? '' : '%'
+                            return `${t(METRIC_NAMES[metric])} ${from}${unit} → ${to}${unit}`
+                          })
+                          .join(' · ')}
+                      </p>
+                    )}
+                    <p className="text-[10px] text-[#b7e4c7]">{t(lastEffect.cause)}</p>
+                  </div>
+                </div>
+              )}
 
               {/* First-time hint strip */}
               {!hasActed && !selectedHotspot && !missionComplete && !missionFailed && (

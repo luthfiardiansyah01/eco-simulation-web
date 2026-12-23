@@ -64,6 +64,8 @@ function serverClient(options: {
   }
 }
 
+const NOT_MIGRATED = { data: null, error: { code: 'PGRST202' } }
+
 const stats = {
   pollutionFinal: 10,
   biodiversityFinal: 70,
@@ -455,10 +457,31 @@ describe('achievements', () => {
     expect(client.from).not.toHaveBeenCalled()
   })
 
+  it('uses the server result when the database grants achievements', async () => {
+    const client = browserClient({
+      user: { id: 'user-1' },
+      rpc: { data: ['tree-5'], error: null },
+      from: () => query({ data: achievementRows, error: null }),
+    })
+    browserCreate.mockReturnValue(client as never)
+
+    const unlocked = await checkAndUnlockAchievements({
+      treesPlanted: 0,
+      pollutionLevel: 100,
+      missionsCompleted: 0,
+      researchPoints: 0,
+    })
+
+    expect(client.rpc).toHaveBeenCalledWith('claim_achievements')
+    expect(unlocked.map((item) => item.id)).toEqual(['tree-5'])
+    expect(client.from).not.toHaveBeenCalledWith('user_achievements')
+  })
+
   it('returns early when achievement queries fail', async () => {
     browserCreate.mockReturnValue(
       browserClient({
         user: { id: 'user-1' },
+        rpc: NOT_MIGRATED,
         from: () => query({ data: null, error: { message: 'down' } }),
       }) as never
     )
@@ -483,6 +506,7 @@ describe('achievements', () => {
 
     const client = browserClient({
       user: { id: 'user-1' },
+        rpc: NOT_MIGRATED,
       from: (table) => {
         if (table === 'achievements') return achievementsQuery
         userAchievementCalls += 1
@@ -522,6 +546,7 @@ describe('achievements', () => {
     browserCreate.mockReturnValue(
       browserClient({
         user: { id: 'user-1' },
+        rpc: NOT_MIGRATED,
         from: (table) => (table === 'achievements' ? achievementsQuery : unlockedQuery),
       }) as never
     )
@@ -539,6 +564,7 @@ describe('achievements', () => {
     browserCreate.mockReturnValue(
       browserClient({
         user: { id: 'user-1' },
+        rpc: NOT_MIGRATED,
         from: (table) => {
           if (table === 'achievements') return achievementsQuery
           calls += 1

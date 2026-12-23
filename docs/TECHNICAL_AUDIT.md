@@ -11,20 +11,18 @@
 | ID | Finding | Evidence | Suggested action |
 |---|---|---|---|
 | H2 | **The production database state is unknown.** If the four migrations from `20261223` onwards are not applied, real names derived from emails may still be publicly readable | No record in the repository | Check in the Supabase SQL editor; see [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) |
-| H3 | **Learning content is a draft.** Objectives, quizzes and reflections exist for both missions but no teacher has reviewed them, and there is no cause and effect feedback during play | `src/data/lessons.ts` | Teacher review; step 2c |
+| H3 | **Learning content is a draft.** Objectives, quizzes, reflections and action explanations exist but no teacher has reviewed them | `src/data/lessons.ts`, `src/lib/gameplay/effects.ts` | Teacher review |
 | H4 | **Child consent is stated but not enforced.** The privacy page requires parent, guardian or teacher permission; sign-up asks for an email and password only | `src/app/privacy/page.tsx`, `LoginForm.tsx` | School-issued student accounts; legal review |
 
 ## Medium
 
 | ID | Finding | Evidence |
 |---|---|---|
-| M1 | A signed-in user can insert any achievement for themselves, so achievements are not proof of anything | Policy `Users can insert own achievements`; confirmed by probe |
 | M2 | Server verification proves a sequence is legal and affordable, not that a person played it. A script sending a winning list passes | `submit_attempt` |
 | M3 | Replaying a completed mission is not rate limited. 150 rapid replays created 150 rows | Probe; `20261225000000_mission_attempts.sql` |
 | M4 | Teachers see only random pseudonyms, so they cannot tell students apart | `profiles.username` |
 | M5 | No screens to create or join a class. No way to rename or delete a class or replace its code | `20261224000000_roles_classes.sql` |
 | M6 | Only two missions. Central and East Java are hard-coded as locked although the UI says finishing a region unlocks the next | `src/data/regions.ts`, `src/app/region/page.tsx` |
-| M7 | Listed rewards (filters, drone fleet) are never granted: `unlocked_items` stays empty | `complete_mission` |
 | M8 | Gameplay is hard to read on phones: forced landscape, a 150 px side panel and 8–10 px text | `GameplayClient.tsx` |
 | M9 | The Android app is a remote WebView using `server.url`, which Capacitor intends for live reload. Store acceptance is a risk. A comment there still says to replace the address | `capacitor.config.ts` |
 | M10 | Mission data and rules are kept in two places: TypeScript and SQL. A test catches drift, but every change needs both | `replay_mission`, `mission_catalog`, `src/test/attempts.test.ts` |
@@ -63,6 +61,8 @@ Recorded so they are not forgotten if official mode is revived:
 | Usernames copied from email addresses | `20261223000000_child_privacy.sql` |
 | Public leaderboard | Same migration, `src/app/leaderboard/page.tsx` |
 | Users could rename themselves publicly | Same migration |
+| M1: a user could give themselves any achievement (rows inserted before remain) | `20261227000000_server_achievements.sql` |
+| M7: listed rewards were never granted | `src/data/regions.ts` now lists only points, badges and the level unlock; `unlocked_items` stays unused |
 | H1: migrations could not create a database from empty | `20261011000000_baseline.sql`, `src/test/migrations.test.ts` |
 | `schema.sql` left table write grants on `user_progress` (row level security still refused writes) | `supabase/schema.sql` |
 | No account deletion | `delete_my_account()`, `DeleteAccount.tsx` |

@@ -53,7 +53,7 @@ Row level security is enabled on every table above.
 |---|---|---|---|---|
 | `profiles` | read | read | none | none |
 | `user_progress`, `mission_results`, `mission_attempts`, `quiz_attempts`, `reflections` | read | read | none | none |
-| `user_achievements` | read | read | none | **insert own** (audit M1) |
+| `user_achievements` | read | read | none | none |
 | `achievements` | read all | | read all | none |
 | `mission_catalog`, `lesson_catalog` | none | none | none | none |
 
@@ -85,6 +85,7 @@ Apply in file name order.
 | `20261224000000_roles_classes.sql` | Roles, schools, classes |
 | `20261225000000_mission_attempts.sql` | Attempt history and replay. Apply **after** the matching app version is deployed |
 | `20261226000000_quiz_reflection.sql` | Quiz answers, scores and reflections |
+| `20261227000000_server_achievements.sql` | Server-granted achievements; removes client inserts. Apply **after** the matching app version is deployed |
 
 The migrations and `supabase/schema.sql` produce the same database (`src/test/migrations.test.ts`). Projects set up before the baseline was added may lack three value checks (`level`, `current_level` and `research_points` minimums); the server functions validate these values anyway.
 
@@ -94,7 +95,8 @@ To check what a real project has:
 select to_regprocedure('public.delete_my_account()') is not null as privacy,
        to_regclass('public.classes') is not null              as classes,
        to_regclass('public.mission_attempts') is not null     as attempts,
-       to_regclass('public.quiz_attempts') is not null        as quizzes;
+       to_regclass('public.quiz_attempts') is not null        as quizzes,
+       to_regprocedure('public.claim_achievements()') is not null as achievements;
 ```
 
 # Part 2: proposed (not built)

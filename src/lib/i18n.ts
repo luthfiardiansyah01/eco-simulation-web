@@ -17,6 +17,14 @@ export function normalizeLanguage(value: unknown): Language {
  * scheme, and the Indonesian version always remains readable in the code.
  */
 const EN: Record<string, string> = {
+  // Cause and effect
+  'Sampah diangkat, jadi pembusukan yang menghabiskan oksigen berkurang.': 'Waste is removed, so there is less decay using up oxygen.',
+  'Pohon memberi tempat hidup dan makanan bagi lebih banyak makhluk.': 'Trees give more living things a home and food.',
+  'Filter menahan kotoran, sehingga air membaik dan ikan bisa kembali.': 'The filter traps dirt, so the water improves and fish can return.',
+  'Drone hanya memetakan masalah. Alam pulih lewat tindakan setelahnya.': 'Drones only map problems. Nature recovers through what you do next.',
+  'Memeriksa air memberi informasi, tetapi tidak mengubah sungai.': 'Testing the water gives information but does not change the river.',
+  'Kualitas Air': 'Water Quality',
+  'Populasi Ikan': 'Fish Population',
   // Quiz and reflection
   'Kuis dan refleksi': 'Quiz and reflection',
   '📝 Kuis dan refleksi': '📝 Quiz and reflection',

@@ -50,3 +50,12 @@ test('a mission without a lesson has no quiz page', async ({ page }) => {
   const response = await page.goto('/learn/west-java/9')
   expect(response?.status()).toBe(404)
 })
+
+test('an action shows what changed and why', async ({ page }) => {
+  await openLevelOne(page)
+  await page.getByTestId('action-clean_waste').click()
+
+  const effect = page.getByTestId('action-effect')
+  await expect(effect).toContainText('Polusi 78% → 73%')
+  await expect(effect).toContainText('Sampah diangkat')
+})

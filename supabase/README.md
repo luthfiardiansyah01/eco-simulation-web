@@ -163,6 +163,10 @@ their classes and memberships, but not the students' own progress.
 
 `20261226000000_quiz_reflection.sql` adds `lesson_catalog`, `quiz_attempts`, `reflections`, `submit_quiz()` and `save_reflection()`. Until it is applied the app scores quizzes in the browser and says they are not saved. When you change a correct answer in `src/data/lessons.ts`, update `lesson_catalog` in a new migration.
 
+## Server achievements
+
+`20261227000000_server_achievements.sql` adds `claim_achievements()` and stops clients from inserting achievements. Deploy the app first, then apply it: an older app version would silently stop unlocking achievements.
+
 ## Mission attempts
 
 `20261225000000_mission_attempts.sql` adds `mission_attempts` and `submit_attempt()`, which
