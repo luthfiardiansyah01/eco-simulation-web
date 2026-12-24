@@ -206,6 +206,12 @@ or together with the app release. Until it is applied level 1 still plays, but s
 saving is not active. When you change a rule in `src/lib/gameplay/stage-b.ts`, update
 `replay_stage_b` in a new migration. `src/test/stage-b-server.test.ts` fails if they differ.
 
+## Lead Researcher achievement
+
+`20270102000000_reachable_lead_researcher.sql` lowers "Lead Researcher" from 1000 to 650
+research points, the most the two missions give, and grants it to players who already have
+them. Apply it together with the app release, which shows the new number.
+
 ## Level 2 in seasons
 
 `20270101000000_stage_b_level_two.sql` adds `replay_stage_l2()` and `submit_stage_l2()`, used

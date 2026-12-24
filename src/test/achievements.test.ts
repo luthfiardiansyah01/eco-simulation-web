@@ -46,7 +46,40 @@ beforeAll(async () => {
 
 afterAll(() => db.close())
 
+describe('lead researcher migration', () => {
+  const finisher = '00000000-0000-0000-0000-000000000002'
+
+  it('grants it to players who had already finished both missions', async () => {
+    await db.exec(`
+      insert into auth.users (id, email) values ('${finisher}', 'b@example.com');
+      insert into public.user_progress (user_id, region_id, research_points)
+      values ('${finisher}', 'west-java', 650);
+    `)
+
+    const migration = read('supabase/migrations/20270102000000_reachable_lead_researcher.sql')
+    await db.exec(migration)
+    await db.exec(migration)
+
+    const { rows } = await db.query(
+      `select achievement_id from public.user_achievements where user_id = '${finisher}'`
+    )
+    expect(rows).toEqual([{ achievement_id: 'lead-researcher' }])
+  })
+})
+
 describe('server achievements', () => {
+  it('asks for no more points or missions than the game offers', async () => {
+    const { rows } = await db.query<{ type: string; value: number }>(
+      'select condition_type as type, condition_value as value from public.achievements'
+    )
+    const points = MISSIONS.reduce((sum, mission) => sum + mission.researchPoints, 0)
+
+    for (const { type, value } of rows) {
+      if (type === 'research_points') expect(value).toBeLessThanOrEqual(points)
+      if (type === 'missions_completed') expect(value).toBeLessThanOrEqual(MISSIONS.length)
+    }
+  })
+
   it('cannot be inserted by the player', async () => {
     await expect(
       run(ani, `insert into public.user_achievements (user_id, achievement_id)
