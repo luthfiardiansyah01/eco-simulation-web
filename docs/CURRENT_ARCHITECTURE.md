@@ -56,21 +56,18 @@ The browser talks to Supabase directly with the public anon key. Row level secur
 
 Teachers reach `/teacher` from a link next to their name on the home page. Level order is not enforced on `/play`: the page can be opened directly, and the database refuses to save a level whose predecessor is incomplete.
 
-## Mission simulation engine
+## Mission games
 
-| Part | File | Role |
+Both missions are played in two rounds: inspect places on the map, choose actions with limited money, then see what happens.
+
+| Part | Level 1 (river) | Level 2 (forest) |
 |---|---|---|
-| Actions and costs | `src/lib/gameplay/actions.ts` | Eight actions; `applyAction` is a pure function |
-| Objectives | `src/lib/gameplay/objectives.ts` | Completion, progress, stuck detection |
-| Difficulty | `src/lib/gameplay/difficulty.ts` | Starting state for easy, normal, hard |
-| Hotspots | `src/lib/gameplay/hotspots.ts` | Six problem markers derived from the state |
-| Attempt tracking | `src/lib/gameplay/session.ts` | Records the actions of one run |
-| Screen | `src/app/play/[regionId]/[level]/GameplayClient.tsx` | State, UI, saving, orientation |
-| Map | `src/components/game/IsometricMap.tsx` | Canvas 2D rendering and pointer input |
+| Rules | `src/lib/gameplay/stage-b.ts` | `src/lib/gameplay/stage-l2.ts` |
+| Screen | `src/components/game/RiverRoundsGame.tsx` | `src/components/game/ForestSeasonsGame.tsx` |
 
-The engine is deterministic: the same mission, difficulty and action list give the same result. `clean_waste`, `plant_tree`, `build_filter` and `deploy_drone` change the environment. `scan_water` spends energy and reports a value. `open_map`, `analyze_area` and `return_base` only write a log line.
+`src/components/game/useRoundsSave.ts` saves the result and `src/components/game/IsometricMap.tsx` draws the map. Mission definitions are in `src/data/regions.ts`, where `game` picks the screen; Indonesian mission text is in `src/lib/i18n-content.ts`.
 
-The rules live in code, not in a configurable format. Mission definitions are in `src/data/regions.ts`; Indonesian mission text is in `src/lib/i18n-content.ts`.
+The step-by-step engine these replaced has no screen any more. Its rules (`actions.ts`, `difficulty.ts`, `objectives.ts` in `src/lib/gameplay/`) remain so tests can check that the database still judges older app versions the same way.
 
 ## Quiz and reflection
 
@@ -100,23 +97,21 @@ It shares no progress, points or assessment with the missions.
 
 ```mermaid
 sequenceDiagram
-  participant G as GameplayClient
-  participant S as submit_attempt
-  participant C as complete_mission
-  G->>G: record each action
+  participant G as Game screen
+  participant S as submit_stage_b / submit_stage_l2
+  participant R as record_mission_completion
+  G->>G: record the plan
   G->>S: actions, difficulty, duration, reason
-  S->>S: replay_mission derives the final state
-  alt objectives met
-    S->>C: derived metrics
-    C-->>S: updated progress
+  S->>S: replay the plan by the same rules
+  alt mission won
+    S->>R: progress and points
   end
   S-->>G: outcome and progress
 ```
 
 - Completed, failed and abandoned runs of signed-in users are stored. Guests are not recorded.
-- If `submit_attempt` does not exist yet, the app falls back to `complete_mission` (`src/lib/supabase/progress.ts`).
-- The app then calls `claim_achievements`, which grants achievements from server data (`src/lib/supabase/achievements.ts`). Before that migration it falls back to evaluating them in the browser.
-- After each action the game shows what changed and why (`src/lib/gameplay/effects.ts`).
+- The app then calls `claim_achievements`, which grants achievements from server data (`src/lib/supabase/achievements.ts`).
+- `submit_attempt` and `replay_mission` still accept runs from older app versions.
 
 ## Preferences, language and audio
 
@@ -126,7 +121,7 @@ sequenceDiagram
 
 - **PWA:** `public/manifest.json` and `public/sw.js`. Pages are network first; offline shows `public/offline.html`. There is no offline play.
 - **Android:** `capacitor.config.ts` sets `server.url`, so the app is a WebView of the deployed site. `MainActivity.java` adds a JavaScript bridge for screen orientation. minSdk 24, target 36, version 1.2.
-- **Orientation:** gameplay works upright and sideways (`GameplayClient.tsx`): upright, status sits above the map and actions form two rows; sideways, status is a side column. Other pages ask for portrait. The Android bridge follows the phone during gameplay only in an app built from the current `MainActivity.java`; older builds stay upright.
+- **Orientation:** the screens are designed to be held upright, and pages outside gameplay ask for portrait (`src/components/layout/OrientationGuard.tsx`).
 
 ## Testing and delivery
 
