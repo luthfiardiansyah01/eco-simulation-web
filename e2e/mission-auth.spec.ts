@@ -40,6 +40,52 @@ test('rate-limited level 1 win can be saved again', async ({ page }) => {
   expect(supabase.stageBRequests).toHaveLength(2)
 })
 
+test('a win that failed to save is not left by accident', async ({ page }) => {
+  const supabase = await mockSupabase(page, 'rate_limited')
+
+  await signIn(page)
+  await openLevelOne(page)
+  await completeLevelOne(page)
+  await expect(page.getByTestId('save-status')).toContainText('Gagal menyimpan')
+
+  const dialog = page.getByRole('alertdialog', { name: 'Kemenangan belum tersimpan' })
+  const stay = page.getByRole('button', { name: 'Tetap di sini' })
+  const ways = [
+    () => page.getByRole('link', { name: 'Kembali ke Daftar Misi' }).click(),
+    () => page.getByRole('link', { name: 'Kuis dan refleksi' }).click(),
+    () => page.getByRole('link', { name: 'Kembali ke Pengantar' }).click(),
+    () => page.getByRole('button', { name: 'Coba lagi' }).click(),
+    () => page.goBack(),
+  ]
+  for (const leaveBy of ways) {
+    await leaveBy()
+    await expect(dialog).toBeVisible()
+    await stay.click()
+    await expect(page.getByTestId('save-status')).toContainText('Gagal menyimpan')
+  }
+
+  // Once it is saved there is nothing left to ask about.
+  supabase.setRpcScenario('success')
+  await page.getByRole('button', { name: /Coba Simpan Lagi/ }).click()
+  await expect(page.getByTestId('save-status')).toContainText('Progres tersimpan')
+  await page.getByRole('link', { name: 'Kembali ke Daftar Misi' }).click()
+  await expect(page).toHaveURL(/\/mission\/west-java$/)
+})
+
+test('a failed save can still be given up on', async ({ page }) => {
+  await mockSupabase(page, 'rate_limited')
+
+  await signIn(page)
+  await openLevelOne(page)
+  await completeLevelOne(page)
+  await expect(page.getByTestId('save-status')).toContainText('Gagal menyimpan')
+
+  await page.getByRole('button', { name: 'Coba lagi' }).click()
+  await page.getByRole('button', { name: 'Keluar tanpa menyimpan' }).click()
+  await expect(page.getByRole('button', { name: 'Turunkan hujan' })).toBeVisible()
+  await expect(page.getByTestId('result')).toBeHidden()
+})
+
 test('leaving level 1 mid-game records an abandoned attempt', async ({ page }) => {
   const supabase = await mockSupabase(page)
 

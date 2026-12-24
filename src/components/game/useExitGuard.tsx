@@ -4,17 +4,39 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 
+/** What leaving now would throw away. */
+export type ExitRisk = 'unfinished' | 'unsaved'
+
+const MESSAGES: Record<ExitRisk, { title: string; text: string; stay: string; leave: string }> = {
+  unfinished: {
+    title: 'Keluar dari permainan?',
+    text: 'Permainan belum selesai. Kalau keluar, kamu mulai dari awal.',
+    stay: 'Lanjut Bermain',
+    leave: 'Keluar main',
+  },
+  unsaved: {
+    title: 'Kemenangan belum tersimpan',
+    text: 'Kalau keluar sekarang, kemenanganmu hilang. Coba simpan lagi dulu.',
+    stay: 'Tetap di sini',
+    leave: 'Keluar tanpa menyimpan',
+  },
+}
+
+/** Where the player was going: a link, the back button, or an action on the page. */
+type Pending = { kind: 'link'; href: string } | { kind: 'back' } | { kind: 'action'; run: () => void }
+
 /**
- * Asks before an unfinished game is left: by the back link, by the browser or
- * phone back button, or by closing and reloading the page.
+ * Asks before a game is left while something would be lost: by a link, by the
+ * browser or phone back button, or by closing and reloading the page.
  *
- * The back button cannot be cancelled, so while a game is unfinished an extra
- * history entry sits on top of the page for it to consume.
+ * The back button cannot be cancelled, so while there is something to lose an
+ * extra history entry sits on top of the page for it to consume.
  */
-export function useExitGuard(active: boolean, exitHref: string) {
+export function useExitGuard(risk: ExitRisk | null, backHref: string) {
+  const active = risk !== null
   const router = useRouter()
   const { t } = useI18n()
-  const [asking, setAsking] = useState<'link' | 'back' | null>(null)
+  const [asking, setAsking] = useState<Pending | null>(null)
   const activeRef = useRef(active)
   const guarded = useRef(false)
   const leaving = useRef(false)
@@ -32,13 +54,13 @@ export function useExitGuard(active: boolean, exitHref: string) {
       if (leaving.current || !guarded.current) return
       guarded.current = false
       if (!activeRef.current) {
-        // The game ended after the extra entry was added: pass straight through.
+        // Nothing left to lose since the extra entry was added: pass straight through.
         window.history.back()
         return
       }
       window.history.pushState(null, '')
       guarded.current = true
-      setAsking('back')
+      setAsking({ kind: 'back' })
     }
     const onUnload = (event: BeforeUnloadEvent) => {
       if (activeRef.current) event.preventDefault()
@@ -62,21 +84,36 @@ export function useExitGuard(active: boolean, exitHref: string) {
   }, [asking])
 
   const leave = () => {
+    if (!asking) return
+    setAsking(null)
+    if (asking.kind === 'action') {
+      asking.run()
+      return
+    }
     leaving.current = true
+    if (asking.kind === 'link') router.replace(asking.href)
     // Skip the extra entry and this page. A page opened directly has nothing
     // before it, so go to the briefing instead.
-    if (asking === 'back' && window.history.length > 2) window.history.go(-2)
-    else router.replace(exitHref)
+    else if (window.history.length > 2) window.history.go(-2)
+    else router.replace(backHref)
   }
 
+  // Closes by itself if a retry saves the game while the question is open.
+  const message = risk && asking ? MESSAGES[risk] : null
+
   return {
-    /** For the `onNavigate` of the link that leaves the game. */
-    onNavigate: (event: { preventDefault: () => void }) => {
+    /** For the `onNavigate` of a link that leaves the game. */
+    onNavigate: (href: string) => (event: { preventDefault: () => void }) => {
       if (!activeRef.current) return
       event.preventDefault()
-      setAsking('link')
+      setAsking({ kind: 'link', href })
     },
-    dialog: asking && (
+    /** Run something that discards the game, asking first if it would lose anything. */
+    confirm: (run: () => void) => {
+      if (activeRef.current) setAsking({ kind: 'action', run })
+      else run()
+    },
+    dialog: message && (
       <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4">
         <div
           role="alertdialog"
@@ -86,10 +123,10 @@ export function useExitGuard(active: boolean, exitHref: string) {
           className="w-full max-w-xs space-y-3 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-5 text-center"
         >
           <h2 id="exit-title" className="text-lg font-bold text-foreground">
-            {t('Keluar dari permainan?')}
+            {t(message.title)}
           </h2>
           <p id="exit-text" className="text-base text-foreground">
-            {t('Permainan belum selesai. Kalau keluar, kamu mulai dari awal.')}
+            {t(message.text)}
           </p>
           <button
             autoFocus
@@ -97,14 +134,14 @@ export function useExitGuard(active: boolean, exitHref: string) {
             className="min-h-12 w-full rounded-xl bg-emerald-500 px-4 py-3 text-base font-bold text-emerald-950"
             onClick={() => setAsking(null)}
           >
-            {t('Lanjut Bermain')}
+            {t(message.stay)}
           </button>
           <button
             type="button"
             className="min-h-12 w-full rounded-xl border border-[var(--border-card)] px-4 py-3 text-base font-bold text-foreground"
             onClick={leave}
           >
-            {t('Keluar main')}
+            {t(message.leave)}
           </button>
         </div>
       </div>

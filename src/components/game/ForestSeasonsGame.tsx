@@ -166,7 +166,14 @@ export default function ForestSeasonsGame({
   )
 
   const exitHref = `/briefing/${regionId}/${level}?difficulty=${difficulty}`
-  const exit = useExitGuard(!isL2Finished(state) && l2AttemptActions(state).length > 0, exitHref)
+  const exit = useExitGuard(
+    save?.state === 'error'
+      ? 'unsaved'
+      : !isL2Finished(state) && l2AttemptActions(state).length > 0
+        ? 'unfinished'
+        : null,
+    exitHref
+  )
 
   useEffect(() => {
     startAmbience()
@@ -249,7 +256,7 @@ export default function ForestSeasonsGame({
         <AchievementToast achievements={achievements} />
         <header className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <BackLink href={exitHref} label={t('Kembali ke Pengantar')} onNavigate={exit.onNavigate} />
+            <BackLink href={exitHref} label={t('Kembali ke Pengantar')} onNavigate={exit.onNavigate(exitHref)} />
             <SoundToggle floating={false} />
           </div>
           <p className="inline-block rounded-full border border-amber-400/60 px-3 py-1 text-xs font-bold text-amber-400">
@@ -361,14 +368,14 @@ export default function ForestSeasonsGame({
               {t('💬 Diskusikan: mengapa patroli saja tidak cukup? Mengapa hutan yang hijau belum tentu menjadi rumah satwa?')}
             </p>
             {isL2Won(state) && (
-              <Link href={`/learn/${regionId}/${level}`} className={`${primary} block text-center`}>
+              <Link href={`/learn/${regionId}/${level}`} onNavigate={exit.onNavigate(`/learn/${regionId}/${level}`)} className={`${primary} block text-center`}>
                 {t('📝 Kuis dan refleksi')}
               </Link>
             )}
-            <button type="button" className={isL2Won(state) ? secondary : primary} onClick={restart}>
+            <button type="button" className={isL2Won(state) ? secondary : primary} onClick={() => exit.confirm(restart)}>
               {t('Coba lagi')}
             </button>
-            <Link href={`/mission/${regionId}`} className={secondary}>
+            <Link href={`/mission/${regionId}`} onNavigate={exit.onNavigate(`/mission/${regionId}`)} className={secondary}>
               {t('Kembali ke Daftar Misi')}
             </Link>
           </section>
