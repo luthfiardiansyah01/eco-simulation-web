@@ -51,7 +51,7 @@ export const MISSIONS: Mission[] = [
     location: 'Bandung River Ecosystem',
     story:
       'The rivers surrounding Bandung have begun showing dangerous levels of pollution due to illegal waste disposal and ecosystem imbalance. As the lead environmental researcher, your task is to restore water quality and prevent further ecological collapse.',
-    rounds: true,
+    game: 'river',
     objectives: [
       { label: 'Raise river water quality to at least 80', metric: 'waterQuality', comparator: 'gte', target: 80 },
     ],
@@ -61,8 +61,8 @@ export const MISSIONS: Mission[] = [
       'Unlock Level 2',
     ],
     researchPoints: 250,
-    // Unused by the rounds game. mission_catalog still has them for app versions
-    // that play level 1 the old way.
+    // Unused by the games played in rounds. mission_catalog still has them for
+    // app versions that play the old way.
     startingCredits: 2000,
     startingEnergy: 270,
   },
@@ -74,10 +74,9 @@ export const MISSIONS: Mission[] = [
     location: 'Bandung Highland Forest',
     story:
       'The highland forests surrounding Bandung are facing deforestation threats. Wildlife populations have declined significantly. Your mission is to restore the forest ecosystem and protect native species.',
+    game: 'forest',
     objectives: [
-      { label: 'Plant 100 native trees', metric: 'trees', comparator: 'gte', target: 100 },
-      { label: 'Restore biodiversity above 60%', metric: 'biodiversity', comparator: 'gte', target: 60 },
-      { label: 'Deploy 5 survey drones to map illegal logging', metric: 'drones', comparator: 'gte', target: 5 },
+      { label: 'Raise wildlife habitat to at least 80', metric: 'biodiversity', comparator: 'gte', target: 80 },
     ],
     rewards: [
       '+400 Research Points',

@@ -62,9 +62,7 @@ const MISSION_ID: Record<
     story:
       'Hutan dataran tinggi di sekitar Bandung menghadapi ancaman deforestasi. Populasi satwa liar menurun signifikan. Misimu adalah memulihkan ekosistem hutan dan melindungi spesies asli.',
     objectives: [
-      'Tanam 100 pohon asli',
-      'Pulihkan biodiversitas di atas 60%',
-      'Terbangkan 5 drone survei untuk memetakan pembalakan liar',
+      'Naikkan habitat satwa sampai minimal 80',
     ],
     rewards: ['+400 Poin Riset', 'Lencana "Penjaga Hutan"'],
   },

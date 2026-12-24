@@ -1,7 +1,7 @@
 import type { Difficulty } from './difficulty'
 
 /**
- * Rules of the Stage B level 1 prototype: plan with limited coins, let it rain,
+ * Rules of mission level 1: plan with limited coins, let it rain,
  * see what each choice caused, then plan once more. The server replays a plan with
  * replay_stage_b(), which mirrors this file. The numbers are game balance, not
  * measurements.

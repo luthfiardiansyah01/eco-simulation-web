@@ -44,8 +44,8 @@ test('home, region, mission, briefing, and gameplay pages render', async ({ page
   await expect(page.getByTestId('water')).toContainText('10 / target 80')
 
   await gotoApp(page, '/play/west-java/2?difficulty=normal')
-  await expect(page.getByTestId('action-plant_tree')).toBeVisible()
-  await expect(page.getByTestId('env-pollution')).toHaveText('78%')
+  await expect(page.getByTestId('season')).toHaveText('Musim 1 dari 2')
+  await expect(page.getByTestId('habitat')).toContainText('30 / target 80')
 })
 
 test('legal, auth, leaderboard, profile, and settings pages render', async ({ page }) => {

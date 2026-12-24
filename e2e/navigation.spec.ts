@@ -31,55 +31,10 @@ test('guest can navigate from home to gameplay and back', async ({ page }) => {
   await expect(page.getByText('Objektif Misi')).toBeVisible()
 })
 
-test('gameplay exit dialog can resume or leave for the menu', async ({ page }) => {
+test('the game leads back to its briefing', async ({ page }) => {
   await openLevelTwo(page)
-  const dialog = page.getByRole('dialog', { name: 'Keluar dari Simulasi?' })
-
-  await expect(page.getByTestId('exit-game')).toBeVisible()
-  await expect(page.getByTestId('exit-game')).toContainText('Keluar main')
-
-  await page.getByTestId('exit-game').click()
-  await expect(dialog).toBeVisible()
-  await expect(
-    dialog.getByText('Progres misi yang belum selesai tidak akan disimpan.')
-  ).toBeVisible()
-  await expect(dialog.getByRole('link', { name: 'Kembali ke Pengantar' })).toBeVisible()
-
-  await page.keyboard.press('Escape')
-  await expect(dialog).toBeHidden()
-
-  await page.getByTestId('exit-game').click()
-  await dialog.getByRole('button', { name: 'Lanjut Bermain' }).click()
-  await expect(dialog).toBeHidden()
-  await expect(page).toHaveURL(/\/play\/west-java\/2/)
-
-  await page.getByTestId('exit-game').click()
-  await dialog.getByRole('button', { name: 'Keluar ke Menu' }).click()
-  await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { name: 'VRASS' })).toBeVisible()
-})
-
-test('in-game guide opens from the top bar and closes with Escape or the CTA', async ({
-  page,
-}) => {
-  await openLevelTwo(page)
-
-  const guide = page.getByTestId('game-guide')
-  await expect(guide).toHaveCount(0)
-
-  await page.getByTestId('open-guide').click()
-  await expect(guide).toBeVisible()
-  await expect(guide.getByRole('heading', { name: 'Panduan Misi' })).toBeVisible()
-  await expect(guide.getByRole('heading', { name: 'Cara Menang' })).toBeVisible()
-  await expect(guide.getByRole('heading', { name: 'Legenda Peta' })).toBeVisible()
-
-  await page.keyboard.press('Escape')
-  await expect(guide).toHaveCount(0)
-
-  await page.getByTestId('open-guide').click()
-  await expect(guide).toBeVisible()
-  await guide.getByRole('button', { name: 'Mengerti' }).click()
-  await expect(guide).toHaveCount(0)
+  await page.getByRole('link', { name: 'Kembali ke Pengantar' }).click()
+  await expect(page).toHaveURL(/\/briefing\/west-java\/2\?difficulty=hard$/)
 })
 
 test('home tutorial can be reopened manually', async ({ page }) => {

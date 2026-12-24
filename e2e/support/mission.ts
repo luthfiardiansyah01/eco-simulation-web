@@ -1,17 +1,17 @@
 import { expect, type Page } from '@playwright/test'
 
-export const LEVEL_ONE_PATH = '/play/west-java/1?difficulty=normal'
-export const LEVEL_TWO_PATH = '/play/west-java/2?difficulty=normal'
+export const BLOCKS = ['Blok Mata Air', 'Blok Bukit', 'Blok Lembah']
+
+/** Choose a place, then one of its actions. */
+export async function doAt(page: Page, place: string, action: string) {
+  await page.getByRole('button', { name: place }).click()
+  await page.getByRole('button', { name: new RegExp(`^${action} ·`) }).click()
+}
 
 /** Level 1: rounds of planning and rain. */
 export async function openLevelOne(page: Page) {
-  await page.goto(LEVEL_ONE_PATH)
+  await page.goto('/play/west-java/1?difficulty=normal')
   await expect(page.getByRole('button', { name: 'Turunkan hujan' })).toBeVisible()
-}
-
-export async function doAt(page: Page, place: string, action: string) {
-  await page.getByRole('button', { name: place }).click()
-  await page.getByRole('button', { name: new RegExp(`^${action}`) }).click()
 }
 
 export const letItRain = (page: Page) =>
@@ -28,24 +28,34 @@ export async function completeLevelOne(page: Page) {
   await page.getByRole('button', { name: 'Lihat hasil' }).click()
 }
 
-/** Level 2: one action at a time. */
+/** Level 2: seasons of finding out, protecting and restoring. */
 export async function openLevelTwo(page: Page) {
-  await page.goto(LEVEL_TWO_PATH)
-  await expect(page.getByTestId('action-plant_tree')).toBeVisible()
+  await page.goto('/play/west-java/2?difficulty=hard')
+  await expect(page.getByRole('button', { name: 'Akhiri musim' })).toBeVisible()
 }
 
-export async function plantTree(page: Page, times: number, startTrees: number) {
-  const button = page.getByTestId('action-plant_tree')
-  for (let i = 1; i <= times; i += 1) {
-    await expect(button).toBeEnabled()
-    await button.click()
-    await expect(page.getByTestId('resource-trees')).toHaveText(`${startTrees + 10 * i}/100`)
-  }
+export const endSeason = (page: Page) =>
+  page.getByRole('button', { name: 'Akhiri musim' }).click()
+
+/** Fly the drone and read which block it found. */
+export async function mapForest(page: Page) {
+  await doAt(page, 'Pos pemantau', 'Terbangkan drone')
+  const clue = page.getByText(/Peta drone: penebangan ada di/)
+  await expect(clue).toBeVisible()
+  const text = await clue.innerText()
+  return BLOCKS.find((block) => text.includes(block))!
 }
 
+/** Returns the block that was being logged. */
 export async function completeLevelTwo(page: Page) {
-  // Normal difficulty starts at 23 trees, 22% biodiversity and 3 drones.
-  await plantTree(page, 8, 23)
-  await page.getByTestId('action-deploy_drone').click()
-  await page.getByTestId('action-deploy_drone').click()
+  const logged = await mapForest(page)
+  await doAt(page, logged, 'Kirim patroli')
+  await doAt(page, 'Lahan gundul', 'Tanam pohon asli')
+  await endSeason(page)
+  await page.getByRole('button', { name: 'Lanjut ke musim 2' }).click()
+  await doAt(page, logged, 'Kirim patroli')
+  await doAt(page, 'Kampung', 'Bantu usaha lain untuk warga')
+  await endSeason(page)
+  await page.getByRole('button', { name: 'Lihat hasil' }).click()
+  return logged
 }
