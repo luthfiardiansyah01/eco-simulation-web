@@ -25,7 +25,6 @@
 | M6 | Only two missions. Central and East Java are hard-coded as locked and shown as coming soon | `src/data/regions.ts`, `src/app/region/page.tsx` |
 | M9 | The Android app is a remote WebView using `server.url`, which Capacitor intends for live reload. Store acceptance is a risk. A comment there still says to replace the address | `capacitor.config.ts` |
 | M10 | Mission rules are kept in two places: TypeScript and SQL. Tests catch drift, but every change needs both and a migration | `replay_stage_b`, `replay_stage_l2`, `replay_mission`, the `*-server` and `attempts` tests |
-| M13 | Leaving a mission asks for no confirmation; going back starts over | `RiverRoundsGame.tsx`, `ForestSeasonsGame.tsx` |
 | M11 | No error monitoring or product analytics | No such dependency or code |
 
 ## Low
@@ -64,6 +63,7 @@ Recorded so they are not forgotten if official mode is revived:
 | M8 and L3: forced landscape, 8–10 px text, outdated tutorial layout | The two-round game screens are built upright with larger text; not yet tried on a physical phone |
 | M7: listed rewards were never granted | `src/data/regions.ts` now lists only points, badges and the level unlock; `unlocked_items` stays unused |
 | M12: "Lead Researcher" needed more points than the missions give | `20270102000000_reachable_lead_researcher.sql`, `src/test/achievements.test.ts` |
+| M13: leaving an unfinished mission asked for no confirmation | `src/components/game/useExitGuard.tsx`, `e2e/navigation.spec.ts`; the Android back button is not yet tried on a device |
 | H1: migrations could not create a database from empty | `20261011000000_baseline.sql`, `src/test/migrations.test.ts` |
 | `schema.sql` left table write grants on `user_progress` (row level security still refused writes) | `supabase/schema.sql` |
 | No account deletion | `delete_my_account()`, `DeleteAccount.tsx` |

@@ -47,6 +47,7 @@ test('leaving level 1 mid-game records an abandoned attempt', async ({ page }) =
   await openLevelOne(page)
   await doAt(page, 'Bantaran sungai', 'Angkut sampah')
   await page.getByRole('link', { name: 'Kembali ke Pengantar' }).click()
+  await page.getByRole('button', { name: 'Keluar main' }).click()
 
   await expect.poll(() => supabase.stageBRequests.length).toBe(1)
   expect(supabase.stageBRequests[0]).toMatchObject({
