@@ -1,6 +1,6 @@
 # Development roadmap
 
-> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given.
+> Mission game sections updated against commit `befaf37`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given.
 
 Each item is its own branch and pull request. The owner merges.
 
@@ -22,6 +22,9 @@ Each item is its own branch and pull request. The owner merges.
 | Clearer gameplay | Guidance and fewer taps | #16 |
 | Two-round missions | Level 1 and level 2 redesigned, verified on the server, old screen removed | #17–#22 |
 | Test fix | Date-independent flood clock test | #23 |
+| Game documentation | Docs describe the two-round missions | #24 |
+| Reachable achievement | "Lead Researcher" asks for 650 points | #25 |
+| Exit confirmation | Asks before an unfinished or unsaved game is left | #26, #27 |
 
 ## Next
 

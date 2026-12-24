@@ -103,6 +103,17 @@ Both missions are played in two rounds: tap a place on the map, read the clue, c
 | Actions (coins) | Collect rubbish (2), educate residents (2), treat wastewater (3), plant trees (2), aerator (2) | Fly the drone (1), patrol one block (2), help residents find other work (3), plant native trees (3) or fast-growing trees (2) |
 | What it teaches | Rubbish returns without education; young trees cannot hold the bank; an aerator helps only briefly | Find the logged block first; unguarded seedlings are cut; fast-growing trees do not bring wildlife back |
 
+### Leaving a game
+
+A game asks before something would be lost, whether the player uses a link, the back button, or closes or reloads the page.
+
+| Situation | Question |
+|---|---|
+| Actions taken, game not finished | **Keluar dari permainan?** (the player would start over) |
+| Won, but saving failed | **Kemenangan belum tersimpan** (also asked by **Coba lagi**) |
+
+Nothing is asked before the first action, after a result that is saved or lost, or of guests after a win. Closing or reloading shows the browser's own warning, which some phones do not display.
+
 In level 2 one of three forest blocks is logged, chosen anew for each game. Rules: `src/lib/gameplay/stage-b.ts` and `src/lib/gameplay/stage-l2.ts`.
 
 ## Difficulty
@@ -181,6 +192,7 @@ Playwright covers the critical user journeys:
 - public navigation across home, regions, missions, briefing, gameplay, privacy, auth,
   leaderboard, profile, and settings,
 - winning and losing both missions, saving the plan, and retry after a rate limit,
+- the questions asked before an unfinished or unsaved game is left,
 - difficulty selection and its effect on the coins and gameplay URLs,
 - the closed public leaderboard,
 - profile achievement progress, ranks, guest state, and empty catalogs,

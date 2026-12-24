@@ -1,6 +1,6 @@
 # Current architecture
 
-> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
+> Mission game sections updated against commit `befaf37`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
 
 ## System view
 
@@ -78,6 +78,10 @@ The rules are pure functions, and `replay_stage_b` and `replay_stage_l2` repeat 
 
 The step-by-step engine these replaced has no screen any more. Its rules (`actions.ts`, `difficulty.ts`, `objectives.ts` in `src/lib/gameplay/`) remain so tests can check that the database still judges older app versions the same way.
 
+### Leaving a game
+
+`src/components/game/useExitGuard.tsx` asks before something is lost: an unfinished game, or a win that failed to save. It covers the links that leave the game (through `onNavigate`), `Coba lagi` after a failed save, closing or reloading (`beforeunload`), and the back button. The back button cannot be cancelled, so while there is something to lose the hook keeps one extra history entry on top of the page. Nothing is asked while a save is still running, or of guests after a win. The Android back button is not yet tried on a device.
+
 ## Quiz and reflection
 
 Content is in `src/data/lessons.ts`: one objective, three questions with explanations, and a reflection prompt per mission, in Indonesian and English. The objective appears on the briefing page and the result screen of a won mission links to `/learn`. The UI is `src/components/learning/LessonActivity.tsx`. Guests are scored in the browser and nothing is stored. For signed-in users `submit_quiz` scores on the server against `lesson_catalog`.
@@ -141,4 +145,4 @@ sequenceDiagram
 | Database rules on an embedded Postgres | `src/test/rls.test.ts`, `src/test/attempts.test.ts`, `src/test/migrations.test.ts` |
 | End to end, with a mocked Supabase | `e2e/` |
 
-At `20997f5`, 307 unit tests and 51 end-to-end tests pass locally. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
+At `befaf37`, 309 unit tests and 56 end-to-end tests pass locally. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
