@@ -146,9 +146,9 @@ function buildHighlights(t: Translator): Record<string, React.ReactNode> {
   actions: (
     <div className="grid grid-cols-4 gap-1.5">
       {[
-        { emoji: '🗑️', label: t('Bersihkan'), cost: '-50💰' },
-        { emoji: '🌱', label: t('Tanam'), cost: '-30💰' },
-        { emoji: '💧', label: t('Filter'), cost: '-150💰' },
+        { emoji: '🗑️', label: t('Bersihkan'), cost: '-150💰' },
+        { emoji: '🌱', label: t('Tanam'), cost: '-300💰' },
+        { emoji: '💧', label: t('Filter'), cost: '-300💰' },
         { emoji: '🚁', label: t('Drone'), cost: '-30⚡' },
       ].map((a) => (
         <div key={a.label} className="flex flex-col items-center rounded-lg p-1.5 text-center" style={{ background: 'var(--surface-muted)', border: '1px solid var(--border-card)' }}>

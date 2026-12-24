@@ -56,6 +56,6 @@ test('an action shows what changed and why', async ({ page }) => {
   await page.getByTestId('action-clean_waste').click()
 
   const effect = page.getByTestId('action-effect')
-  await expect(effect).toContainText('Polusi 78% → 73%')
+  await expect(effect).toContainText('Polusi 78% → 63%')
   await expect(effect).toContainText('Sampah diangkat')
 })

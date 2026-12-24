@@ -257,10 +257,6 @@ const EN: Record<string, string> = {
     'Higher pollution, a more fragile ecosystem, and tighter resources. Every action must be planned.',
 
   // Gameplay
-  'Baterai drone hampir habis': 'Drone battery is almost empty',
-  'Ekosistem mulai stabil': 'Ecosystem is stabilizing',
-  'Lonjakan polusi terdeteksi': 'Pollution spike detected',
-  'Data riset terkumpul': 'Research data collected',
   'Misi direset. Sumber daya dan lingkungan dipulihkan.':
     'Mission reset. Resources and the environment have been restored.',
   'Koneksi gagal saat menyimpan progres. Coba lagi.':
@@ -316,7 +312,6 @@ const EN: Record<string, string> = {
   'Objektif': 'Objectives',
   'Log': 'Log',
   'Aksi': 'Actions',
-  'Sungai — scan kualitas air': 'River — scan water quality',
   'Area hijau — cocok untuk pohon': 'Green area — suitable for trees',
   'Pohon teridentifikasi': 'Tree identified',
   'Area tercemar — perlu dibersihkan!': 'Polluted area — needs cleanup!',
@@ -363,8 +358,6 @@ const EN: Record<string, string> = {
   'Tips Penjaga Sungai': 'Ranger Tips',
   'Prioritaskan aksi yang langsung mendekatkan objektif.':
     'Prioritize actions that directly advance an objective.',
-  'Simpan kredit untuk Filter dan Tanam Pohon.':
-    'Save credits for Filters and Tree Planting.',
   'Jika sumber daya habis, reset misi dan coba strategi lain.':
     'If resources run out, reset the mission and try another strategy.',
   'Objektif tercapai!': 'Objective complete!',
@@ -372,11 +365,8 @@ const EN: Record<string, string> = {
     '💡 Tap the map to inspect a tile, then pick an action below.',
   'Peta ekosistem interaktif. Ketuk tile untuk melihat kondisinya.':
     'Interactive ecosystem map. Tap a tile to inspect its condition.',
-  'Polusi -5%, ikan +3%': 'Pollution -5%, fish +3%',
-  'Pohon +1, bio +2%': 'Trees +1, bio +2%',
   'Cek kualitas air': 'Check water quality',
   'Drone +1': 'Drone +1',
-  'Air +8%, ikan +5%': 'Water +8%, fish +5%',
   'Buka info area': 'Open area info',
   'Analisis area': 'Analyze area',
   'Kembali ke basis': 'Return to base',
@@ -845,6 +835,16 @@ const EN: Record<string, string> = {
   'Hilir sekarang: {level}. Perkiraan tiba sebentar lagi.': 'Downstream now: {level}. Expected very soon.',
   'Diperkirakan {level}': '{level} expected',
   'PRAKIRAAN HILIR': 'DOWNSTREAM FORECAST',
+  'Misi dimulai. Ikuti petunjuk langkah berikutnya.': 'Mission started. Follow the next-step hint.',
+  'Kredit tersisa {credits}. Yang belum tercapai:': 'Credits left: {credits}. Not reached yet:',
+  'Filter mahal dan tidak mengurangi polusi. Angkat sampahnya lebih dulu.': 'Filters are expensive and do not reduce pollution. Remove the waste first.',
+  'Coba lagi dan ikuti petunjuk langkah berikutnya.': 'Try again and follow the next-step hint.',
+  '✓ Semua masalah teratasi': '✓ All problems solved',
+  '👉 Langkah berikutnya: tekan {action}': '👉 Next step: press {action}',
+  'Polusi -15%, ikan +9%': 'Pollution -15%, fish +9%',
+  'Pohon +10, bio +10%': 'Trees +10, bio +10%',
+  'Air +16%, ikan +12%': 'Water +16%, fish +12%',
+  'Bersihkan sampah dulu: lebih murah daripada Filter.': 'Clean up waste first: it is cheaper than a filter.',
 }
 
 export function translate(

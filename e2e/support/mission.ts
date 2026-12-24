@@ -14,7 +14,7 @@ export async function cleanWaste(page: Page, times: number, startPollution: numb
   for (let i = 1; i <= times; i += 1) {
     await expect(button).toBeEnabled()
     await button.click()
-    await expect(pollution).toHaveText(`${startPollution - 5 * i}%`)
+    await expect(pollution).toHaveText(`${Math.max(0, startPollution - 15 * i)}%`)
   }
 }
 
@@ -25,7 +25,7 @@ export async function buildFilter(page: Page, times: number, startFish: number) 
   for (let i = 1; i <= times; i += 1) {
     await expect(button).toBeEnabled()
     await button.click()
-    await expect(fish).toHaveText(`${startFish + 5 * i}%`)
+    await expect(fish).toHaveText(`${Math.min(100, startFish + 12 * i)}%`)
   }
 }
 
@@ -41,13 +41,12 @@ export async function plantTree(
   for (let i = 1; i <= times; i += 1) {
     await expect(button).toBeEnabled()
     await button.click()
-    await expect(trees).toHaveText(`${startTrees + i}/${target}`)
+    await expect(trees).toHaveText(`${startTrees + 10 * i}/${target}`)
   }
 }
 
 export async function completeLevelOne(page: Page) {
   // Normal difficulty starts at pollution 78, fish 18, and 23 trees.
-  await cleanWaste(page, 12, 78)
-  await buildFilter(page, 2, 54)
-  await plantTree(page, 27, 23)
+  await cleanWaste(page, 5, 78)
+  await plantTree(page, 3, 23)
 }

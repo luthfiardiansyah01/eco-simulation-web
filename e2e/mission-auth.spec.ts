@@ -20,11 +20,10 @@ test('signed-in completion saves all final metrics', async ({ page }) => {
     p_difficulty: 'normal',
     p_reason: 'completed',
   })
-  // 12 cleanups, 2 filters and 27 trees, in the order they were played.
+  // 5 cleanups and 3 plantings, in the order they were played.
   expect(supabase.rpcRequests[0].p_actions).toEqual([
-    ...Array(12).fill('clean_waste'),
-    ...Array(2).fill('build_filter'),
-    ...Array(27).fill('plant_tree'),
+    ...Array(5).fill('clean_waste'),
+    ...Array(3).fill('plant_tree'),
   ])
   expect(supabase.incompleteAttempts).toHaveLength(0)
 })

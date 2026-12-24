@@ -46,6 +46,18 @@ const MAP = [
 
 const TILE_TYPES = ['water', 'grass', 'dirt', 'tree', 'polluted']
 
+const POLLUTED_TILES = MAP.flatMap((row, rowIndex) =>
+  row.flatMap((type, colIndex) => (type === 4 ? [`${rowIndex}-${colIndex}`] : []))
+)
+
+/** The tile as drawn now: polluted ground turns green as pollution falls. */
+function tileTypeAt(row: number, col: number, pollution: number) {
+  const type = MAP[row][col]
+  if (type !== 4) return type
+  const stillDirty = Math.round(POLLUTED_TILES.length * clamp01((pollution - 15) / 60))
+  return POLLUTED_TILES.indexOf(`${row}-${col}`) < stillDirty ? 4 : 1
+}
+
 const HUT_TILE = { row: 0, col: 6 }
 const BRIDGE_TILE = { row: 2, col: 5 }
 
@@ -1121,7 +1133,7 @@ export default function IsometricMap({
       // Draw tiles back to front (painter's algorithm).
       for (let row = 0; row < ROWS; row++) {
         for (let col = 0; col < COLS; col++) {
-          const tileType = MAP[row][col]
+          const tileType = tileTypeAt(row, col, pollution)
           const palette = getTilePalette(
             tileType,
             row,
@@ -1512,7 +1524,7 @@ export default function IsometricMap({
           const center = getTileCenter(geo, row, col)
           const dist = Math.hypot(x - center.x, y - center.y)
           if (dist < closest.dist) {
-            closest = { dist, type: MAP[row][col], row, col }
+            closest = { dist, type: tileTypeAt(row, col, pollution), row, col }
           }
         }
       }
@@ -1526,7 +1538,7 @@ export default function IsometricMap({
         onTileClick?.(TILE_TYPES[closest.type] ?? 'unknown')
       }
     },
-    [hotspotAt, onHotspotClick, onTileClick]
+    [hotspotAt, onHotspotClick, onTileClick, pollution]
   )
 
   const handlePointerMove = useCallback(

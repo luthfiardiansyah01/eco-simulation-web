@@ -4,15 +4,25 @@ import { translate, type Language } from '@/lib/i18n'
 export type ActionCost = { credits?: number; energy?: number }
 
 export const ACTION_COSTS: Record<GameAction, ActionCost> = {
-  clean_waste: { credits: 50 },
-  plant_tree: { credits: 30 },
+  clean_waste: { credits: 150 },
+  plant_tree: { credits: 300 },
   scan_water: { energy: 10 },
   deploy_drone: { energy: 30 },
-  build_filter: { credits: 150 },
+  build_filter: { credits: 300 },
   open_map: {},
   analyze_area: {},
   return_base: {},
 }
+
+/** How far one action moves the ecosystem. Mirrored in supabase replay_mission(). */
+export const ACTION_STEPS = {
+  cleanPollution: 15,
+  cleanFish: 9,
+  plantTrees: 10,
+  plantBiodiversity: 10,
+  filterWater: 16,
+  filterFish: 12,
+} as const
 
 export function formatCost(cost: ActionCost): string {
   const parts: string[] = []
@@ -46,16 +56,16 @@ export function applyAction(
 
   switch (action) {
     case 'clean_waste':
-      next.pollution = Math.max(0, prev.pollution - 5)
+      next.pollution = Math.max(0, prev.pollution - ACTION_STEPS.cleanPollution)
       if (next.pollution < prev.pollution) {
-        next.fishPopulation = Math.min(100, prev.fishPopulation + 3)
+        next.fishPopulation = Math.min(100, prev.fishPopulation + ACTION_STEPS.cleanFish)
       }
       message = translate(language, 'Sampah dibersihkan')
       type = 'success'
       break
     case 'plant_tree':
-      next.trees = prev.trees + 1
-      next.biodiversity = Math.min(100, prev.biodiversity + 2)
+      next.trees = prev.trees + ACTION_STEPS.plantTrees
+      next.biodiversity = Math.min(100, prev.biodiversity + ACTION_STEPS.plantBiodiversity)
       message = translate(language, 'Pohon ditanam ({count}/{target})', {
         count: next.trees,
         target: treeTarget,
@@ -76,8 +86,8 @@ export function applyAction(
       type = 'success'
       break
     case 'build_filter':
-      next.waterQuality = Math.min(100, prev.waterQuality + 8)
-      next.fishPopulation = Math.min(100, prev.fishPopulation + 5)
+      next.waterQuality = Math.min(100, prev.waterQuality + ACTION_STEPS.filterWater)
+      next.fishPopulation = Math.min(100, prev.fishPopulation + ACTION_STEPS.filterFish)
       message = translate(language, 'Filter terpasang — ikan mulai kembali')
       type = 'success'
       break

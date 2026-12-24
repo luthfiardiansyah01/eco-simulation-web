@@ -14,11 +14,11 @@ export type GuideAction = {
 }
 
 const ACTION_EFFECTS: Record<GameAction, string> = {
-  clean_waste: 'Polusi -5%, ikan +3%',
-  plant_tree: 'Pohon +1, bio +2%',
+  clean_waste: 'Polusi -15%, ikan +9%',
+  plant_tree: 'Pohon +10, bio +10%',
   scan_water: 'Cek kualitas air',
   deploy_drone: 'Drone +1',
-  build_filter: 'Air +8%, ikan +5%',
+  build_filter: 'Air +16%, ikan +12%',
   open_map: 'Buka info area',
   analyze_area: 'Analisis area',
   return_base: 'Kembali ke basis',
@@ -213,7 +213,7 @@ export default function GameGuide({
             <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
               {[
                 'Prioritaskan aksi yang langsung mendekatkan objektif.',
-                'Simpan kredit untuk Filter dan Tanam Pohon.',
+                'Bersihkan sampah dulu: lebih murah daripada Filter.',
                 'Jika sumber daya habis, reset misi dan coba strategi lain.',
               ].map((tip) => (
                 <li key={tip} className="flex items-start gap-1.5">

@@ -90,9 +90,8 @@ beforeAll(async () => {
 
   for (const student of ['ani', 'budi'] as const) {
     const actions = [
-      ...Array(12).fill('clean_waste'),
-      ...Array(2).fill('build_filter'),
-      ...Array(27).fill('plant_tree'),
+      ...Array(5).fill('clean_waste'),
+      ...Array(3).fill('plant_tree'),
     ]
     await run(
       student,
