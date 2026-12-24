@@ -1,7 +1,7 @@
 import SoundLink from '@/components/audio/SoundLink'
 import Image from 'next/image'
 import { AdventureSteps, BackLink, Breadcrumbs } from '@/components/layout/Navigation'
-import { REGIONS, MISSION_LEVELS } from '@/data/regions'
+import { REGIONS, MISSIONS } from '@/data/regions'
 import { getAllProgressServer } from '@/lib/supabase/progress-server'
 import { getTranslator } from '@/lib/i18n-server'
 import {
@@ -17,9 +17,11 @@ export default async function RegionPage() {
 
   const regions = REGIONS.map((region) => {
     const progress = allProgress.find((p) => p.regionId === region.id)
-    const totalLevels = MISSION_LEVELS[region.id]?.length ?? 10
-    const completedCount = progress?.completedLevels.length ?? 0
-    const completionPct = Math.round((completedCount / totalLevels) * 100)
+    // Only missions that can actually be played are counted.
+    const playable = MISSIONS.filter((mission) => mission.regionId === region.id)
+    const totalLevels = playable.length
+    const completedCount = playable.filter((mission) => progress?.completedLevels.includes(mission.level)).length
+    const completionPct = totalLevels ? Math.round((completedCount / totalLevels) * 100) : 0
     return {
       ...localizeRegion(region, language),
       completionPct,
@@ -31,9 +33,10 @@ export default async function RegionPage() {
   // The adventure continues wherever the player left off: the first unlocked
   // region that is not finished yet. Falling back to the last region keeps a
   // fully completed save pointing somewhere sensible.
+  const playableRegions = regions.filter((region) => region.totalLevels > 0)
   const currentRegionId =
-    regions.find((region) => region.unlocked && region.completionPct < 100)?.id
-    ?? regions[regions.length - 1]?.id
+    playableRegions.find((region) => region.completionPct < 100)?.id
+    ?? playableRegions[playableRegions.length - 1]?.id
 
   const regionEmojis: Record<string, string> = {
     'west-java': '🏔️',
@@ -69,7 +72,7 @@ export default async function RegionPage() {
 
             <div className="sm:max-w-[320px]">
               <AdventureSteps
-                steps={[t('Wilayah'), t('Misi'), t('Briefing'), t('Bermain')]}
+                steps={[t('Wilayah'), t('Misi'), t('Pengantar'), t('Bermain')]}
                 current={0}
               />
             </div>
@@ -80,7 +83,7 @@ export default async function RegionPage() {
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {regions.map((region, idx) => {
             const emoji = regionEmojis[region.id] ?? '🌿'
-            const isLocked = !region.unlocked
+            const isLocked = region.totalLevels === 0
             const isCurrent = region.id === currentRegionId
 
             return (
@@ -135,7 +138,7 @@ export default async function RegionPage() {
                         <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)]/95 px-3 py-2 text-center">
                           <div className="mb-0.5 text-2xl" aria-hidden="true">🔒</div>
                           <p className="text-[11px] font-medium text-[var(--text-secondary)]">
-                            {t('Selesaikan region sebelumnya')}
+                            {t('Segera hadir')}
                           </p>
                         </div>
                       </div>
@@ -168,10 +171,12 @@ export default async function RegionPage() {
                     <div className="mb-4">
                       <div className="mb-1.5 flex justify-between text-xs">
                         <span className="text-[var(--text-muted)]">
-                          {t('{completed}/{total} misi', {
-                            completed: region.completedCount,
-                            total: region.totalLevels,
-                          })}
+                          {isLocked
+                            ? t('Misi sedang disiapkan')
+                            : t('{completed}/{total} misi', {
+                                completed: region.completedCount,
+                                total: region.totalLevels,
+                              })}
                         </span>
                         <span className={region.completionPct > 0 ? 'font-semibold text-[var(--accent-teal)]' : 'text-[var(--text-muted)]'}>
                           {region.completionPct}%
@@ -190,7 +195,7 @@ export default async function RegionPage() {
                           disabled
                           className="eco-btn-secondary w-full cursor-not-allowed py-2.5 text-xs opacity-50"
                         >
-                          {t('🔒 Terkunci')}
+                          {t('🔒 Segera Hadir')}
                         </button>
                       ) : (
                         <SoundLink
@@ -209,19 +214,15 @@ export default async function RegionPage() {
           })}
         </div>
 
-        {/* XP hint */}
+        {/* Availability hint */}
         <div className="eco-card mt-8 flex items-center gap-3 p-4">
           <span className="text-2xl" aria-hidden="true">💡</span>
           <div>
             <p className="text-sm font-medium text-foreground">{t('Tips')}</p>
             <p className="text-xs text-[var(--text-muted)]">
-              {t(
-                'Selesaikan semua misi di {region} untuk membuka {next}. Kumpulkan XP sebanyak mungkin!',
-                {
-                  region: regionDisplayName('west-java', language),
-                  next: regionDisplayName('central-java', language),
-                }
-              )}
+              {t('Saat ini misi tersedia di {region}. Wilayah lain segera hadir.', {
+                region: regionDisplayName('west-java', language),
+              })}
             </p>
           </div>
         </div>

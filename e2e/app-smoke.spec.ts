@@ -20,14 +20,14 @@ test('home, region, mission, briefing, and gameplay pages render', async ({ page
   await expect(page.getByRole('heading', { name: 'Jawa Barat' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Jawa Tengah' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Jawa Timur' })).toBeVisible()
-  await expect(page.getByText('0/10 misi').first()).toBeVisible()
-  await expect(page.getByRole('button', { name: '🔒 Terkunci' })).toHaveCount(2)
+  await expect(page.getByText('0/2 misi').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: '🔒 Segera Hadir' })).toHaveCount(2)
 
   await gotoApp(page, '/mission/west-java')
   await expect(page.getByRole('heading', { name: 'Jawa Barat' })).toBeVisible()
   await expect(page.getByText('Inisiatif Pembersihan Sungai')).toBeVisible()
-  await expect(page.getByText(/Masuk untuk menyimpan progress/)).toBeVisible()
-  await expect(page.getByText('TERKUNCI')).toHaveCount(9)
+  await expect(page.getByText(/Masuk untuk menyimpan progres/)).toBeVisible()
+  await expect(page.getByText('TERKUNCI')).toHaveCount(1)
 
   await gotoApp(page, '/briefing/west-java/1')
   await expect(

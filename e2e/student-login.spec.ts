@@ -8,7 +8,7 @@ test('a student signs in with class code, number and PIN', async ({ page }) => {
   })
 
   await page.goto('/login')
-  await page.getByRole('link', { name: 'Masuk sebagai siswa (kode kelas)' }).click()
+  await page.getByRole('link', { name: /Saya siswa/ }).click()
   await expect(page).toHaveURL(/\/student-login$/)
 
   // Text typed before hydration is reset by React, so retry.

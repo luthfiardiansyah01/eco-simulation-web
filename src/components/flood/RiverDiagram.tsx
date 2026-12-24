@@ -12,7 +12,28 @@ import type { FloodSnapshot } from '@/lib/flood/types'
 import { SENSOR_NODE_IDS } from '@/lib/flood/types'
 import { LEVEL_COLOR, LEVEL_SYMBOL, formatDuration } from './flood-ui'
 
-const NODE_X = { upstream: 120, midstream: 360, downstream: 600 } as const
+/**
+ * The phone drawing is narrow enough to show all three posts at once. It has no
+ * room for a label on every threshold line, so a legend explains the colours.
+ */
+const LAYOUTS = {
+  wide: {
+    width: 720,
+    nodeX: { upstream: 120, midstream: 360, downstream: 600 },
+    river: [20, 700],
+    arrows: [240, 480],
+    thresholdLabels: true,
+  },
+  compact: {
+    width: 340,
+    nodeX: { upstream: 57, midstream: 170, downstream: 283 },
+    river: [8, 332],
+    arrows: [113.5, 226.5],
+    thresholdLabels: false,
+  },
+} as const
+
+const THRESHOLD_NAMES = { waspada: 'Waspada', siaga: 'Siaga', awas: 'Awas' } as const
 const GAUGE_TOP = 34
 const GAUGE_HEIGHT = 160
 const GAUGE_BOTTOM = GAUGE_TOP + GAUGE_HEIGHT
@@ -51,28 +72,29 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
         </span>
       </div>
 
-      <div
-        className="overflow-x-auto"
-        tabIndex={0}
-        role="group"
-        aria-label={t('Diagram sungai, geser ke samping untuk melihat seluruhnya')}
-      >
+      {(['compact', 'wide'] as const).map((size) => {
+        const layout = LAYOUTS[size]
+        const [riverStart, riverEnd] = layout.river
+        const wave = (riverEnd - riverStart) / 6
+        return (
       <svg
-        viewBox="0 0 720 320"
+        key={size}
+        data-testid={`river-diagram-${size}`}
+        viewBox={`0 0 ${layout.width} 320`}
         role="img"
         aria-label={`${t('Diagram tinggi muka air tiga simpul sungai')}. ${summary}`}
-        className="h-auto w-full min-w-[640px]"
+        className={`h-auto w-full ${size === 'compact' ? 'sm:hidden' : 'hidden sm:block'}`}
       >
         {/* River band and flow arrows */}
         <path
-          d={`M20 ${GAUGE_BOTTOM + 14} Q 80 ${GAUGE_BOTTOM + 4} 140 ${GAUGE_BOTTOM + 14} T 260 ${GAUGE_BOTTOM + 14} T 380 ${GAUGE_BOTTOM + 14} T 500 ${GAUGE_BOTTOM + 14} T 620 ${GAUGE_BOTTOM + 14} T 700 ${GAUGE_BOTTOM + 14}`}
+          d={`M${riverStart} ${GAUGE_BOTTOM + 14} q ${wave / 2} -10 ${wave} 0 ${`t ${wave} 0 `.repeat(5)}`}
           fill="none"
           stroke="var(--accent-teal)"
           strokeWidth="5"
           strokeLinecap="round"
           opacity="0.55"
         />
-        {[240, 480].map((x) => (
+        {layout.arrows.map((x) => (
           <path
             key={x}
             d={`M${x - 10} ${GAUGE_BOTTOM + 8} L${x + 6} ${GAUGE_BOTTOM + 14} L${x - 10} ${GAUGE_BOTTOM + 20} Z`}
@@ -80,7 +102,7 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
           />
         ))}
         <text
-          x={240}
+          x={layout.arrows[0]}
           y={GAUGE_BOTTOM + 40}
           textAnchor="middle"
           fontSize="12"
@@ -91,7 +113,7 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
           })}
         </text>
         <text
-          x={480}
+          x={layout.arrows[1]}
           y={GAUGE_BOTTOM + 40}
           textAnchor="middle"
           fontSize="12"
@@ -107,7 +129,7 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
           const reading = snapshot.readings[id]
           const level = levelForReading(id, reading.waterLevelCm)
           const color = LEVEL_COLOR[level]
-          const x = NODE_X[id]
+          const x = layout.nodeX[id]
           const fillTop = levelToY(reading.waterLevelCm)
           const labelY = GAUGE_BOTTOM + 66
 
@@ -151,18 +173,16 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
                     strokeWidth="1.5"
                     strokeDasharray="4 3"
                   />
-                  <text
-                    x={x + GAUGE_WIDTH / 2 + 10}
-                    y={levelToY(value) + 4}
-                    fontSize="12"
-                    fill={LEVEL_COLOR[name]}
-                  >
-                    {name === 'waspada'
-                      ? t('Waspada')
-                      : name === 'siaga'
-                        ? t('Siaga')
-                        : t('Awas')}
-                  </text>
+                  {layout.thresholdLabels && (
+                    <text
+                      x={x + GAUGE_WIDTH / 2 + 10}
+                      y={levelToY(value) + 4}
+                      fontSize="12"
+                      fill={LEVEL_COLOR[name]}
+                    >
+                      {t(THRESHOLD_NAMES[name])}
+                    </text>
+                  )}
                 </g>
               ))}
 
@@ -211,7 +231,17 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
           )
         })}
       </svg>
-      </div>
+        )
+      })}
+
+      <ul className="mt-2 flex justify-center gap-3 text-[11px] sm:hidden">
+        {(['waspada', 'siaga', 'awas'] as const).map((name) => (
+          <li key={name} className="flex items-center gap-1" style={{ color: LEVEL_COLOR[name] }}>
+            <span aria-hidden="true">- -</span>
+            {t(THRESHOLD_NAMES[name])}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

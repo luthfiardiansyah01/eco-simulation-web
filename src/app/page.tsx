@@ -50,7 +50,7 @@ export default function Home() {
           </p>
           <div className="rounded-full border border-[var(--border-card)] bg-[var(--surface-muted)] px-4 py-2">
             <AdventureSteps
-              steps={[t('Wilayah'), t('Misi'), t('Briefing'), t('Bermain')]}
+              steps={[t('Wilayah'), t('Misi'), t('Pengantar'), t('Bermain')]}
               current={0}
             />
           </div>
@@ -68,7 +68,7 @@ export default function Home() {
               </div>
               <h3 className="mb-2 text-lg font-bold text-foreground">{t('Mode Petualangan')}</h3>
               <p className="mb-4 flex-1 text-sm text-[var(--text-muted)]">
-                {t('Selesaikan misi pemulihan ekosistem sungai di 3 wilayah Jawa dengan tantangan lingkungan dinamis.')}
+                {t('Selesaikan misi pemulihan ekosistem sungai di Jawa Barat. Wilayah lain segera hadir.')}
               </p>
               <div className="mb-5 space-y-2 text-xs">
                 <div className="flex justify-between">
@@ -81,7 +81,7 @@ export default function Home() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[var(--text-muted)]">{t('Wilayah')}</span>
-                  <span className="text-[var(--accent-teal)]">{t('3 Wilayah')}</span>
+                  <span className="text-[var(--accent-teal)]">{t('Jawa Barat')}</span>
                 </div>
               </div>
               <span className="eco-btn-primary block w-full py-2.5 text-center text-sm">

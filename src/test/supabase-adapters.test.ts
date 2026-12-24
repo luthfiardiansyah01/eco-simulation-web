@@ -347,7 +347,7 @@ describe('completeMission', () => {
     expect(await completeMission('west-java', 1, stats)).toEqual({
       ok: false,
       reason: 'error',
-      message: 'Progress tidak dikembalikan oleh server.',
+      message: 'Progres tidak dikembalikan oleh server.',
     })
   })
 })

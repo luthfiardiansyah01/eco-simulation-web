@@ -9,27 +9,27 @@ const STEPS = [
   {
     emoji: '🌿',
     title: 'Selamat Datang di VRASS!',
-    desc: 'Kamu adalah Ranger lingkungan yang bertugas memulihkan ekosistem sungai di Pulau Jawa. Setiap keputusanmu menentukan nasib alam.',
+    desc: 'Kamu adalah penjaga lingkungan yang bertugas memulihkan ekosistem sungai di Pulau Jawa. Setiap keputusanmu menentukan nasib alam.',
     highlight: null,
     tip: null,
   },
   {
     emoji: '🗺️',
     title: 'Pilih Mode Petualangan',
-    desc: 'Klik kartu Mode Petualangan di halaman utama untuk memulai petualangan. Selesaikan misi di 3 wilayah: Bandung, Semarang, dan Surabaya.',
+    desc: 'Klik kartu Mode Petualangan di halaman utama untuk memulai petualangan. Misi pertama ada di Bandung.',
     highlight: 'adventure',
     tip: '💡 Jelajah Bebas Klasik akan hadir segera!',
   },
   {
     emoji: '📍',
     title: 'Pilih Wilayah',
-    desc: 'Setiap wilayah punya tantangan unik. Mulai dari Bandung — selesaikan semua level untuk membuka wilayah berikutnya.',
+    desc: 'Setiap wilayah punya tantangan unik. Mulai dari Bandung.',
     highlight: 'region',
-    tip: '🔒 Wilayah terkunci akan terbuka saat kamu menyelesaikan region sebelumnya.',
+    tip: '🔒 Semarang dan Surabaya segera hadir.',
   },
   {
     emoji: '📋',
-    title: 'Baca Briefing Misi',
+    title: 'Baca Pengantar Misi',
     desc: 'Setiap misi punya cerita, objektif, dan reward. Baca baik-baik sebelum memulai simulasi agar kamu tahu apa yang harus dilakukan.',
     highlight: 'briefing',
     tip: '🎯 Objektif adalah target yang harus dicapai untuk menyelesaikan misi.',
@@ -70,7 +70,7 @@ function buildHighlights(t: Translator): Record<string, React.ReactNode> {
     <div className="rounded-xl p-3 text-center text-xs" style={{ background: 'var(--surface-selected)', border: '1px solid var(--border-glow)' }}>
       <div className="text-2xl mb-1">🗺️</div>
       <div className="font-bold text-foreground">{t('Mode Petualangan')}</div>
-      <div className="text-[var(--text-muted)] mt-0.5">{t('3 Wilayah · Dinamis')}</div>
+      <div className="text-[var(--text-muted)] mt-0.5">{t('Jawa Barat')}</div>
       <div className="mt-2 py-1 rounded-lg text-xs font-semibold text-white" style={{ background: 'linear-gradient(135deg,#16a34a,#0d9488)' }}>{t('▶ Mulai Petualangan')}</div>
     </div>
   ),
@@ -84,7 +84,7 @@ function buildHighlights(t: Translator): Record<string, React.ReactNode> {
         <div key={r.name} className="flex-1 rounded-lg p-2 text-center text-[10px]" style={{ background: 'var(--surface-muted)', border: `1px solid ${r.unlocked ? 'var(--border-glow)' : 'var(--border-card)'}` }}>
           <div className="text-xl mb-0.5">{r.emoji}</div>
           <div className="font-semibold text-foreground leading-tight">{t(r.name)}</div>
-          {!r.unlocked && <div className="text-[8px] mt-1 text-[var(--text-muted)]">{t('🔒 Terkunci')}</div>}
+          {!r.unlocked && <div className="text-[8px] mt-1 text-[var(--text-muted)]">{t('🔒 Segera Hadir')}</div>}
         </div>
       ))}
     </div>

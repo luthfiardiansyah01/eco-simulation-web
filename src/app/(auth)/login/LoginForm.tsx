@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useSound } from '@/components/audio/SoundProvider'
 import { useI18n } from '@/components/settings/PreferencesProvider'
+import RoleChooser from '@/components/auth/RoleChooser'
 
 export default function LoginForm({
   initialError = '',
@@ -109,6 +110,8 @@ export default function LoginForm({
           </p>
         </div>
 
+        <RoleChooser current="teacher" />
+
         {/* Card */}
         <div className="eco-card p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -192,9 +195,6 @@ export default function LoginForm({
         </div>
 
         <div className="text-center mt-4">
-          <Link href="/student-login" className="mb-2 block text-center text-sm font-semibold text-[var(--accent-teal)] underline">
-            {t('Masuk sebagai siswa (kode kelas)')}
-          </Link>
           <Link href="/" className="text-xs text-[var(--text-muted)] hover:text-foreground transition-colors" onClick={() => play('click')}>
             {t('← Kembali sebagai tamu')}
           </Link>

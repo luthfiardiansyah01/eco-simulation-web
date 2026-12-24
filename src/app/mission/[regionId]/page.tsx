@@ -34,13 +34,17 @@ export default async function MissionPage({ params }: { params: Promise<{ region
     MISSIONS.filter((mission) => mission.regionId === regionId).map((mission) => mission.level)
   )
 
-  const levels = baseLevels.map((level) => ({
-    ...localizeMissionLevel(level, language),
-    unlocked: availableLevels.has(level.id) && level.id <= currentLevel,
-    completed: completedLevels.includes(level.id),
-  }))
+  // Levels without a mission are left out rather than shown as locked.
+  const levels = baseLevels
+    .filter((level) => availableLevels.has(level.id))
+    .map((level) => ({
+      ...localizeMissionLevel(level, language),
+      unlocked: level.id <= currentLevel,
+      completed: completedLevels.includes(level.id),
+    }))
 
-  const completionPct = Math.round((completedLevels.length / baseLevels.length) * 100)
+  const completedCount = levels.filter((level) => level.completed).length
+  const completionPct = levels.length ? Math.round((completedCount / levels.length) * 100) : 0
 
   return (
     <main className="relative min-h-screen overflow-hidden p-6">
@@ -50,7 +54,7 @@ export default async function MissionPage({ params }: { params: Promise<{ region
 
         {/* Header */}
         <div className="mb-6">
-          <BackLink href="/region" label={t('Kembali ke Region')} />
+          <BackLink href="/region" label={t('Kembali ke Wilayah')} />
 
           <div className={`eco-card ${meta.color} mt-4 mb-5 p-5`}>
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -77,7 +81,7 @@ export default async function MissionPage({ params }: { params: Promise<{ region
                     <span className="text-lg" aria-hidden="true">⭐</span>
                     <div>
                       <p className="text-xs text-[var(--text-muted)]">{t('Poin Riset')}</p>
-                      <p className="font-bold text-[var(--accent-amber)]">{progress.researchPoints} {t('pts')}</p>
+                      <p className="font-bold text-[var(--accent-amber)]">{progress.researchPoints} {t('poin')}</p>
                     </div>
                   </div>
                 )}
@@ -85,8 +89,8 @@ export default async function MissionPage({ params }: { params: Promise<{ region
                   <p className="text-xs text-[var(--text-muted)]">{t('Progres')}</p>
                   <p className="font-bold text-[var(--accent-teal)]">
                     {t('{completed}/{total} misi', {
-                      completed: completedLevels.length,
-                      total: baseLevels.length,
+                      completed: completedCount,
+                      total: levels.length,
                     })}
                   </p>
                 </div>
@@ -106,7 +110,7 @@ export default async function MissionPage({ params }: { params: Promise<{ region
 
             <div className="mt-4 border-t border-[var(--border-card)] pt-3">
               <AdventureSteps
-                steps={[t('Wilayah'), t('Misi'), t('Briefing'), t('Bermain')]}
+                steps={[t('Wilayah'), t('Misi'), t('Pengantar'), t('Bermain')]}
                 current={1}
               />
             </div>
@@ -117,7 +121,7 @@ export default async function MissionPage({ params }: { params: Promise<{ region
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-foreground">{t('Daftar Misi')}</h2>
           <p className="text-[11px] text-[var(--text-muted)]">
-            {t('Level aktif: {level}', { level: Math.min(currentLevel, baseLevels.length) })}
+            {t('Level aktif: {level}', { level: Math.min(currentLevel, levels.length) })}
           </p>
         </div>
 
@@ -178,9 +182,7 @@ export default async function MissionPage({ params }: { params: Promise<{ region
                       🔒
                     </div>
                     <p className="mb-2 flex-1 text-[11px] leading-tight text-[var(--text-muted)]">
-                      {level.title === 'Coming Soon' || level.title === 'Segera Hadir'
-                        ? '???'
-                        : level.title}
+                      {level.title}
                     </p>
                     <span className="badge badge-gray text-[9px]">{t('TERKUNCI')}</span>
                   </div>
@@ -190,6 +192,8 @@ export default async function MissionPage({ params }: { params: Promise<{ region
           })}
         </div>
 
+        <p className="mt-3 text-xs text-[var(--text-muted)]">{t('Misi lainnya segera hadir.')}</p>
+
         {/* Guest hint */}
         {!progress && (
           <div className="eco-card mt-5 flex items-center gap-3 border-[var(--accent-amber)]/30 p-4">
@@ -198,7 +202,7 @@ export default async function MissionPage({ params }: { params: Promise<{ region
               <SoundLink href="/login" className="font-medium text-[var(--accent-amber)] hover:underline">
                 {t('Masuk')}
               </SoundLink>{' '}
-              {t('untuk menyimpan progress dan membuka level berikutnya secara otomatis.')}
+              {t('untuk menyimpan progres dan membuka level berikutnya secara otomatis.')}
             </p>
           </div>
         )}

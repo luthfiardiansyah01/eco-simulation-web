@@ -14,6 +14,7 @@ import {
   alertEvents,
   alertRank,
   communityAlert,
+  levelOf,
 } from '@/lib/flood/alerts'
 import { forecastFromSnapshot } from '@/lib/flood/forecast'
 import { SimulatedSensorSource } from '@/lib/flood/simulated-source'
@@ -125,6 +126,10 @@ export default function SimulationView() {
 
   const content = ALERT_CONTENT[level]
   const color = LEVEL_COLOR[level]
+  // When the forecast raises the alert, the heading says so, and states what the
+  // downstream gauge shows now, so it never seems to contradict the table below.
+  const isForecast = alert.reason === 'forecast'
+  const currentTitle = t(levelLabel(levelOf(snapshot.readings.downstream)))
   const progressPct = Math.round((control.elapsedMin / control.durationMin) * 100)
 
   return (
@@ -159,15 +164,22 @@ export default function SimulationView() {
               {t('Peringatan untuk sekolah dan komunitas hilir')}
             </p>
             <p className="text-2xl font-extrabold" style={{ color }}>
-              {t(levelLabel(level))}
+              {isForecast
+                ? t('Diperkirakan {level}', { level: t(levelLabel(level)) })
+                : t(levelLabel(level))}
             </p>
           </div>
-          <span className="badge badge-gray">
-            {alert.reason === 'forecast'
-              ? t('Berdasarkan prakiraan')
-              : t('Berdasarkan pembacaan hilir')}
-          </span>
         </div>
+        <p data-testid="flood-alert-basis" className="mt-2 text-sm font-semibold text-[var(--text-secondary)]">
+          {!isForecast
+            ? t('Berdasarkan pembacaan hilir')
+            : forecast.etaMinutes
+              ? t('Hilir sekarang: {level}. Perkiraan tiba dalam {duration}.', {
+                  level: currentTitle,
+                  duration: formatDuration(forecast.etaMinutes, t),
+                })
+              : t('Hilir sekarang: {level}. Perkiraan tiba sebentar lagi.', { level: currentTitle })}
+        </p>
         <p className="mt-3 text-sm text-foreground">{t(content.message)}</p>
         <p className="mt-2 text-[11px] text-[var(--text-muted)]">
           {t('Ini simulasi untuk pembelajaran. VRASS meneruskan peringatan resmi dan tidak menerbitkan peringatan resmi.')}
@@ -318,7 +330,7 @@ export default function SimulationView() {
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <LedBoard level={level} />
+        <LedBoard level={level} forecast={isForecast} />
         <AlertLog
           events={events}
           formatTime={(timestamp) => simClockLabel(timestamp, clockStartMs)}

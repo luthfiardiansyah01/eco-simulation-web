@@ -208,7 +208,7 @@ export default function GameGuide({
 
           <section className="rounded-xl border border-[var(--border-card)] bg-[var(--surface-muted)] p-3">
             <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[var(--accent-amber)]">
-              <span aria-hidden="true">💡</span> {t('Tips Ranger')}
+              <span aria-hidden="true">💡</span> {t('Tips Penjaga Sungai')}
             </h3>
             <ul className="space-y-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
               {[

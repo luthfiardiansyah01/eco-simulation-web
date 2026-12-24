@@ -83,7 +83,7 @@ export default async function BriefingPage({
                   {t('Level {level}', { level: mission.level })}
                 </span>
                 <span className="badge badge-amber">
-                  ⭐ +{mission.researchPoints} {t('pts')}
+                  ⭐ +{mission.researchPoints} {t('poin')}
                 </span>
               </div>
               <h1 className="mb-1 text-xl font-bold text-foreground">{localizedMission.title}</h1>
@@ -93,7 +93,7 @@ export default async function BriefingPage({
 
           <div className="mt-4 border-t border-[var(--border-card)] pt-3">
             <AdventureSteps
-              steps={[t('Wilayah'), t('Misi'), t('Briefing'), t('Bermain')]}
+              steps={[t('Wilayah'), t('Misi'), t('Pengantar'), t('Bermain')]}
               current={2}
             />
           </div>

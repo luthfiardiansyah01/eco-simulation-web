@@ -182,3 +182,26 @@ test('a chosen scenario shows a start hint, and the rain label explains itself',
   await expect(hint).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Jeda/ })).toBeVisible()
 })
+
+test('a forecast alert also states what the downstream gauge shows now', async ({ page }) => {
+  await page.goto('/flood')
+  await page.getByRole('button', { name: /Banjir besar/ }).click()
+  await page.getByRole('button', { name: /Mulai/ }).first().click()
+
+  const banner = page.getByTestId('flood-alert')
+  await expect(banner).toContainText('Diperkirakan', { timeout: 60_000 })
+  await expect(banner).toContainText('Hilir sekarang:')
+  await expect(page.getByRole('region', { name: /Papan peringatan/ })).toContainText('PRAKIRAAN HILIR')
+})
+
+test('a phone shows all three posts in the river diagram', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/flood')
+  const diagram = page.getByTestId('river-diagram-compact')
+  await expect(diagram).toBeVisible()
+  await expect(page.getByTestId('river-diagram-wide')).toBeHidden()
+  await diagram.scrollIntoViewIfNeeded()
+  for (const name of ['Simpul Hulu', 'Simpul Tengah', 'Simpul Hilir']) {
+    await expect(diagram.getByText(name)).toBeInViewport({ ratio: 1 })
+  }
+})

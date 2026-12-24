@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { BackLink } from '@/components/layout/Navigation'
+import RoleChooser from '@/components/auth/RoleChooser'
 import StudentLoginForm from '@/components/auth/StudentLoginForm'
 import { getTranslator } from '@/lib/i18n-server'
 
@@ -14,8 +15,11 @@ export default async function StudentLoginPage() {
   return (
     <main className="min-h-screen p-6">
       <div className="mx-auto max-w-sm">
-        <BackLink href="/login" label={t('← Kembali ke Masuk')} />
-        <div className="eco-card mt-4 p-6">
+        <BackLink href="/login" label={t('Kembali ke Masuk')} />
+        <div className="mt-4">
+          <RoleChooser current="student" />
+        </div>
+        <div className="eco-card p-6">
           <h1 className="text-xl font-bold text-foreground">{t('Masuk siswa')}</h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
             {t('Pakai kode kelas, nomor, dan PIN dari gurumu.')}

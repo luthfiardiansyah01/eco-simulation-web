@@ -56,7 +56,6 @@ const EN: Record<string, string> = {
   'Kode kelas, nomor, atau PIN salah.': 'Wrong class code, number, or PIN.',
   'Terlalu banyak percobaan. Tunggu 15 menit atau minta PIN baru ke guru.': 'Too many attempts. Wait 15 minutes or ask your teacher for a new PIN.',
   'Masuk siswa belum tersedia. Coba lagi nanti.': 'Student sign-in is not available. Try again later.',
-  'Masuk sebagai siswa (kode kelas)': 'Sign in as a student (class code)',
   'Akunmu belum terdaftar di sekolah. Hubungi admin.': 'Your account is not assigned to a school. Contact an administrator.',
   'Gagal. Periksa koneksi lalu coba lagi.': 'Failed. Check your connection and try again.',
   'Buat kelas baru': 'Create a class',
@@ -116,7 +115,7 @@ const EN: Record<string, string> = {
   'Simpan refleksi': 'Save reflection',
   // Shared navigation and actions
   '← Kembali ke Menu': '← Back to Menu',
-  '← Kembali ke Region': '← Back to Regions',
+  '← Kembali ke Wilayah': '← Back to Regions',
   '← Kembali ke Daftar Misi': '← Back to Mission List',
   '← Kembali ke Beranda': '← Back to Home',
   '← Kembali ke Masuk': '← Back to Sign In',
@@ -125,7 +124,7 @@ const EN: Record<string, string> = {
   '← Kembali': '← Back',
   'Kembali': 'Back',
   'Kembali ke Menu': 'Back to Menu',
-  'Kembali ke Region': 'Back to Regions',
+  'Kembali ke Wilayah': 'Back to Regions',
   'Kembali ke Daftar Misi': 'Back to Mission List',
   'Kembali ke Beranda': 'Back to Home',
   'Kembali ke Masuk': 'Back to Sign In',
@@ -167,7 +166,6 @@ const EN: Record<string, string> = {
   'Selesaikan misi pemulihan ekosistem sungai di 3 wilayah Jawa dengan tantangan lingkungan dinamis.':
     'Complete river ecosystem restoration missions across 3 regions of Java with dynamic environmental challenges.',
   'ONLINE': 'Online',
-  'LIVE': 'Live',
   'SULIT': 'Hard',
   'SANTAI': 'Relaxed',
   'Mode Petualangan': 'Adventure Mode',
@@ -175,7 +173,6 @@ const EN: Record<string, string> = {
   'Biomassa': 'Biomass',
   'Iklim': 'Climate',
   'Dinamis': 'Dynamic',
-  '3 Wilayah': '3 Regions',
   '▶ Mulai Petualangan': '▶ Start Adventure',
   'Jelajahi ekosistem secara bebas tanpa objektif. Kreasi sebebasnya seperti sandbox.':
     'Explore the ecosystem freely without objectives. Create as freely as in a sandbox.',
@@ -190,7 +187,7 @@ const EN: Record<string, string> = {
   'Bermain': 'Play',
 
   // Adventure progress steps
-  'Briefing': 'Briefing',
+  'Pengantar': 'Briefing',
   '★ Lanjut di sini': '★ Continue here',
   'LANJUTKAN': 'CONTINUE',
   'BUKA': 'OPEN',
@@ -200,10 +197,8 @@ const EN: Record<string, string> = {
   // Region
   'Pilih wilayah untuk memulai misi': 'Choose a region to start a mission',
   'Wilayah {number}': 'Region {number}',
-  'Selesaikan region sebelumnya': 'Complete the previous region',
   '✓ SELESAI': '✓ COMPLETE',
   '{completed}/{total} misi': '{completed}/{total} missions',
-  '🔒 Terkunci': '🔒 Locked',
   '▶ Lanjutkan': '▶ Continue',
   '▶ Mulai': '▶ Start',
   'Selesaikan semua misi di {region} untuk membuka {next}. Kumpulkan XP sebanyak mungkin!':
@@ -212,13 +207,13 @@ const EN: Record<string, string> = {
   // Mission list
   'Pilih level misi untuk dimulai': 'Choose a mission level to start',
   'Poin Riset': 'Research Points',
-  'pts': 'pts',
+  'poin': 'pts',
   'Penyelesaian': 'Completion',
-  'untuk menyimpan progress dan membuka level berikutnya secara otomatis.':
+  'untuk menyimpan progres dan membuka level berikutnya secara otomatis.':
     'to save progress and unlock the next level automatically.',
-  'Mode tamu — progress tidak disimpan.':
+  'Mode tamu — progres tidak disimpan.':
     'Guest mode — progress is not saved.',
-  'Masuk agar progress tersimpan.':
+  'Masuk agar progres tersimpan.':
     'Sign in to keep your progress.',
 
   // Briefing
@@ -268,16 +263,16 @@ const EN: Record<string, string> = {
   'Data riset terkumpul': 'Research data collected',
   'Misi direset. Sumber daya dan lingkungan dipulihkan.':
     'Mission reset. Resources and the environment have been restored.',
-  'Koneksi gagal saat menyimpan progress. Coba lagi.':
+  'Koneksi gagal saat menyimpan progres. Coba lagi.':
     'Connection failed while saving progress. Try again.',
-  'Gagal menyimpan progress. Coba lagi.': 'Failed to save progress. Try again.',
+  'Gagal menyimpan progres. Coba lagi.': 'Failed to save progress. Try again.',
   'Batas penyelesaian misi tercapai. Tunggu sebentar sebelum menyelesaikan misi berikutnya.':
     'Mission completion limit reached. Wait a moment before completing the next mission.',
-  'Progress misi tidak valid. Reset misi lalu selesaikan semua objektif sebelum menyimpan.':
+  'Progres misi tidak valid. Reset misi lalu selesaikan semua objektif sebelum menyimpan.':
     'Mission progress is invalid. Reset the mission and complete every objective before saving.',
   'Fungsi complete_mission belum tersedia. Jalankan migrasi Supabase.':
     'The complete_mission function is not available yet. Run the Supabase migration.',
-  'Progress tidak dikembalikan oleh server.':
+  'Progres tidak dikembalikan oleh server.':
     'The server did not return mission progress.',
   'Aksi {label} tidak lagi diperlukan untuk objektif.':
     'The {label} action is no longer needed for the objectives.',
@@ -285,11 +280,11 @@ const EN: Record<string, string> = {
     'Not enough resources for {label} ({cost}).',
   '⏳ Memuat...': '⏳ Loading...',
   '⏳ Menyimpan...': '⏳ Saving...',
-  '✓ Progress tersimpan!': '✓ Progress saved!',
-  '⚠ Masuk untuk menyimpan progress': '⚠ Sign in to save progress',
-  '⚠ Gagal menyimpan progress': '⚠ Failed to save progress',
+  '✓ Progres tersimpan!': '✓ Progress saved!',
+  '⚠ Masuk untuk menyimpan progres': '⚠ Sign in to save progress',
+  '⚠ Gagal menyimpan progres': '⚠ Failed to save progress',
   'Misi Selesai!': 'Mission Complete!',
-  'Gagal menyimpan progress. Coba lagi atau reset misi.':
+  'Gagal menyimpan progres. Coba lagi atau reset misi.':
     'Failed to save progress. Try again or reset the mission.',
   'Level berikutnya': 'Next level',
   'Level {level} 🔓': 'Level {level} 🔓',
@@ -301,17 +296,16 @@ const EN: Record<string, string> = {
   'Sumber daya habis sebelum semua objektif tercapai. Reset misi untuk memulihkan sumber daya dan mencoba lagi.':
     'Resources ran out before every objective was completed. Reset the mission to restore resources and try again.',
   '🔄 Reset Misi': '🔄 Reset Mission',
-  'Kembali ke Briefing': 'Back to Briefing',
-  'Keluar Game': 'Exit Game',
+  'Kembali ke Pengantar': 'Back to Briefing',
   'Keluar dari simulasi': 'Exit simulation',
   'Keluar dari Simulasi?': 'Exit Simulation?',
-  'Progress misi yang belum selesai tidak akan disimpan.':
+  'Progres misi yang belum selesai tidak akan disimpan.':
     'Unfinished mission progress will not be saved.',
   'Lanjut Bermain': 'Keep Playing',
   'Keluar ke Menu': 'Exit to Menu',
   'Keluar Aplikasi': 'Exit App',
   'Keluar dari Aplikasi?': 'Exit App?',
-  'Aplikasi akan ditutup. Progress misi yang belum selesai tidak akan disimpan.':
+  'Aplikasi akan ditutup. Progres misi yang belum selesai tidak akan disimpan.':
     'The app will close. Unfinished mission progress will not be saved.',
   'Lingkungan': 'Environment',
   'Polusi': 'Pollution',
@@ -366,7 +360,7 @@ const EN: Record<string, string> = {
   'Aksi & Efek': 'Actions & Effects',
   'Legenda Peta': 'Map Legend',
   'Ketuk peta untuk membaca kondisi tile.': 'Tap the map to inspect a tile.',
-  'Tips Ranger': 'Ranger Tips',
+  'Tips Penjaga Sungai': 'Ranger Tips',
   'Prioritaskan aksi yang langsung mendekatkan objektif.':
     'Prioritize actions that directly advance an objective.',
   'Simpan kredit untuk Filter dan Tanam Pohon.':
@@ -613,7 +607,7 @@ const EN: Record<string, string> = {
 
   // Onboarding
   'Selamat Datang di VRASS!': 'Welcome to VRASS!',
-  'Kamu adalah Ranger lingkungan yang bertugas memulihkan ekosistem sungai di Pulau Jawa. Setiap keputusanmu menentukan nasib alam.':
+  'Kamu adalah penjaga lingkungan yang bertugas memulihkan ekosistem sungai di Pulau Jawa. Setiap keputusanmu menentukan nasib alam.':
     'You are an environmental Ranger tasked with restoring river ecosystems on the island of Java. Every decision you make shapes the fate of nature.',
   'Pilih Mode Petualangan': 'Choose Adventure Mode',
   'Klik kartu Mode Petualangan di halaman utama untuk memulai petualangan. Selesaikan misi di 3 wilayah: Bandung, Semarang, dan Surabaya.':
@@ -624,7 +618,7 @@ const EN: Record<string, string> = {
     'Each region has a unique challenge. Start in Bandung — complete every level to unlock the next region.',
   '🔒 Wilayah terkunci akan terbuka saat kamu menyelesaikan region sebelumnya.':
     '🔒 Locked regions open when you complete the previous region.',
-  'Baca Briefing Misi': 'Read the Mission Briefing',
+  'Baca Pengantar Misi': 'Read the Mission Briefing',
   'Setiap misi punya cerita, objektif, dan reward. Baca baik-baik sebelum memulai simulasi agar kamu tahu apa yang harus dilakukan.':
     'Every mission has a story, objectives, and rewards. Read carefully before starting the simulation so you know what to do.',
   '🎯 Objektif adalah target yang harus dicapai untuk menyelesaikan misi.':
@@ -644,7 +638,6 @@ const EN: Record<string, string> = {
     'Complete missions to collect Research Points and unlock Achievements. Rank up from Recruit to Eco Master!',
   '🌱 Rank tertinggi: Eco Master (80%+ achievement)':
     '🌱 Highest rank: Eco Master (80%+ achievements)',
-  '3 Wilayah · Dinamis': '3 Regions · Dynamic',
   'Bandung': 'Bandung',
   'Semarang': 'Semarang',
   'Surabaya': 'Surabaya',
@@ -676,7 +669,6 @@ const EN: Record<string, string> = {
     'The numbers, delays, and warning thresholds in this demo are examples, not real river data.',
   'Peringatan untuk sekolah dan komunitas hilir':
     'Alert for downstream schools and communities',
-  'Berdasarkan prakiraan': 'Based on the forecast',
   'Berdasarkan pembacaan hilir': 'Based on the downstream reading',
   'Waspada': 'Watch',
   'Siaga': 'Prepare',
@@ -812,8 +804,6 @@ const EN: Record<string, string> = {
     'This is a weather service estimate for a point near the post, not an official rain gauge and not a flood warning.',
   'Data cuaca oleh WeatherAPI.com': 'Weather data by WeatherAPI.com',
   'Hujan (simulasi)': 'Rain (simulated)',
-  'Diagram sungai, geser ke samping untuk melihat seluruhnya':
-    'River diagram, scroll sideways to see all of it',
   'Grafik tren, geser ke samping untuk melihat seluruhnya':
     'Trend chart, scroll sideways to see all of it',
   'Hujan di sini bagian dari skenario simulasi, bukan pengukuran. Awan hujan bergerak dari hulu ke hilir dengan jeda sekitar 1 jam ke Depok dan 2 jam ke Manggarai, dan hujan bisa berhenti padahal air masih naik menuju hilir. Hujan nyata ada di panel Curah hujan sekitar pos.':
@@ -840,6 +830,21 @@ const EN: Record<string, string> = {
   // Teacher area
   'Area guru': 'Teacher area',
   'Pengelolaan kelas akan tersedia di tahap berikutnya.': 'Class management will arrive in a later stage.',
+  'Segera hadir': 'Coming soon',
+  'Misi sedang disiapkan': 'Missions are being prepared',
+  'Misi lainnya segera hadir.': 'More missions are coming soon.',
+  'Saat ini misi tersedia di {region}. Wilayah lain segera hadir.': 'Missions are currently available in {region}. Other regions are coming soon.',
+  'Jawa Barat': 'West Java',
+  'Pilih cara masuk': 'Choose how to sign in',
+  'Saya siswa': 'I am a student',
+  'Kode kelas dan PIN': 'Class code and PIN',
+  'Saya guru': 'I am a teacher',
+  'atau punya akun email': 'or I have an email account',
+  'Keluar main': 'Exit',
+  'Hilir sekarang: {level}. Perkiraan tiba dalam {duration}.': 'Downstream now: {level}. Expected in {duration}.',
+  'Hilir sekarang: {level}. Perkiraan tiba sebentar lagi.': 'Downstream now: {level}. Expected very soon.',
+  'Diperkirakan {level}': '{level} expected',
+  'PRAKIRAAN HILIR': 'DOWNSTREAM FORECAST',
 }
 
 export function translate(

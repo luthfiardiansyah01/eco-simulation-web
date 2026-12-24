@@ -65,9 +65,6 @@ const ACTIONS: ActionDefinition[] = [
   { emoji: '🔬', label: 'Scan Air',    action: 'scan_water'   },
   { emoji: '🚁', label: 'Drone',       action: 'deploy_drone' },
   { emoji: '💧', label: 'Filter',      action: 'build_filter' },
-  { emoji: '🗺️', label: 'Peta',        action: 'open_map'     },
-  { emoji: '📊', label: 'Analisis',    action: 'analyze_area' },
-  { emoji: '🏕️', label: 'Base',        action: 'return_base'  },
 ]
 
 const METRIC_LABELS: Record<ObjectiveMetric, string> = {
@@ -355,7 +352,7 @@ export default function GameplayClient({
       console.error('Failed to save mission progress', error)
       completionGuardRef.current = false
       setSaveState('error')
-      setSaveError(t('Koneksi gagal saat menyimpan progress. Coba lagi.'))
+      setSaveError(t('Koneksi gagal saat menyimpan progres. Coba lagi.'))
       play('error')
       return
     }
@@ -363,7 +360,7 @@ export default function GameplayClient({
     if (!result.ok) {
       setSaveState(result.reason === 'guest' ? 'guest' : 'error')
       if (result.reason !== 'guest') {
-        setSaveError(result.message ? t(result.message) : t('Gagal menyimpan progress. Coba lagi.'))
+        setSaveError(result.message ? t(result.message) : t('Gagal menyimpan progres. Coba lagi.'))
         play('error')
       }
       completionGuardRef.current = false
@@ -520,9 +517,9 @@ export default function GameplayClient({
   const saveMessage: Record<SaveState, string> = {
     idle: '',
     saving: t('⏳ Menyimpan...'),
-    saved: t('✓ Progress tersimpan!'),
-    guest: t('⚠ Masuk untuk menyimpan progress'),
-    error: t('⚠ Gagal menyimpan progress'),
+    saved: t('✓ Progres tersimpan!'),
+    guest: t('⚠ Masuk untuk menyimpan progres'),
+    error: t('⚠ Gagal menyimpan progres'),
   }
 
   return (
@@ -562,8 +559,8 @@ export default function GameplayClient({
               </h2>
               <p id="exit-game-description" className="text-xs text-[var(--text-muted)] text-center leading-relaxed mb-4">
                 {isNativeApp
-                  ? t('Aplikasi akan ditutup. Progress misi yang belum selesai tidak akan disimpan.')
-                  : t('Progress misi yang belum selesai tidak akan disimpan.')}
+                  ? t('Aplikasi akan ditutup. Progres misi yang belum selesai tidak akan disimpan.')
+                  : t('Progres misi yang belum selesai tidak akan disimpan.')}
               </p>
               <div className="flex flex-col gap-2">
                 <button
@@ -585,7 +582,7 @@ export default function GameplayClient({
                     setShowExitConfirm(false)
                   }}
                 >
-                  {t('Kembali ke Briefing')}
+                  {t('Kembali ke Pengantar')}
                 </Link>
                 <button
                   type="button"
@@ -609,7 +606,7 @@ export default function GameplayClient({
               <p className="text-xs text-[var(--text-muted)] mb-2">{saveMessage[saveState]}</p>
               {saveState === 'error' && (
                 <p data-testid="save-error" role="alert" className="text-xs leading-relaxed text-[var(--accent-red)] mb-4">
-                  {saveError || t('Gagal menyimpan progress. Coba lagi atau reset misi.')}
+                  {saveError || t('Gagal menyimpan progres. Coba lagi atau reset misi.')}
                 </p>
               )}
               <div className="eco-card p-3 mb-4 space-y-1.5 text-xs">
@@ -666,7 +663,7 @@ export default function GameplayClient({
                   className="eco-btn-secondary block w-full py-2.5 text-sm text-center"
                   onClick={() => play('click')}
                 >
-                  {t('Kembali ke Briefing')}
+                  {t('Kembali ke Pengantar')}
                 </Link>
               </div>
             </div>
@@ -675,7 +672,7 @@ export default function GameplayClient({
 
         {/* Top bar */}
         <div className="flex flex-shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b px-3 py-2 landscape:flex-nowrap" style={{ borderColor: 'var(--border-card)', background: 'var(--bg-card)' }}>
-          <div className="flex min-w-0 flex-1 items-center gap-2 landscape:max-w-[40%] landscape:flex-none">
+          <div className="flex min-w-0 basis-full items-center gap-2 md:flex-1 md:basis-auto landscape:max-w-[40%] landscape:flex-none landscape:basis-auto">
             <span className="text-base">🌿</span>
             <div className="min-w-0">
               <p className="truncate text-[13px] font-semibold text-foreground">{mission.title}</p>
@@ -686,14 +683,13 @@ export default function GameplayClient({
             </div>
           </div>
           {/* Progress bar */}
-          <div className="order-last flex min-w-[72px] basis-full items-center gap-2 landscape:order-none landscape:flex-1 landscape:basis-auto">
+          <div className="flex min-w-[72px] flex-1 items-center gap-2">
             <div className="h-1.5 flex-1 rounded-full" style={{ background: 'var(--track-bg)' }}>
               <div className="h-1.5 rounded-full transition-all" style={{ width: `${progress}%`, background: 'linear-gradient(90deg,#16a34a,#2dd4bf)', boxShadow: '0 0 6px rgba(45,212,191,0.5)' }} />
             </div>
             <span data-testid="mission-progress" className="whitespace-nowrap text-xs font-bold text-[var(--accent-amber)]">{progress}%</span>
           </div>
           <div className="flex flex-shrink-0 items-center gap-1.5">
-            <span className="badge badge-green text-[11px] max-md:hidden!">● {t('LIVE')}</span>
             <button
               type="button"
               data-testid="open-guide"
@@ -701,23 +697,23 @@ export default function GameplayClient({
                 play('click')
                 setShowGuide(true)
               }}
-              className="flex h-10 min-w-10 items-center justify-center gap-1 rounded-lg border border-[var(--border-card)] bg-[var(--surface-muted)] px-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-teal)] hover:text-[var(--accent-teal)] active:scale-95"
+              className="flex h-11 min-w-11 flex-col items-center justify-center rounded-lg border md:h-10 md:flex-row md:gap-1 border-[var(--border-card)] bg-[var(--surface-muted)] px-1.5 text-[11px] md:text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-teal)] hover:text-[var(--accent-teal)] active:scale-95"
               title={t('Buka panduan')}
               aria-label={t('Buka panduan')}
             >
               <span aria-hidden="true">❔</span>
-              <span className="hidden md:inline">{t('Panduan')}</span>
+              <span>{t('Panduan')}</span>
             </button>
             <SoundToggle floating={false} />
             <Link
               href={`/briefing/${regionId}/${level}?difficulty=${difficulty}`}
-              className="flex h-10 min-w-10 items-center justify-center gap-1 rounded-lg border border-[var(--border-card)] bg-[var(--surface-muted)] px-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-green)] hover:text-[var(--accent-green)]"
-              title={t('Kembali ke Briefing')}
-              aria-label={t('Kembali ke Briefing')}
+              className="flex h-11 min-w-11 flex-col items-center justify-center rounded-lg border md:h-10 md:flex-row md:gap-1 border-[var(--border-card)] bg-[var(--surface-muted)] px-1.5 text-[11px] md:text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-green)] hover:text-[var(--accent-green)]"
+              title={t('Kembali ke Pengantar')}
+              aria-label={t('Kembali ke Pengantar')}
               onClick={() => play('click')}
             >
               <span aria-hidden="true">📋</span>
-              <span className="hidden md:inline">{t('Briefing')}</span>
+              <span>{t('Pengantar')}</span>
             </Link>
             <button
               type="button"
@@ -726,7 +722,7 @@ export default function GameplayClient({
                 play('click')
                 setShowExitConfirm(true)
               }}
-              className="flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-bold cursor-pointer transition-all hover:brightness-110 active:scale-95"
+              className="flex h-11 min-w-11 flex-col items-center justify-center rounded-lg px-1.5 text-[11px] font-bold md:h-10 md:flex-row md:gap-1.5 md:px-2.5 md:text-xs cursor-pointer transition-all hover:brightness-110 active:scale-95"
               style={{
                 background: 'rgba(248, 113, 113, 0.2)',
                 border: '1px solid rgba(248, 113, 113, 0.65)',
@@ -737,7 +733,7 @@ export default function GameplayClient({
               aria-label={t('Keluar dari simulasi')}
             >
               <span aria-hidden="true">🚪</span>
-              <span className="hidden md:inline">{t('Keluar Game')}</span>
+              <span>{t('Keluar main')}</span>
             </button>
           </div>
         </div>
@@ -1059,7 +1055,7 @@ export default function GameplayClient({
 
             {/* Action bar — every action stays visible without scrolling */}
             <div
-              className="grid flex-shrink-0 grid-cols-4 gap-1 border-t p-1.5 landscape:flex landscape:overflow-x-auto"
+              className="grid flex-shrink-0 grid-cols-5 gap-1 border-t p-1.5 landscape:flex landscape:overflow-x-auto"
               style={{ borderColor: 'var(--border-card)', background: 'var(--bg-card)' }}
               role="group"
               aria-label={t('Aksi')}

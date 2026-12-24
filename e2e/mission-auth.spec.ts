@@ -10,7 +10,7 @@ test('signed-in completion saves all final metrics', async ({ page }) => {
   await completeLevelOne(page)
 
   await expect(page.getByTestId('mission-complete')).toBeVisible()
-  await expect(page.getByText('✓ Progress tersimpan!')).toBeVisible()
+  await expect(page.getByText('✓ Progres tersimpan!')).toBeVisible()
   await expect(page.getByTestId('save-error')).toBeHidden()
 
   expect(supabase.rpcRequests).toHaveLength(1)
@@ -47,7 +47,7 @@ test('rate-limited completion shows retry/reset and retries successfully', async
   supabase.setRpcScenario('success')
   await page.getByRole('button', { name: /Coba Simpan Lagi/ }).click()
 
-  await expect(page.getByText('✓ Progress tersimpan!')).toBeVisible()
+  await expect(page.getByText('✓ Progres tersimpan!')).toBeVisible()
   await expect(page.getByTestId('save-error')).toBeHidden()
   expect(supabase.rpcRequests).toHaveLength(2)
 })
@@ -58,7 +58,7 @@ test('leaving mid-mission records an abandoned attempt', async ({ page }) => {
   await signIn(page)
   await openLevelOne(page)
   await page.getByTestId('action-clean_waste').click()
-  await page.getByRole('link', { name: 'Kembali ke Briefing' }).click()
+  await page.getByRole('link', { name: 'Kembali ke Pengantar' }).click()
 
   await expect.poll(() => supabase.incompleteAttempts.length).toBe(1)
   expect(supabase.incompleteAttempts[0]).toMatchObject({
