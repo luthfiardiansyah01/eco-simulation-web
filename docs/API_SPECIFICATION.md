@@ -116,6 +116,10 @@ Takes no parameters. Grants every achievement the caller has earned according to
 
 `join_class` and `remove_class_member` refuse issued accounts, and `delete_my_account` refuses a teacher who still has some.
 
+## `class_results` (the class teacher)
+
+`class_results(p_class_id uuid)` returns a JSON array with one item per current class member and mission that has any data: `studentId`, `regionId`, `level`, `completed`, `attempts`, `firstScore`, `bestScore`, `total`, `quizTries`, `reflection`, `lastActivity`. It runs under the caller's row level security. Error: `42501`.
+
 ## Other functions
 
 | Function | Caller | Returns | Notes and errors |
@@ -133,7 +137,7 @@ The teacher screen calls `create_class` and `remove_class_member`. No screen cal
 
 # Proposed (not built, no signatures defined)
 
-- Assign missions and read class reports.
+- Assign missions to a class.
 - Read-only aggregated statistics for viewers.
 
 # Conventions for new work

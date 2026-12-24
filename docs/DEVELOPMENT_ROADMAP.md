@@ -16,7 +16,8 @@ Each item is its own branch and pull request. The owner merges.
 | 2b. Quiz and reflection | Objective, quiz and reflection per mission, scored and stored | #10 |
 | 2c. Feedback and rewards | Cause and effect after each action; server-granted achievements; honest reward list | #11 |
 | 2d. Phone gameplay | Upright and sideways layouts, larger text | #12 |
-| 3a. Student accounts | Teacher creates classes and accounts; class code, number and PIN sign-in | (this change) |
+| 3a. Student accounts | Teacher creates classes and accounts; class code, number and PIN sign-in | #13 |
+| 3b. Teacher results | Progress, first and best quiz score and reflections per student; CSV export | (this change) |
 
 ## Next
 
@@ -30,7 +31,7 @@ Each item is its own branch and pull request. The owner merges.
 
 | Step | Content | Done when | Needs |
 |---|---|---|---|
-| 3b. Teacher results | Progress, first quiz score and reflections per student; assignments; CSV export | A teacher runs one session alone, on laptop and phone | 3a on a real project |
+| 3c. Assignments | Give a mission to a class, with an optional due date | Students see it and the teacher sees who finished | 3a and 3b tried on a real project |
 | 4. Read-only views | Aggregates for community and government | No write path and no individual data | Real usage data; minimum group size |
 | 5. Mobile release | Distribution choice, device testing, error monitoring, single brand name | Passes the release conditions in [MVP_SCOPE.md](MVP_SCOPE.md) | Store account decision |
 

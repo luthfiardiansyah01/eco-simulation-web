@@ -49,6 +49,7 @@ The browser talks to Supabase directly with the public anon key. Row level secur
 | `/login`, `/forgot-password`, `/reset-password`, `/auth/recovery` | Account flows | `/reset-password` needs a session |
 | `/auth/callback`, `/auth/confirm` | Server-side auth redirects | Public |
 | `/teacher` | Classes and student accounts | `teacher` role |
+| `/teacher/class/[classId]` | Class results and CSV export | `teacher` role, own class |
 | `/student-login` | Sign in with class code, number and PIN | Public |
 | `/api/flood/live`, `/api/flood/rain` | Data relays | Public |
 | `/api/student/login`, `/api/teacher/students` | Student accounts | See [API_SPECIFICATION.md](API_SPECIFICATION.md) |

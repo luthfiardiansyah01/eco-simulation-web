@@ -1,5 +1,6 @@
 import { createClient } from './server'
 import type { TeacherClass } from '@/components/teacher/TeacherClasses'
+import type { MissionResult } from '@/lib/teacher/results'
 
 type Row = Record<string, string | number | null>
 
@@ -50,4 +51,15 @@ export async function getTeacherClasses(teacherId: string): Promise<TeacherClass
       })
       .sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity) || a.username.localeCompare(b.username)),
   }))
+}
+
+/** `null` when it cannot be read, including before the migration is applied. */
+export async function getClassResults(classId: string): Promise<MissionResult[] | null> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('class_results', { p_class_id: classId })
+  if (error || !Array.isArray(data)) {
+    console.error('Failed to load class results', error?.message)
+    return null
+  }
+  return data as MissionResult[]
 }
