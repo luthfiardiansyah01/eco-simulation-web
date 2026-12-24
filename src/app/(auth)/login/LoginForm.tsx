@@ -192,6 +192,9 @@ export default function LoginForm({
         </div>
 
         <div className="text-center mt-4">
+          <Link href="/student-login" className="mb-2 block text-center text-sm font-semibold text-[var(--accent-teal)] underline">
+            {t('Masuk sebagai siswa (kode kelas)')}
+          </Link>
           <Link href="/" className="text-xs text-[var(--text-muted)] hover:text-foreground transition-colors" onClick={() => play('click')}>
             {t('← Kembali sebagai tamu')}
           </Link>

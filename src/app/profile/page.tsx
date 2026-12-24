@@ -26,7 +26,11 @@ export default function ProfilePage() {
         const { data: { user } } = await supabase.auth.getUser()
         const [all, unlocked] = await Promise.all([getAllAchievements(), getUserAchievements()])
         if (cancelled) return
-        if (user) setUsername(user.email?.split('@')[0] ?? t('Player'))
+        if (user) {
+          const profile = await supabase.from('profiles').select('username').eq('id', user.id).maybeSingle()
+          if (cancelled) return
+          setUsername(profile.data?.username ?? t('Player'))
+        }
         setAchievements(all)
         setUserAchievements(unlocked)
       } catch (err) {

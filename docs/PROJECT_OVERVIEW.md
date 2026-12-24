@@ -32,7 +32,7 @@ Used in every document in `docs/`.
 | Audience | Database role | Status |
 |---|---|---|
 | Student (11–16) | `student` (default) | **Partial**: can play and take the quiz; no class screens |
-| Teacher | `teacher` | **Partial**: data model and permissions exist; `/teacher` is a placeholder |
+| Teacher | `teacher` | **Partial**: creates classes and student accounts; no results screen yet |
 | Community and government (read-only) | `viewer` | **Proposed**: the role value exists but grants nothing and has no screen |
 | Administrator | `admin` | **Proposed**: the role value exists but grants nothing |
 | Guest (no account) | none | **Implemented**: can play; nothing is saved |
@@ -51,7 +51,7 @@ Roles are defined in `supabase/migrations/20261224000000_roles_classes.sql`.
 | Progress and attempt history | **Implemented** | Server replays the actions to verify a completed mission |
 | Gamification | **Partial** | Research points and seven server-granted achievements |
 | Environmental learning and assessment | **Partial** | Objective, three-question quiz and reflection per mission; content is a draft without teacher review |
-| Classes | **Partial** | Database functions only, no screens |
+| Classes | **Partial** | Teachers create classes and issue student accounts; no results, assignments or export |
 | Languages | **Implemented** | Indonesian (default) and English (`src/lib/i18n.ts`) |
 | Installable app | **Partial** | PWA, plus an Android shell that loads the deployed website |
 
@@ -102,6 +102,7 @@ Copy `.env.example` to `.env.local`. Supabase values are needed for accounts; wi
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Accounts and saved data |
 | `FLOOD_LIVE_URL`, `FLOOD_LIVE_TOKEN` | Official flood data (server only) |
 | `WEATHERAPI_KEY` | Rainfall panel (server only) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Creating and signing in student accounts (server only) |
 
 To set up a database, run `supabase/schema.sql` on a fresh project, or apply the migrations. See `supabase/README.md`.
 

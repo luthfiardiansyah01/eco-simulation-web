@@ -163,6 +163,12 @@ their classes and memberships, but not the students' own progress.
 
 `20261226000000_quiz_reflection.sql` adds `lesson_catalog`, `quiz_attempts`, `reflections`, `submit_quiz()` and `save_reflection()`. Until it is applied the app scores quizzes in the browser and says they are not saved. When you change a correct answer in `src/data/lessons.ts`, update `lesson_catalog` in a new migration.
 
+## Student accounts
+
+`20261228000000_student_accounts.sql` lets a teacher issue accounts that sign in with class code, number and PIN at `/student-login`. The app server needs `SUPABASE_SERVICE_ROLE_KEY` (Project Settings -> API). That key bypasses all security: set it only as a server environment variable, never with a `NEXT_PUBLIC_` prefix, and never commit it.
+
+The accounts use addresses at `students.vrass.invalid`, which cannot receive mail. A teacher with issued accounts must delete them before deleting their own account. Deleting a class or school directly in SQL leaves its students' auth users behind: delete the students first.
+
 ## Server achievements
 
 `20261227000000_server_achievements.sql` adds `claim_achievements()` and stops clients from inserting achievements. Deploy the app first, then apply it: an older app version would silently stop unlocking achievements.

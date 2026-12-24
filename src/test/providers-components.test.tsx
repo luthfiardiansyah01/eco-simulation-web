@@ -79,7 +79,7 @@ function SoundProbe() {
 
 type AuthChangeHandler = (
   event: string,
-  session: { user: { email?: string } } | null
+  session: { user: { id?: string; email?: string } } | null
 ) => { data: { subscription: { unsubscribe: () => void } } }
 
 function soundClient(user: unknown = null) {
@@ -334,6 +334,28 @@ describe('SoundToggle', () => {
 })
 
 describe('AuthButton', () => {
+  /** A client whose profile query returns this row. */
+  const withProfile = (client: object, username: string, role = 'student') =>
+    Object.assign(client, {
+      from: () => ({
+        select: () => ({
+          eq: () => ({ maybeSingle: async () => ({ data: { username, role } }) }),
+        }),
+      }),
+    })
+
+  it('links teachers to their area', async () => {
+    const { client } = soundClient({ id: 'user-1', email: 'guru@example.com' })
+    createClientMock.mockReturnValue(withProfile(client, 'Peneliti-aaaa', 'teacher') as never)
+    render(
+      <SoundProvider>
+        <AuthButton />
+      </SoundProvider>
+    )
+
+    expect(await screen.findByRole('link', { name: 'Area guru' })).toHaveAttribute('href', '/teacher')
+  })
+
   it('shows the login link for guests', async () => {
     const { client } = soundClient(null)
     createClientMock.mockReturnValue(client as never)
@@ -355,14 +377,17 @@ describe('AuthButton', () => {
       id: 'user-1',
       email: 'ranger@example.com',
     })
-    createClientMock.mockReturnValue(client as never)
+    createClientMock.mockReturnValue(withProfile(client, 'Peneliti-1a2b') as never)
     const { unmount } = render(
       <SoundProvider>
         <AuthButton />
       </SoundProvider>
     )
 
-    expect(await screen.findByText('ranger')).toBeInTheDocument()
+    expect(await screen.findByText('Peneliti-1a2b')).toBeInTheDocument()
+    // The email never appears on a possibly shared screen.
+    expect(screen.queryByText(/ranger/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Area guru' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Keluar' }))
     await waitFor(() =>
       expect(screen.getByRole('link', { name: /Masuk/ })).toBeInTheDocument()
@@ -374,7 +399,7 @@ describe('AuthButton', () => {
 
   it('reacts to auth state changes', async () => {
     const { client } = soundClient(null)
-    createClientMock.mockReturnValue(client as never)
+    createClientMock.mockReturnValue(withProfile(client, 'Peneliti-9f9f') as never)
     render(
       <SoundProvider>
         <AuthButton />
@@ -386,10 +411,10 @@ describe('AuthButton', () => {
       .calls[0][0] as unknown as AuthChangeHandler
     act(() => {
       onChange('SIGNED_IN', {
-        user: { email: 'new-ranger@example.com' },
+        user: { id: 'user-2', email: 'new-ranger@example.com' },
       })
     })
-    expect(await screen.findByText('new-ranger')).toBeInTheDocument()
+    expect(await screen.findByText('Peneliti-9f9f')).toBeInTheDocument()
 
     act(() => onChange('SIGNED_OUT', null))
     expect(await screen.findByRole('link', { name: /Masuk/ })).toBeInTheDocument()

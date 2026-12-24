@@ -46,7 +46,7 @@ test('signed-in profile shows unlocked and locked achievements', async ({ page }
   await signIn(page)
   await page.goto('/profile')
 
-  await expect(page.getByRole('heading', { name: 'e2e' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Peneliti-e2e00001' })).toBeVisible()
   await expect(page.getByText('1/3')).toBeVisible()
   await expect(page.getByText('33%').first()).toBeVisible()
   await expect(page.getByText('Recruit')).toBeVisible()
@@ -77,7 +77,7 @@ test('guest profile starts at zero and can reach Eco Master', async ({ page }) =
   await signIn(page)
   await page.goto('/profile')
 
-  await expect(page.getByRole('heading', { name: 'e2e' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Peneliti-e2e00001' })).toBeVisible()
   await expect(page.getByText('1/1', { exact: true })).toBeVisible()
   await expect(page.getByText('100%').first()).toBeVisible()
   await expect(page.getByText('Eco Master')).toBeVisible()

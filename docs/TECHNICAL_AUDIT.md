@@ -12,7 +12,7 @@
 |---|---|---|---|
 | H2 | **The production database state is unknown.** If the four migrations from `20261223` onwards are not applied, real names derived from emails may still be publicly readable | No record in the repository | Check in the Supabase SQL editor; see [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) |
 | H3 | **Learning content is a draft.** Objectives, quizzes, reflections and action explanations exist but no teacher has reviewed them | `src/data/lessons.ts`, `src/lib/gameplay/effects.ts` | Teacher review |
-| H4 | **Child consent is stated but not enforced.** The privacy page requires parent, guardian or teacher permission; sign-up asks for an email and password only | `src/app/privacy/page.tsx`, `LoginForm.tsx` | School-issued student accounts; legal review |
+| H4 | **Child consent is not enforced for email sign-up.** School-issued accounts exist, but anyone can still register with an email and password | `LoginForm.tsx`, `src/app/privacy/page.tsx` | Decide whether email sign-up stays open to students; legal review |
 
 ## Medium
 
@@ -20,8 +20,7 @@
 |---|---|---|
 | M2 | Server verification proves a sequence is legal and affordable, not that a person played it. A script sending a winning list passes | `submit_attempt` |
 | M3 | Replaying a completed mission is not rate limited. 150 rapid replays created 150 rows | Probe; `20261225000000_mission_attempts.sql` |
-| M4 | Teachers see only random pseudonyms, so they cannot tell students apart | `profiles.username` |
-| M5 | No screens to create or join a class. No way to rename or delete a class or replace its code | `20261224000000_roles_classes.sql` |
+| M5 | No screen to join a class with a code, and no way to rename or delete a class or replace its code | `TeacherClasses.tsx` |
 | M6 | Only two missions. Central and East Java are hard-coded as locked although the UI says finishing a region unlocks the next | `src/data/regions.ts`, `src/app/region/page.tsx` |
 | M9 | The Android app is a remote WebView using `server.url`, which Capacitor intends for live reload. Store acceptance is a risk. A comment there still says to replace the address | `capacitor.config.ts` |
 | M10 | Mission data and rules are kept in two places: TypeScript and SQL. A test catches drift, but every change needs both | `replay_mission`, `mission_catalog`, `src/test/attempts.test.ts` |

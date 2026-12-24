@@ -278,6 +278,11 @@ export async function mockSupabase(
       return
     }
 
+    if (url.pathname.endsWith('/rest/v1/profiles')) {
+      await json(200, signedIn ? [{ username: 'Peneliti-e2e00001', role: 'student' }] : [])
+      return
+    }
+
     if (url.pathname.endsWith('/rest/v1/achievements')) {
       await json(200, achievements)
       return

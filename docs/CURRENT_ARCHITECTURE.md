@@ -48,10 +48,12 @@ The browser talks to Supabase directly with the public anon key. Row level secur
 | `/profile`, `/settings`, `/privacy` | Achievements, device preferences, policy | Public |
 | `/login`, `/forgot-password`, `/reset-password`, `/auth/recovery` | Account flows | `/reset-password` needs a session |
 | `/auth/callback`, `/auth/confirm` | Server-side auth redirects | Public |
-| `/teacher` | Placeholder | `teacher` role |
+| `/teacher` | Classes and student accounts | `teacher` role |
+| `/student-login` | Sign in with class code, number and PIN | Public |
 | `/api/flood/live`, `/api/flood/rain` | Data relays | Public |
+| `/api/student/login`, `/api/teacher/students` | Student accounts | See [API_SPECIFICATION.md](API_SPECIFICATION.md) |
 
-Nothing links to `/teacher` yet. Level order is not enforced on `/play`: the page can be opened directly, and the database refuses to save a level whose predecessor is incomplete.
+Teachers reach `/teacher` from a link next to their name on the home page. Level order is not enforced on `/play`: the page can be opened directly, and the database refuses to save a level whose predecessor is incomplete.
 
 ## Mission simulation engine
 
