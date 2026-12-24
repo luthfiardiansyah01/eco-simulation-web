@@ -152,14 +152,13 @@ test('rain panel says so when no key is configured', async ({ page }) => {
 })
 
 test('simulation clock starts at the current date, not a fixed old one', async ({ page }) => {
+  // A fixed browser clock, so the result does not depend on the day the test
+  // runs. 20:00 UTC is already the next day in WIB.
+  await page.clock.setFixedTime(new Date('2027-03-16T20:00:00Z'))
   await page.goto('/flood')
-  const wib = new Date(Date.now() + 7 * 60 * 60_000)
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
-  const today = `${wib.getUTCDate()} ${months[wib.getUTCMonth()]}`
   const posts = page.getByRole('region', { name: 'Pos pengamatan' })
   await expect(posts).toContainText('(waktu simulasi)')
-  await expect(posts).toContainText(today)
-  await expect(posts).not.toContainText('5 Des')
+  await expect(posts).toContainText('Rab 17 Mar, 03.00 WIB')
 })
 
 test('a chosen scenario shows a start hint, and the rain label explains itself', async ({ page }) => {
