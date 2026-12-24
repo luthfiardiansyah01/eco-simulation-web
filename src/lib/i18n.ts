@@ -17,6 +17,10 @@ export function normalizeLanguage(value: unknown): Language {
  * scheme, and the Indonesian version always remains readable in the code.
  */
 const EN: Record<string, string> = {
+  'Kemenangan belum tersimpan': 'Your win is not saved',
+  'Kalau keluar sekarang, kemenanganmu hilang. Coba simpan lagi dulu.': 'If you leave now, your win is lost. Try saving again first.',
+  'Tetap di sini': 'Stay here',
+  'Keluar tanpa menyimpan': 'Leave without saving',
   'Keluar dari permainan?': 'Leave the game?',
   'Permainan belum selesai. Kalau keluar, kamu mulai dari awal.': 'This game is not finished. If you leave, you start over.',
   // Level 2 in seasons
