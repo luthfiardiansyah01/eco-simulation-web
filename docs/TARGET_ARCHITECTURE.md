@@ -1,12 +1,12 @@
 # Target architecture
 
-> Verified against commit `2771a34` on `main`, 23 December 2026. Anything not marked **Implemented** is **Proposed**.
+> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Anything not marked **Implemented** is **Proposed**.
 
 ## Fixed decisions
 
 1. VRASS is the main Environmental Learning & Simulation Platform.
 2. One role-based mobile application.
-3. The existing simulation engine is retained and integrated.
+3. The existing simulation engine is retained and integrated. (Since then the owner chose two-round games, which replaced the step-by-step screen; the map renderer and server verification were kept.)
 4. The teacher platform supports responsive web and mobile.
 5. Students aged 11–16 are the primary users.
 6. Community and government have read-only access.
@@ -22,7 +22,7 @@ flowchart TB
     T["Teacher area: classes, assignments, reports"]
     V["Viewer area: aggregated, read only"]
   end
-  E["Simulation engine (retained)"]
+  E["Mission games (two rounds)"]
   L["Learning and assessment layer"]
   DB[("Supabase: Auth, RLS, functions")]
   S --> E
@@ -46,22 +46,22 @@ One codebase serves all roles. The mobile app and the teacher's browser use the 
 
 ## Engine integration
 
-The engine stays. Learning is a layer around it.
+Learning is a layer around the mission games.
 
 ```mermaid
 flowchart LR
   O[Learning objective] --> M[Mission briefing]
-  M --> P[Play: existing engine]
+  M --> P[Play: two-round game]
   P --> F[Cause and effect feedback]
   F --> Q[Quiz and reflection]
   Q --> R[Points and achievements]
 ```
 
 - **Retain** `src/lib/gameplay/`, `IsometricMap.tsx` and the flood simulator.
-- **Feedback** is derived from the state before and after each action, which `applyAction` already provides.
+- **Feedback** follows each round, from `rainReport` and `seasonReport` (**Implemented**).
 - **Assessment** is stored separately from game scores, so winning a mission is not treated as understanding it.
 - **Rewards** that decide anything (achievements, unlocks) move to database functions, as progress already has.
-- **Game logic** should gradually move out of `GameplayClient.tsx` into `src/lib/gameplay/`.
+- **Game logic** stays in `src/lib/gameplay/` as pure functions that the database can mirror (**Implemented**).
 - **Flood simulation** may later be used as lesson content. It is not turned into a warning service.
 
 ## Students (11–16)

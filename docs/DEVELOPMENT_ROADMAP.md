@@ -1,6 +1,6 @@
 # Development roadmap
 
-> Verified against commit `2771a34` on `main`, 23 December 2026. No dates or estimates are given.
+> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given.
 
 Each item is its own branch and pull request. The owner merges.
 
@@ -17,14 +17,19 @@ Each item is its own branch and pull request. The owner merges.
 | 2c. Feedback and rewards | Cause and effect after each action; server-granted achievements; honest reward list | #11 |
 | 2d. Phone gameplay | Upright and sideways layouts, larger text | #12 |
 | 3a. Student accounts | Teacher creates classes and accounts; class code, number and PIN sign-in | #13 |
-| 3b. Teacher results | Progress, first and best quiz score and reflections per student; CSV export | (this change) |
+| 3b. Teacher results | Progress, first and best quiz score and reflections per student; CSV export | #14 |
+| Clearer screens | Plain wording and navigation for students and teachers | #15 |
+| Clearer gameplay | Guidance and fewer taps | #16 |
+| Two-round missions | Level 1 and level 2 redesigned, verified on the server, old screen removed | #17–#22 |
+| Test fix | Date-independent flood clock test | #23 |
 
 ## Next
 
 | Step | Content | Done when | Needs |
 |---|---|---|---|
-| **Now: confirm the database** | Check which migrations are applied; apply the rest in order; appoint one test teacher | The check query in [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) returns true for all | Supabase access |
-| **Teacher review of lessons** | Check the text in `src/data/lessons.ts` and `src/lib/gameplay/effects.ts` | A teacher has approved it | A teacher |
+| **Now: trial with students** | 3 to 5 students play both missions without help; note where they stop and whether they can explain why | Coins and wording adjusted from what was seen | Students |
+| **Confirm the database** | Run the check query; appoint one test teacher | The query in [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) returns true for all | Supabase access |
+| **Teacher review of lessons** | Check `src/data/lessons.ts` and the clues and explanations in both games, including whether one round may stand for a season | A science teacher has approved them | A teacher |
 | **Try on a real phone** | Play both missions on a low-end Android phone | No unreadable text or hidden control | Test device |
 
 ## Later
@@ -41,7 +46,7 @@ Steps 0–3 form the MVP.
 
 ## Small items to fit in anywhere
 
-Remove the unused `phaser` dependency and update `README.md` (L1), unify the name (L2), correct the tutorial (L3), translate the level-order error (L6), remove the `complete_mission` fallback once migrated (L7), limit attempt rows on replay (M3).
+Remove the unused `phaser` dependency (L1), unify the name (L2), translate the level-order error (L6), remove the `complete_mission` fallback and other unused code (L5, L7), limit attempt rows on replay (M3), make "Lead Researcher" reachable (M12).
 
 ## Open decisions
 

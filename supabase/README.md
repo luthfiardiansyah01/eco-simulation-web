@@ -7,7 +7,8 @@ Run `schema.sql` once in the Supabase SQL editor, or let the CLI apply the migra
 same database; `src/test/migrations.test.ts` checks this. Use one, not both.
 
 The file creates the tables, RLS policies, achievement and mission catalogs, the signup trigger,
-the validated `complete_mission` RPC, and the public `get_leaderboard` RPC.
+the mission verification functions (`submit_stage_b`, `submit_stage_l2`, and the older
+`submit_attempt`), and the `get_leaderboard` RPC (closed to clients).
 
 ## Existing project
 
@@ -54,7 +55,8 @@ The migrations are idempotent and add:
   progress can only be changed through `complete_mission`.
 
 Keep `mission_catalog` in sync with `src/data/regions.ts` whenever objectives, rewards, or
-mission levels change. A level that exists in the app but not in the catalog is rejected
+mission levels change. The games played in rounds do not use its objective limits; those
+serve older app versions. A level that exists in the app but not in the catalog is rejected
 by the RPC instead of silently saving untrusted progress.
 
 ## Required environment variables
@@ -64,7 +66,7 @@ NEXT_PUBLIC_SUPABASE_URL=...
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 ```
 
-The app calls `complete_mission` after a mission; if the RPC is missing, rejects the
+Older app versions call `complete_mission` after a mission; if the RPC is missing, rejects the
 submitted objectives, or is rate-limited, the completion screen reports the save error
 and offers retry/reset actions instead of pretending progress was stored. 
 
@@ -188,7 +190,9 @@ replays a player's actions on the server, and closes direct client access to
 `complete_mission`. The app falls back to `complete_mission` while this migration is not
 applied, so deploy the app first and apply the migration afterwards.
 
-When you add or change a mission, update `mission_catalog` (including `starting_credits`
+The current app does not call `submit_attempt`; older versions do.
+
+When you change the old step-by-step rules or add a mission, update `mission_catalog` (including `starting_credits`
 and `starting_energy`). When you change action costs, effects or difficulty presets in
 `src/lib/gameplay`, update `replay_mission` in a new migration. `src/test/attempts.test.ts`
 fails if they differ.

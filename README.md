@@ -1,6 +1,6 @@
 # EcoSim — River Ecosystem Simulation
 
-EcoSim is a browser-based environmental simulation game built with Next.js. Players restore river ecosystems across West Java, Central Java, and East Java through mission-based gameplay, research points, and achievements.
+EcoSim is a browser-based environmental simulation game built with Next.js. Students restore a river and a forest in West Java through two missions, earn research points and achievements, and answer a short quiz. Central and East Java are shown as coming soon.
 
 The app works as a guest, and signing in with Supabase adds persistent progress, and achievement tracking. Gameplay is online-only: missions and progress require a network connection. The app is also installable as a PWA and ships with an Android shell via Capacitor; offline mode is a fallback screen, not an offline game.
 
@@ -9,7 +9,7 @@ The app works as a guest, and signing in with Supabase adds persistent progress,
 - **Next.js 16.4** — App Router, Turbopack, React 19
 - **TypeScript**
 - **Tailwind CSS 4**
-- **Phaser 4** — gameplay simulation
+- **HTML Canvas 2D** — isometric mission map, hand written
 - **Supabase** — authentication, Postgres, RLS, and mission progress RPC
 - **Framer Motion** — UI transitions
 - **Web Audio API** — synthesized UI/gameplay effects and nature ambience
@@ -59,7 +59,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Supabase setup
 
-The database schema, migrations, RLS policies, achievements seed data, mission completion RPC, and leaderboard RPC live in [`supabase/`](./supabase).
+The database schema, migrations, RLS policies, achievements seed data, mission verification functions, and leaderboard RPC live in [`supabase/`](./supabase).
 
 Follow [`supabase/README.md`](./supabase/README.md) for the full setup. At a minimum:
 
@@ -91,15 +91,28 @@ The app uses a small Web Audio synth instead of bundled audio files. UI clicks, 
 
 No third-party samples or copyrighted recordings are used; the ambience is synthesized entirely with oscillators, noise buffers, and filters. Sound starts only after the first click or keypress, as required by browser autoplay policies. The preference is stored under `ecosim_sound_muted`.
 
+## Missions
+
+Both missions are played in two rounds: tap a place on the map, read the clue, choose an action with limited coins, then see what it caused. The result screen lists the plan and a question to discuss. The numbers are game balance, not measurements, and no teacher has reviewed the content yet.
+
+| | Level 1: river cleanup | Level 2: forest wildlife |
+|---|---|---|
+| Page | `/play/west-java/1` | `/play/west-java/2` (saving needs level 1) |
+| Goal after two rounds | Water quality at least 80 | Wildlife habitat at least 80 |
+| Rounds | Plan, then rain | Plan, then the season ends |
+| Actions (coins) | Collect rubbish (2), educate residents (2), treat wastewater (3), plant trees (2), aerator (2) | Fly the drone (1), patrol one block (2), help residents find other work (3), plant native trees (3) or fast-growing trees (2) |
+| What it teaches | Rubbish returns without education; young trees cannot hold the bank; an aerator helps only briefly | Find the logged block first; unguarded seedlings are cut; fast-growing trees do not bring wildlife back |
+
+In level 2 one of three forest blocks is logged, chosen anew for each game. Rules: `src/lib/gameplay/stage-b.ts` and `src/lib/gameplay/stage-l2.ts`.
+
 ## Difficulty
 
-The mission briefing lets players choose **Easy**, **Normal**, or **Hard** before starting. Difficulty changes the starting environment and resources only; mission objectives and rewards stay the same.
+The mission briefing offers **Easy**, **Normal**, and **Hard**. Difficulty changes only the coins; goals and rewards stay the same. The choice travels in the `difficulty` query parameter.
 
-- **Easy:** cleaner air and water, healthier biodiversity and fish, extra trees, credits, energy, and one drone.
-- **Normal:** the standard starting conditions and mission resources.
-- **Hard:** higher pollution, weaker biodiversity and water quality, fewer trees and drones, and tighter credits/energy.
-
-The choice is carried in the `difficulty` query parameter, so refreshing gameplay keeps it, and the pause link returns to the briefing with the same difficulty selected. Presets live in `src/lib/gameplay/difficulty.ts`.
+| Coins per round | Easy | Normal | Hard |
+|---|---|---|---|
+| Level 1 | 6, 6 | 5, 5 | 4, 5 |
+| Level 2 | 9, 6 | 8, 6 | 6, 5 |
 
 ## Settings
 
@@ -116,9 +129,9 @@ Preferences are stored in `localStorage` under `ecosim_volume`, `ecosim_theme`, 
 
 Accounts get a random pseudonym, never a name taken from the email address. Signed-in users can delete their account and all related data on the Settings page.
 
-The ranking is computed by the `get_leaderboard(p_limit)` RPC in `supabase/migrations/20261022000000_leaderboard.sql`. The function uses `security definer` and only returns a username plus aggregate counts. Direct writes to `user_progress` and `mission_results` are revoked; progress is written only by the server-side `complete_mission` RPC. The global public ranking is closed to protect students: `/leaderboard` shows a notice, and client access to the RPC is revoked by `supabase/migrations/20261223000000_child_privacy.sql`. The board component is kept in `src/components/leaderboard/` for a class ranking.
+The ranking is computed by the `get_leaderboard(p_limit)` RPC in `supabase/migrations/20261022000000_leaderboard.sql`. The function uses `security definer` and only returns a username plus aggregate counts. Direct writes to `user_progress` and `mission_results` are revoked; progress is written only by server-side database functions. The global public ranking is closed to protect students: `/leaderboard` shows a notice, and client access to the RPC is revoked by `supabase/migrations/20261223000000_child_privacy.sql`. The board component is kept in `src/components/leaderboard/` for a class ranking.
 
-Mission completion is validated against the server-side `mission_catalog` before progress is stored. The RPC checks the final pollution, biodiversity, water, fish, tree, and drone values, derives research points from the catalog instead of trusting the client, and enforces a 30-second cooldown between first-time completions. This prevents fabricated completion calls from spamming progress. If a mission runs out of affordable actions before its objectives are met, the gameplay screen shows a failure dialog with a **Reset Misi** action; save failures also offer retry and reset.
+The app never sends final numbers. It sends the player's plan, and `submit_stage_b` (level 1) or `submit_stage_l2` (level 2) replays it by the same rules and decides whether the mission was won. Research points come from the server-side `mission_catalog`, and first-time completions have a 30-second cooldown. Won, lost, and abandoned games of signed-in users are recorded as attempts. `submit_attempt` and `complete_mission` remain for older app versions.
 
 ## Available scripts
 
@@ -141,8 +154,9 @@ Mission completion is validated against the server-side `mission_catalog` before
 Vitest and Testing Library cover the gameplay and application layers without requiring a
 real Supabase project:
 
-- action costs, affordability, environment mutations, objective progress, difficulty
-  presets, and static mission/region data,
+- the rules of both missions, and that the database replays them the same way,
+- the rules older app versions use, and static mission/region data,
+- database functions and row level security on an embedded Postgres,
 - safe post-auth redirects,
 - Supabase adapters for progress, leaderboard, achievements, and server progress,
 - auth callback/confirm route handlers, login, sign-up, forgot-password,
@@ -166,9 +180,8 @@ Playwright covers the critical user journeys:
 
 - public navigation across home, regions, missions, briefing, gameplay, privacy, auth,
   leaderboard, profile, and settings,
-- guest and signed-in mission completion, saved metrics, rate-limit retry, and reset,
-- the **Misi Gagal** dialog after running out of resources,
-- difficulty selection and its effect on starting values and gameplay URLs,
+- winning and losing both missions, saving the plan, and retry after a rate limit,
+- difficulty selection and its effect on the coins and gameplay URLs,
 - the closed public leaderboard,
 - profile achievement progress, ranks, guest state, and empty catalogs,
 - settings persistence for theme, language, volume, mute, and notifications,
@@ -189,7 +202,7 @@ On Windows, use `npx playwright install chromium` once before the first run. Set
 `CI=true` to enable retries and the GitHub reporter. The workflow in
 [`.github/workflows/e2e.yml`](./.github/workflows/e2e.yml) runs the same suite on pushes
 and pull requests. The real database validation and cooldown behavior are covered
-separately by SQL rollback tests; see [`supabase/README.md`](./supabase/README.md).
+by the unit tests on an embedded Postgres; see [`supabase/README.md`](./supabase/README.md).
 
 ## PWA and network behavior
 
@@ -226,8 +239,10 @@ src/
     (auth)/login/      Server login page + client form
     auth/              OAuth callback and email confirmation routes
     region/            Region selection
-    mission/           Mission briefing
-    play/              Phaser gameplay
+    mission/           Mission list
+    briefing/          Story, goal, and difficulty
+    play/              Mission games
+    learn/             Quiz and reflection
     profile/           Achievements and profile
     leaderboard/       Closed public ranking (notice only)
     settings/          Appearance, audio, language, and notification preferences
@@ -272,6 +287,6 @@ The Android shell is configured in `capacitor.config.ts` and loads the deployed 
 - **PWA is not installable:** use HTTPS (or localhost), verify the manifest and icons in DevTools, and test against a production build.
 - **The game does not work offline:** this is expected. Offline mode only serves the fallback page; missions and progress require a connection.
 - **Old UI still appears after deploy:** clear site data or bump `CACHE_NAME` in `public/sw.js`.
-- **Mission progress is not saved:** sign in and verify the `complete_mission` and `mission_catalog` migration has been applied. If the completion screen shows a validation error, reset the mission and finish every objective before saving.
-- **Mission completion is rate-limited:** first-time completions have a 30-second cooldown. Wait for the message to clear, then retry the save; replays of an already-completed level are not rate-limited.
+- **Mission progress is not saved:** sign in, and check that all migrations are applied, including `20261231000000_stage_b_level_one.sql` and `20270101000000_stage_b_level_two.sql`. Level 2 is saved only after level 1 is complete. The result screen offers **Coba Simpan Lagi**.
+- **Mission completion is rate-limited:** first-time completions have a 30-second cooldown. Wait, then retry the save; replays of an already-completed level are not limited.
 - **Leaderboard shows only a notice:** this is intentional; the public ranking is closed.

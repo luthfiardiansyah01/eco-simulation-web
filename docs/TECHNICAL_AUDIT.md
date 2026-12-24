@@ -1,6 +1,6 @@
 # Technical audit
 
-> Verified against commit `2771a34` on `main`, 23 December 2026. H1 was resolved afterwards.
+> Findings about the mission games updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. H1 was resolved afterwards.
 
 **Method:** reading the source and SQL, running the unit tests, and probing the SQL on an embedded Postgres (PGlite) with imitated Supabase roles. Nothing was tested against a real Supabase project, a deployment or an Android device.
 
@@ -10,20 +10,23 @@
 
 | ID | Finding | Evidence | Suggested action |
 |---|---|---|---|
-| H2 | **The production database state is unknown.** If the four migrations from `20261223` onwards are not applied, real names derived from emails may still be publicly readable | No record in the repository | Check in the Supabase SQL editor; see [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) |
-| H3 | **Learning content is a draft.** Objectives, quizzes, reflections and action explanations exist but no teacher has reviewed them | `src/data/lessons.ts`, `src/lib/gameplay/effects.ts` | Teacher review |
+| H2 | **The production database state is not verified.** The owner reports applying the game migrations up to `20270101000000`; nothing in the repository confirms it, or that `20261223000000` (which removes real names) ran | No record in the repository | Run the check query in [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) |
+| H3 | **Learning content is a draft.** Objectives, quizzes, reflections, clues and cause-and-effect sentences have had no teacher review, and no students have tried the two-round games | `src/data/lessons.ts`, `src/lib/gameplay/stage-b.ts`, `stage-l2.ts`, the two game screens | Teacher review and a trial with 3 to 5 students |
 | H4 | **Child consent is not enforced for email sign-up.** School-issued accounts exist, but anyone can still register with an email and password | `LoginForm.tsx`, `src/app/privacy/page.tsx` | Decide whether email sign-up stays open to students; legal review |
+| H5 | **The winning paths are narrow.** Computed over every plan: level 1 wins are 11 of 306 (easy), 3 of 236 (normal), 2 of 191 (hard); level 2 15 of 1152, 11 of 1124, 3 of 893. Students may give up | `src/lib/gameplay/stage-b.ts`, `stage-l2.ts` | Watch a trial; add coins if needed (needs a migration) |
 
 ## Medium
 
 | ID | Finding | Evidence |
 |---|---|---|
-| M2 | Server verification proves a sequence is legal and affordable, not that a person played it. A script sending a winning list passes | `submit_attempt` |
+| M2 | Server verification proves a plan is legal and affordable, not that a person played it. A script sending a winning plan passes. In level 2 the script can also derive the logged block from the id it chooses | `submit_stage_b`, `submit_stage_l2`, `submit_attempt` |
 | M3 | Replaying a completed mission is not rate limited. 150 rapid replays created 150 rows | Probe; `20261225000000_mission_attempts.sql` |
 | M5 | No screen to join a class with a code, and no way to rename or delete a class or replace its code | `TeacherClasses.tsx` |
-| M6 | Only two missions. Central and East Java are hard-coded as locked although the UI says finishing a region unlocks the next | `src/data/regions.ts`, `src/app/region/page.tsx` |
+| M6 | Only two missions. Central and East Java are hard-coded as locked and shown as coming soon | `src/data/regions.ts`, `src/app/region/page.tsx` |
 | M9 | The Android app is a remote WebView using `server.url`, which Capacitor intends for live reload. Store acceptance is a risk. A comment there still says to replace the address | `capacitor.config.ts` |
-| M10 | Mission data and rules are kept in two places: TypeScript and SQL. A test catches drift, but every change needs both | `replay_mission`, `mission_catalog`, `src/test/attempts.test.ts` |
+| M10 | Mission rules are kept in two places: TypeScript and SQL. Tests catch drift, but every change needs both and a migration | `replay_stage_b`, `replay_stage_l2`, `replay_mission`, the `*-server` and `attempts` tests |
+| M12 | The "Lead Researcher" achievement cannot be earned: it needs 1000 research points and the two missions give 650 | `supabase/schema.sql`, `src/data/regions.ts` |
+| M13 | Leaving a mission asks for no confirmation; going back starts over | `RiverRoundsGame.tsx`, `ForestSeasonsGame.tsx` |
 | M11 | No error monitoring or product analytics | No such dependency or code |
 
 ## Low
@@ -32,8 +35,8 @@
 |---|---|
 | L1 | `phaser` is an unused dependency, and `README.md` calls it the gameplay engine |
 | L2 | Branding mixes `EcoSim` (manifest, service worker, offline page, `README.md`) and `VRASS` |
-| L4 | The "plant 50 trees" achievement also counts the 23 trees present at the start |
-| L5 | The first log entries in gameplay are fixed text, not produced by the simulation |
+| L4 | Older app versions still count the trees present at the start towards "plant 50 trees"; the current games record only planted trees |
+| L5 | Unused code remains: `src/lib/gameplay/effects.ts` is referenced only by a test, and the step-by-step rules exist only for server parity |
 | L6 | The "level must be completed first" database error is shown untranslated in English |
 | L7 | Leftovers: the `complete_mission` fallback, the unrouted leaderboard component and adapter |
 | L8 | The `screen-orientation` Capacitor plugin is installed but the app uses its own bridge |
@@ -59,7 +62,7 @@ Recorded so they are not forgotten if official mode is revived:
 | Public leaderboard | Same migration, `src/app/leaderboard/page.tsx` |
 | Users could rename themselves publicly | Same migration |
 | M1: a user could give themselves any achievement (rows inserted before remain) | `20261227000000_server_achievements.sql` |
-| M8 and L3: forced landscape, 8–10 px text, outdated tutorial layout | `GameplayClient.tsx`, `e2e/phone-layout.spec.ts`; not yet tried on a physical phone |
+| M8 and L3: forced landscape, 8–10 px text, outdated tutorial layout | The two-round game screens are built upright with larger text; not yet tried on a physical phone |
 | M7: listed rewards were never granted | `src/data/regions.ts` now lists only points, badges and the level unlock; `unlocked_items` stays unused |
 | H1: migrations could not create a database from empty | `20261011000000_baseline.sql`, `src/test/migrations.test.ts` |
 | `schema.sql` left table write grants on `user_progress` (row level security still refused writes) | `supabase/schema.sql` |
