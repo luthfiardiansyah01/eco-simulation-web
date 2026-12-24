@@ -95,7 +95,7 @@ describe('localized game content', () => {
       location: 'Ekosistem Sungai Bandung',
     })
     expect(localizeMission(mission, 'id').objectives[0].label).toBe(
-      'Kurangi polusi air di bawah 20%'
+      'Naikkan kualitas air sungai sampai minimal 80'
     )
     expect(localizeMission(mission, 'id').rewards[0]).toBe('+250 Poin Riset')
   })

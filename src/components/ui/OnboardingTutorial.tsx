@@ -35,25 +35,25 @@ const STEPS = [
     tip: '🎯 Objektif adalah target yang harus dicapai untuk menyelesaikan misi.',
   },
   {
-    emoji: '🎮',
-    title: 'Panel Status',
-    desc: 'Di layar gameplay, panel status menampilkan kondisi lingkungan: Polusi, Biodiversitas, Kualitas Air, dan Populasi Ikan. Pantau terus agar tidak melewatkan peringatan!',
-    highlight: 'status',
-    tip: '⚠️ Bar merah = kondisi kritis, segera ambil tindakan!',
-  },
-  {
-    emoji: '🏔️',
-    title: 'Peta Isometrik',
-    desc: 'Peta menunjukkan kondisi area secara visual. Area coklat = tercemar, biru = sungai bersih, hijau = vegetasi sehat. Sentuh tile untuk info lebih lanjut.',
+    emoji: '🔍',
+    title: 'Selidiki Lokasi',
+    desc: 'Di misi pertama, ketuk sebuah lokasi di peta untuk membaca petunjuknya. Cari sumber masalahnya, bukan hanya gejalanya.',
     highlight: 'map',
-    tip: '🌊 Semakin biru peta, semakin bersih ekosistemmu!',
+    tip: '❗ Tanda di peta menunjukkan lokasi yang bermasalah.',
   },
   {
-    emoji: '⚡',
-    title: 'Panel Aksi',
-    desc: 'Gunakan aksi untuk memulihkan ekosistem:\n🗑️ Bersihkan — kurangi polusi\n🌱 Tanam Pohon — tambah biodiversitas\n💧 Filter — jernihkan air & kembalikan ikan\n🚁 Drone — kirim drone survei',
+    emoji: '🪙',
+    title: 'Rencanakan',
+    desc: 'Pilih tindakan dengan dana yang terbatas. Dana tidak cukup untuk semuanya.',
     highlight: 'actions',
-    tip: '💰 Setiap aksi butuh Kredit atau Energi. Kelola dengan bijak!',
+    tip: '💡 Sisa dana terbawa ke ronde berikutnya.',
+  },
+  {
+    emoji: '🌧️',
+    title: 'Turunkan Hujan',
+    desc: 'Hujan memperlihatkan akibat pilihanmu. Perbaiki rencana di ronde kedua sampai kualitas air mencapai target.',
+    highlight: 'status',
+    tip: '🌱 Pohon muda butuh waktu sebelum akarnya kuat.',
   },
   {
     emoji: '🏆',
@@ -93,7 +93,7 @@ function buildHighlights(t: Translator): Record<string, React.ReactNode> {
     <div className="rounded-xl p-3 text-xs" style={{ background: 'var(--surface-muted)', border: '1px solid var(--border-card)' }}>
       <div className="font-bold text-[var(--accent-amber)] mb-1.5">🎯 {t('Objektif Misi')}</div>
       <div className="space-y-1">
-        {[t('Kurangi polusi ≤20%'), t('Pulihkan populasi ikan ≥60%'), t('Tanam 50 pohon')].map((o) => (
+        {[t('Naikkan kualitas air sampai minimal 80')].map((o) => (
           <div key={o} className="flex items-center gap-1.5 text-[var(--text-muted)]">
             <span className="text-[10px]">⬜</span><span>{o}</span>
           </div>
@@ -102,27 +102,14 @@ function buildHighlights(t: Translator): Record<string, React.ReactNode> {
     </div>
   ),
   status: (
-    <div className="rounded-xl p-3 text-[9px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-card)', width: '100px' }}>
-      {[
-        { emoji: '☁️', label: t('Polusi'), val: 78, inv: true },
-        { emoji: '🦋', label: t('Bio'), val: 22, inv: false },
-        { emoji: '💧', label: t('Air'), val: 31, inv: false },
-        { emoji: '🐟', label: t('Ikan'), val: 18, inv: false },
-      ].map(({ emoji, label, val, inv }) => {
-        const v = inv ? 100 - val : val
-        const c = v > 60 ? '#22c55e' : v > 30 ? '#eab308' : '#ef4444'
-        return (
-          <div key={label} className="mb-2">
-            <div className="flex justify-between mb-0.5">
-              <span>{emoji} {label}</span>
-              <span className="font-medium text-foreground">{val}%</span>
-            </div>
-            <div className="h-1 rounded-full" style={{ background: 'var(--track-bg)' }}>
-              <div className="h-1 rounded-full" style={{ width: `${val}%`, background: c }} />
-            </div>
-          </div>
-        )
-      })}
+    <div className="rounded-xl p-3 text-xs" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-card)', width: '160px' }}>
+      <div className="mb-1 flex justify-between gap-2">
+        <span>💧 {t('Kualitas air')}</span>
+        <span className="font-medium text-foreground">10</span>
+      </div>
+      <div className="h-1.5 rounded-full" style={{ background: 'var(--track-bg)' }}>
+        <div className="h-1.5 rounded-full" style={{ width: '10%', background: '#eab308' }} />
+      </div>
     </div>
   ),
   map: (
@@ -144,17 +131,16 @@ function buildHighlights(t: Translator): Record<string, React.ReactNode> {
     </div>
   ),
   actions: (
-    <div className="grid grid-cols-4 gap-1.5">
+    <div className="grid grid-cols-3 gap-1.5">
       {[
-        { emoji: '🗑️', label: t('Bersihkan'), cost: '-150💰' },
-        { emoji: '🌱', label: t('Tanam'), cost: '-300💰' },
-        { emoji: '💧', label: t('Filter'), cost: '-300💰' },
-        { emoji: '🚁', label: t('Drone'), cost: '-30⚡' },
+        { emoji: '🗑️', label: t('Angkut sampah'), cost: 2 },
+        { emoji: '🚰', label: t('Bangun pengolah limbah'), cost: 3 },
+        { emoji: '🌱', label: t('Tanam pohon'), cost: 2 },
       ].map((a) => (
         <div key={a.label} className="flex flex-col items-center rounded-lg p-1.5 text-center" style={{ background: 'var(--surface-muted)', border: '1px solid var(--border-card)' }}>
-          <span className="text-lg mb-0.5">{a.emoji}</span>
-          <span className="text-[8px] text-foreground font-medium">{a.label}</span>
-          <span className="text-[7px] text-[var(--text-muted)]">{a.cost}</span>
+          <span className="mb-0.5 text-lg">{a.emoji}</span>
+          <span className="text-[9px] font-medium text-foreground">{a.label}</span>
+          <span className="text-[8px] text-[var(--text-muted)]">{t('{coins} koin', { coins: a.cost })}</span>
         </div>
       ))}
     </div>

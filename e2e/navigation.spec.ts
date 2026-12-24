@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openLevelOne } from './support/mission'
+import { openLevelTwo } from './support/mission'
 import { mockSupabase } from './support/supabase'
 import { markOnboardingDone } from './support/ui'
 
@@ -24,7 +24,7 @@ test('guest can navigate from home to gameplay and back', async ({ page }) => {
 
   await page.getByRole('link', { name: /Mulai Simulasi/ }).click()
   await expect(page).toHaveURL(/\/play\/west-java\/1\?difficulty=normal$/)
-  await expect(page.getByTestId('action-plant_tree')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Turunkan hujan' })).toBeVisible()
 
   await page.locator('a[href="/briefing/west-java/1?difficulty=normal"]').click()
   await expect(page).toHaveURL(/\/briefing\/west-java\/1\?difficulty=normal$/)
@@ -32,7 +32,7 @@ test('guest can navigate from home to gameplay and back', async ({ page }) => {
 })
 
 test('gameplay exit dialog can resume or leave for the menu', async ({ page }) => {
-  await openLevelOne(page)
+  await openLevelTwo(page)
   const dialog = page.getByRole('dialog', { name: 'Keluar dari Simulasi?' })
 
   await expect(page.getByTestId('exit-game')).toBeVisible()
@@ -51,7 +51,7 @@ test('gameplay exit dialog can resume or leave for the menu', async ({ page }) =
   await page.getByTestId('exit-game').click()
   await dialog.getByRole('button', { name: 'Lanjut Bermain' }).click()
   await expect(dialog).toBeHidden()
-  await expect(page).toHaveURL(/\/play\/west-java\/1/)
+  await expect(page).toHaveURL(/\/play\/west-java\/2/)
 
   await page.getByTestId('exit-game').click()
   await dialog.getByRole('button', { name: 'Keluar ke Menu' }).click()
@@ -62,7 +62,7 @@ test('gameplay exit dialog can resume or leave for the menu', async ({ page }) =
 test('in-game guide opens from the top bar and closes with Escape or the CTA', async ({
   page,
 }) => {
-  await openLevelOne(page)
+  await openLevelTwo(page)
 
   const guide = page.getByTestId('game-guide')
   await expect(guide).toHaveCount(0)

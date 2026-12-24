@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { MISSIONS } from '@/data/regions'
 import { applyAction } from '@/lib/gameplay/actions'
 import { DIFFICULTY_ORDER, getStartingStatus } from '@/lib/gameplay/difficulty'
 import { isActionRelevant, nextStep, openHotspots } from '@/lib/gameplay/guidance'
 import { isObjectiveComplete } from '@/lib/gameplay/objectives'
 import type { EnvironmentStatus, GameAction, Mission } from '@/types'
+import { STEP_MISSIONS } from './legacy-mission'
 
 const won = (mission: Mission, status: EnvironmentStatus) =>
   mission.objectives.every((objective) => isObjectiveComplete(objective, status))
@@ -24,7 +24,7 @@ function play(
   return { status, taps }
 }
 
-const cases = MISSIONS.flatMap((mission) =>
+const cases = STEP_MISSIONS.flatMap((mission) =>
   DIFFICULTY_ORDER.map((difficulty) => [mission.level, difficulty, mission] as const))
 
 describe.each(cases)('guidance on level %i, %s', (_level, difficulty, mission) => {

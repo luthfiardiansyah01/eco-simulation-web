@@ -44,6 +44,8 @@ export type Mission = {
   researchPoints: number
   startingCredits: number
   startingEnergy: number
+  /** Played as rounds of planning and rain (src/lib/gameplay/stage-b.ts). */
+  rounds?: boolean
 }
 
 export type EnvironmentStatus = {

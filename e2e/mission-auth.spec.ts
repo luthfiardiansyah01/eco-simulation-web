@@ -1,68 +1,72 @@
 import { expect, test } from '@playwright/test'
-import { completeLevelOne, openLevelOne } from './support/mission'
+import {
+  completeLevelOne,
+  completeLevelTwo,
+  doAt,
+  openLevelOne,
+  openLevelTwo,
+} from './support/mission'
 import { mockSupabase, signIn } from './support/supabase'
 
-test('signed-in completion saves all final metrics', async ({ page }) => {
+test('signed-in level 1 win sends the plan to the server', async ({ page }) => {
   const supabase = await mockSupabase(page)
 
   await signIn(page)
   await openLevelOne(page)
   await completeLevelOne(page)
 
-  await expect(page.getByTestId('mission-complete')).toBeVisible()
-  await expect(page.getByText('✓ Progres tersimpan!')).toBeVisible()
-  await expect(page.getByTestId('save-error')).toBeHidden()
-
-  expect(supabase.rpcRequests).toHaveLength(1)
-  expect(supabase.rpcRequests[0]).toMatchObject({
-    p_region_id: 'west-java',
-    p_level: 1,
+  await expect(page.getByTestId('save-status')).toContainText('Progres tersimpan')
+  expect(supabase.stageBRequests).toHaveLength(1)
+  expect(supabase.stageBRequests[0]).toMatchObject({
     p_difficulty: 'normal',
     p_reason: 'completed',
+    p_actions: ['tanam', 'edukasi', 'rain', 'angkut', 'ipal', 'rain'],
   })
-  // 5 cleanups and 3 plantings, in the order they were played.
-  expect(supabase.rpcRequests[0].p_actions).toEqual([
-    ...Array(5).fill('clean_waste'),
-    ...Array(3).fill('plant_tree'),
-  ])
-  expect(supabase.incompleteAttempts).toHaveLength(0)
 })
 
-test('rate-limited completion shows retry/reset and retries successfully', async ({ page }) => {
+test('rate-limited level 1 win can be saved again', async ({ page }) => {
   const supabase = await mockSupabase(page, 'rate_limited')
 
   await signIn(page)
   await openLevelOne(page)
   await completeLevelOne(page)
 
-  await expect(page.getByTestId('mission-complete')).toBeVisible()
-  await expect(page.getByTestId('save-error')).toContainText(
-    'Batas penyelesaian misi tercapai'
-  )
-  await expect(page.getByRole('button', { name: /Coba Simpan Lagi/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Reset Misi/ })).toBeVisible()
-  expect(supabase.rpcRequests).toHaveLength(1)
-
+  await expect(page.getByTestId('save-status')).toContainText('Batas penyelesaian misi tercapai')
   supabase.setRpcScenario('success')
   await page.getByRole('button', { name: /Coba Simpan Lagi/ }).click()
 
-  await expect(page.getByText('✓ Progres tersimpan!')).toBeVisible()
-  await expect(page.getByTestId('save-error')).toBeHidden()
-  expect(supabase.rpcRequests).toHaveLength(2)
+  await expect(page.getByTestId('save-status')).toContainText('Progres tersimpan')
+  expect(supabase.stageBRequests).toHaveLength(2)
 })
 
-test('leaving mid-mission records an abandoned attempt', async ({ page }) => {
+test('leaving level 1 mid-game records an abandoned attempt', async ({ page }) => {
   const supabase = await mockSupabase(page)
 
   await signIn(page)
   await openLevelOne(page)
-  await page.getByTestId('action-clean_waste').click()
+  await doAt(page, 'Bantaran sungai', 'Angkut sampah')
   await page.getByRole('link', { name: 'Kembali ke Pengantar' }).click()
 
-  await expect.poll(() => supabase.incompleteAttempts.length).toBe(1)
-  expect(supabase.incompleteAttempts[0]).toMatchObject({
+  await expect.poll(() => supabase.stageBRequests.length).toBe(1)
+  expect(supabase.stageBRequests[0]).toMatchObject({
     p_reason: 'abandoned',
-    p_actions: ['clean_waste'],
+    p_actions: ['angkut'],
   })
-  expect(supabase.rpcRequests).toHaveLength(0)
+})
+
+test('signed-in level 2 completion saves the actions in order', async ({ page }) => {
+  const supabase = await mockSupabase(page)
+
+  await signIn(page)
+  await openLevelTwo(page)
+  await completeLevelTwo(page)
+
+  await expect(page.getByText('✓ Progres tersimpan!')).toBeVisible()
+  expect(supabase.rpcRequests).toHaveLength(1)
+  expect(supabase.rpcRequests[0]).toMatchObject({
+    p_region_id: 'west-java',
+    p_level: 2,
+    p_reason: 'completed',
+    p_actions: [...Array(8).fill('plant_tree'), 'deploy_drone', 'deploy_drone'],
+  })
 })

@@ -95,7 +95,7 @@ Returns `{ "outcome": "...", "progress": <user_progress row or null> }`. The ser
 
 ## `submit_stage_b` (signed-in users)
 
-Used by the level 1 prototype (`20261231000000`). Takes `p_attempt_id`, `p_difficulty` (`easy`, `normal`, `hard`), `p_actions` (1 to 12 of `angkut`, `edukasi`, `ipal`, `tanam`, `aerator`, `rain`), `p_duration_seconds` and `p_reason`, and returns the same shape as `submit_attempt`. A game with two rains and water quality of at least 80 completes `west-java` level 1. Errors: `28000`, `22023` invalid attempt or action, `P0001` cooldown or rate limit.
+Used by mission level 1 (`20261231000000`). Takes `p_attempt_id`, `p_difficulty` (`easy`, `normal`, `hard`), `p_actions` (1 to 12 of `angkut`, `edukasi`, `ipal`, `tanam`, `aerator`, `rain`), `p_duration_seconds` and `p_reason`, and returns the same shape as `submit_attempt`. A game with two rains and water quality of at least 80 completes `west-java` level 1. Errors: `28000`, `22023` invalid attempt or action, `P0001` cooldown or rate limit.
 
 ## `submit_quiz` and `save_reflection` (signed-in users)
 

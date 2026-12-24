@@ -40,9 +40,12 @@ test('home, region, mission, briefing, and gameplay pages render', async ({ page
   await expect(page.getByRole('link', { name: /Mulai Simulasi/ })).toBeVisible()
 
   await gotoApp(page, '/play/west-java/1?difficulty=normal')
-  await expect(page.getByTestId('action-clean_waste')).toBeVisible()
+  await expect(page.getByTestId('round')).toHaveText('Ronde 1 dari 2')
+  await expect(page.getByTestId('water')).toContainText('10 / target 80')
+
+  await gotoApp(page, '/play/west-java/2?difficulty=normal')
+  await expect(page.getByTestId('action-plant_tree')).toBeVisible()
   await expect(page.getByTestId('env-pollution')).toHaveText('78%')
-  await expect(page.getByTestId('mission-progress')).toHaveText('35%')
 })
 
 test('legal, auth, leaderboard, profile, and settings pages render', async ({ page }) => {

@@ -127,7 +127,6 @@ export default function GameplayClient({
   const [newAchievements, setNewAchievements] = useState<Achievement[]>([])
   const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [showGuide, setShowGuide] = useState(false)
-  const [filterUses, setFilterUses] = useState(0)
   const [actionFeedback, setActionFeedback] = useState<ActionFeedback | null>(null)
   const [selectedHotspotId, setSelectedHotspotId] = useState<string | null>(null)
   const [showWarnings, setShowWarnings] = useState(false)
@@ -278,7 +277,6 @@ export default function GameplayClient({
     setSaveState('idle')
     setSaveError('')
     setNewAchievements([])
-    setFilterUses(0)
     setLastEffect(null)
     setSelectedHotspotId(null)
     setShowWarnings(false)
@@ -458,7 +456,6 @@ export default function GameplayClient({
     attempt.record(definition.action)
     mapActionRef.current?.(definition.action)
     setStatus(result.status)
-    if (definition.action === 'build_filter') setFilterUses((uses) => uses + 1)
     play(ACTION_SOUNDS[definition.action])
     pushLog(result.type, result.message)
     const cause = ACTION_CAUSES[definition.action]
@@ -665,9 +662,7 @@ export default function GameplayClient({
                   ))}
                 </ul>
                 <p className="text-[var(--accent-amber)]">
-                  {filterUses > 1
-                    ? t('Filter mahal dan tidak mengurangi polusi. Angkat sampahnya lebih dulu.')
-                    : t('Coba lagi dan ikuti petunjuk langkah berikutnya.')}
+                  {t('Coba lagi dan ikuti petunjuk langkah berikutnya.')}
                 </p>
               </div>
               <div className="flex flex-col gap-2">

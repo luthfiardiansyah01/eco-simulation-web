@@ -34,6 +34,7 @@ import {
   MISSIONS,
   REGIONS,
 } from '@/data/regions'
+import { LEGACY_LEVEL_ONE } from './legacy-mission'
 
 function status(overrides: Partial<EnvironmentStatus> = {}): EnvironmentStatus {
   return {
@@ -57,7 +58,7 @@ function objective(
   return { label: `${metric} ${comparator} ${target}`, metric, comparator, target }
 }
 
-const LEVEL_ONE_OBJECTIVES = MISSIONS[0].objectives
+const LEVEL_ONE_OBJECTIVES = LEGACY_LEVEL_ONE.objectives
 
 describe('percentage helpers', () => {
   it('clamps, rounds, and rejects non-finite input', () => {

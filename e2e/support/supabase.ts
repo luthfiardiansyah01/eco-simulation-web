@@ -264,6 +264,15 @@ export async function mockSupabase(
       const body = JSON.parse(request.postData() ?? '{}')
       stageBRequests.push(body)
       const won = body.p_reason === 'completed'
+      if (won && scenario === 'rate_limited') {
+        await json(400, {
+          code: 'P0001',
+          message: 'Mission completion rate limit exceeded; wait 30 seconds',
+          details: null,
+          hint: null,
+        })
+        return
+      }
       await json(200, { outcome: body.p_reason, progress: won ? FAKE_PROGRESS : null })
       return
     }
