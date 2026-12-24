@@ -104,8 +104,8 @@ const ACHIEVEMENTS: Record<
   },
   'lead-researcher': {
     idTitle: 'Peneliti Utama',
-    idDescription: 'Kumpulkan 1.000 poin riset',
-    enDescription: 'Collect 1,000 research points',
+    idDescription: 'Kumpulkan 650 poin riset',
+    enDescription: 'Collect 650 research points',
   },
 }
 

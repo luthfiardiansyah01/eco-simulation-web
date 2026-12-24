@@ -93,6 +93,7 @@ Apply in file name order.
 | `20261230000000_bigger_action_steps.sql` | Bigger effect per action. Apply **together with** the matching app version |
 | `20261231000000_stage_b_level_one.sql` | Server replay for the level 1 game with rounds; shared completion recording. Additive |
 | `20270101000000_stage_b_level_two.sql` | Server replay for level 2 in seasons; level 1 wins record trees. Additive |
+| `20270102000000_reachable_lead_researcher.sql` | "Lead Researcher" asks for 650 points and is granted to players who have them |
 
 The migrations and `supabase/schema.sql` produce the same database (`src/test/migrations.test.ts`). Projects set up before the baseline was added may lack three value checks (`level`, `current_level` and `research_points` minimums); the server functions validate these values anyway.
 
@@ -107,7 +108,8 @@ select to_regprocedure('public.delete_my_account()') is not null as privacy,
        to_regclass('public.student_accounts') is not null     as student_accounts,
        to_regprocedure('public.class_results(uuid)') is not null as class_results,
        to_regprocedure('public.submit_stage_b(uuid,text,text[],integer,text)') is not null as level_one,
-       to_regprocedure('public.submit_stage_l2(uuid,text,text[],integer,text)') is not null as level_two;
+       to_regprocedure('public.submit_stage_l2(uuid,text,text[],integer,text)') is not null as level_two,
+       (select condition_value = 650 from public.achievements where id = 'lead-researcher') as lead_researcher;
 ```
 
 # Part 2: proposed (not built)

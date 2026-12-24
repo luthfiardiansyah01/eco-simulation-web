@@ -46,7 +46,7 @@ Steps 0–3 form the MVP.
 
 ## Small items to fit in anywhere
 
-Remove the unused `phaser` dependency (L1), unify the name (L2), translate the level-order error (L6), remove the `complete_mission` fallback and other unused code (L5, L7), limit attempt rows on replay (M3), make "Lead Researcher" reachable (M12).
+Remove the unused `phaser` dependency (L1), unify the name (L2), translate the level-order error (L6), remove the `complete_mission` fallback and other unused code (L5, L7), limit attempt rows on replay (M3).
 
 ## Open decisions
 

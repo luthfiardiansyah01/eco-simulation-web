@@ -49,7 +49,7 @@ Roles are defined in `supabase/migrations/20261224000000_roles_classes.sql`.
 | Official flood data and rainfall | **Partial** | Relays exist; they need server keys. Outside the MVP |
 | Accounts | **Implemented** | Email and password, recovery, random pseudonym, account deletion |
 | Progress and attempt history | **Implemented** | Server replays the plan to verify a completed mission |
-| Gamification | **Partial** | Research points and seven server-granted achievements, one of which cannot be earned yet |
+| Gamification | **Partial** | Research points and seven server-granted achievements |
 | Environmental learning and assessment | **Partial** | Cause and effect after each round; objective, three-question quiz and reflection per mission; content is a draft without teacher review |
 | Classes | **Partial** | Student accounts, per-student results and CSV export; no assignments |
 | Languages | **Implemented** | Indonesian (default) and English (`src/lib/i18n.ts`) |
