@@ -32,6 +32,10 @@ same way:
 supabase migration repair --status applied 20261011000000
 ```
 
+`20261230000000_bigger_action_steps.sql` changes the numbers the server uses to replay a
+mission. Apply it at the same time as the app release that contains it: with only one of the
+two, signed-in students' completed missions are not saved.
+
 The migrations are idempotent and add:
 
 - `achievements` and `user_achievements` tables + policies + seed rows,

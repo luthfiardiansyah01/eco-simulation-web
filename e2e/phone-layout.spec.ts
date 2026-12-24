@@ -29,7 +29,7 @@ for (const screen of SCREENS) {
     // Upright in every orientation: nothing is rotated with CSS.
     await expect(page.locator('#gameplay-root')).toHaveCSS('transform', 'none')
 
-    for (const action of ['clean_waste', 'plant_tree', 'scan_water', 'deploy_drone', 'build_filter']) {
+    for (const action of ['clean_waste', 'plant_tree', 'build_filter']) {
       await expect(page.getByTestId(`action-${action}`)).toBeInViewport({ ratio: 1 })
     }
     await expect(page.getByTestId('exit-game')).toBeInViewport({ ratio: 1 })

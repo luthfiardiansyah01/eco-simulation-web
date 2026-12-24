@@ -57,9 +57,8 @@ beforeAll(async () => {
   await run(budi, `select public.join_class('${code}')`)
 
   const actions = [
-    ...Array(12).fill('clean_waste'),
-    ...Array(2).fill('build_filter'),
-    ...Array(27).fill('plant_tree'),
+    ...Array(5).fill('clean_waste'),
+    ...Array(3).fill('plant_tree'),
   ]
   await run(ani, `select public.submit_attempt('${id(100)}', 'west-java', 1, 'normal',
     '{clean_waste}', 5, 'abandoned')`)

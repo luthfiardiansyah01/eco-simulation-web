@@ -248,9 +248,9 @@ describe('difficulty', () => {
 
 describe('gameplay actions', () => {
   it('defines costs for every action and formats them', () => {
-    expect(ACTION_COSTS.clean_waste).toEqual({ credits: 50 })
-    expect(ACTION_COSTS.plant_tree).toEqual({ credits: 30 })
-    expect(ACTION_COSTS.build_filter).toEqual({ credits: 150 })
+    expect(ACTION_COSTS.clean_waste).toEqual({ credits: 150 })
+    expect(ACTION_COSTS.plant_tree).toEqual({ credits: 300 })
+    expect(ACTION_COSTS.build_filter).toEqual({ credits: 300 })
     expect(ACTION_COSTS.deploy_drone).toEqual({ energy: 30 })
     expect(ACTION_COSTS.open_map).toEqual({})
     expect(formatCost({ credits: 50 })).toBe('-50💰')
@@ -269,19 +269,19 @@ describe('gameplay actions', () => {
   it('applies cleaning, planting, filters, drones, and utility actions', () => {
     const cleaned = applyAction(status(), 'clean_waste', 'Bersihkan', 50, 5)
     expect(cleaned.status).toMatchObject({
-      pollution: 73,
-      fishPopulation: 21,
-      credits: 1950,
+      pollution: 63,
+      fishPopulation: 27,
+      credits: 1850,
       energy: 270,
     })
     expect(cleaned).toMatchObject({ message: 'Sampah dibersihkan', type: 'success' })
 
     const polluted = applyAction(status({ pollution: 0 }), 'clean_waste', 'Bersihkan', 50, 5)
-    expect(polluted.status).toMatchObject({ pollution: 0, fishPopulation: 18, credits: 1950 })
+    expect(polluted.status).toMatchObject({ pollution: 0, fishPopulation: 18, credits: 1850 })
 
     const planted = applyAction(status({ trees: 49, biodiversity: 99 }), 'plant_tree', 'Tanam', 50, 5)
-    expect(planted.status).toMatchObject({ trees: 50, biodiversity: 100, credits: 1970 })
-    expect(planted.message).toBe('Pohon ditanam (50/50)')
+    expect(planted.status).toMatchObject({ trees: 59, biodiversity: 100, credits: 1700 })
+    expect(planted.message).toBe('Pohon ditanam (59/50)')
 
     const scanned = applyAction(status(), 'scan_water', 'Scan', 50, 5)
     expect(scanned.status).toMatchObject({ energy: 260, waterQuality: 31 })
@@ -301,7 +301,7 @@ describe('gameplay actions', () => {
     expect(filtered.status).toMatchObject({
       waterQuality: 100,
       fishPopulation: 100,
-      credits: 1850,
+      credits: 1700,
     })
     expect(filtered.type).toBe('success')
   })

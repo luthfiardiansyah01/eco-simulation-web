@@ -16,9 +16,8 @@ const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8'
 const USER = '00000000-0000-0000-0000-000000000001'
 const ALL_ACTIONS = Object.keys(ACTION_COSTS) as GameAction[]
 const WIN_LEVEL_ONE: GameAction[] = [
-  ...Array<GameAction>(12).fill('clean_waste'),
-  ...Array<GameAction>(2).fill('build_filter'),
-  ...Array<GameAction>(27).fill('plant_tree'),
+  ...Array<GameAction>(5).fill('clean_waste'),
+  ...Array<GameAction>(3).fill('plant_tree'),
 ]
 
 let db: PGlite
@@ -38,6 +37,7 @@ beforeAll(async () => {
   `)
   await db.exec(read('supabase/schema.sql'))
   await db.exec(read('supabase/migrations/20261225000000_mission_attempts.sql'))
+  await db.exec(read('supabase/migrations/20261230000000_bigger_action_steps.sql'))
   await db.exec(`insert into auth.users values ('${USER}', 'a@example.com')`)
 }, 60_000)
 
@@ -145,7 +145,7 @@ describe('submit_attempt', () => {
   })
 
   it('requires the earlier level and records nothing when refused', async () => {
-    const levelTwo = [...Array(77).fill('plant_tree'), 'deploy_drone', 'deploy_drone']
+    const levelTwo = [...Array(8).fill('plant_tree'), 'deploy_drone', 'deploy_drone']
     await expect(submit(levelTwo, { level: 2 })).rejects.toThrow(/must be completed first/)
     expect(await attempts()).toHaveLength(2)
   })

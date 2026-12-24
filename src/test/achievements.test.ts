@@ -61,9 +61,8 @@ describe('server achievements', () => {
 
   it('are granted once, from the completed mission', async () => {
     const actions = [
-      ...Array(12).fill('clean_waste'),
-      ...Array(2).fill('build_filter'),
-      ...Array(27).fill('plant_tree'),
+      ...Array(5).fill('clean_waste'),
+      ...Array(3).fill('plant_tree'),
     ]
     await run(ani, `select public.submit_attempt(gen_random_uuid(), 'west-java', 1, 'normal',
       '{${actions.join(',')}}', 60, 'completed')`)
@@ -86,8 +85,8 @@ describe('cause and effect', () => {
   it('lists only what changed', () => {
     const after = applyAction(start, 'clean_waste', 'x', 50, 0).status
     expect(describeChanges(start, after)).toEqual([
-      { metric: 'pollution', from: 78, to: 73 },
-      { metric: 'fishPopulation', from: 18, to: 21 },
+      { metric: 'pollution', from: 78, to: 63 },
+      { metric: 'fishPopulation', from: 18, to: 27 },
     ])
     expect(describeChanges(start, applyAction(start, 'scan_water', 'x', 50, 0).status)).toEqual([])
   })

@@ -770,7 +770,7 @@ begin
 
   foreach v_action in array p_actions loop
     v_cost_credits := case v_action
-      when 'clean_waste' then 50 when 'plant_tree' then 30 when 'build_filter' then 150 else 0 end;
+      when 'clean_waste' then 150 when 'plant_tree' then 300 when 'build_filter' then 300 else 0 end;
     v_cost_energy := case v_action
       when 'scan_water' then 10 when 'deploy_drone' then 30 else 0 end;
 
@@ -791,17 +791,17 @@ begin
     case v_action
       when 'clean_waste' then
         if pollution > 0 then
-          pollution := greatest(0, pollution - 5);
-          fish := least(100, fish + 3);
+          pollution := greatest(0, pollution - 15);
+          fish := least(100, fish + 9);
         end if;
       when 'plant_tree' then
-        trees := trees + 1;
-        biodiversity := least(100, biodiversity + 2);
+        trees := trees + 10;
+        biodiversity := least(100, biodiversity + 10);
       when 'deploy_drone' then
         drones := drones + 1;
       when 'build_filter' then
-        water := least(100, water + 8);
-        fish := least(100, fish + 5);
+        water := least(100, water + 16);
+        fish := least(100, fish + 12);
       else
         null;
     end case;

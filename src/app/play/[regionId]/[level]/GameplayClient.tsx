@@ -44,11 +44,11 @@ import {
   formatCost,
 } from '@/lib/gameplay/actions'
 import {
-  buildHotspots,
   hotspotLevelColor,
   hotspotLevelLabel,
   type MapHotspot,
 } from '@/lib/gameplay/hotspots'
+import { isActionRelevant, nextStep, openHotspots } from '@/lib/gameplay/guidance'
 
 type ActionDefinition = { emoji: string; label: string; action: GameAction }
 type SaveState = 'idle' | 'saving' | 'saved' | 'guest' | 'error'
@@ -88,10 +88,7 @@ const ACTION_SOUNDS: Record<GameAction, SoundName> = {
 }
 
 const INITIAL_LOGS: EventLog[] = [
-  { id: '1', type: 'alert',   message: 'Baterai drone hampir habis', timestamp: new Date() },
-  { id: '2', type: 'info',    message: 'Ekosistem mulai stabil',     timestamp: new Date() },
-  { id: '3', type: 'alert',   message: 'Lonjakan polusi terdeteksi', timestamp: new Date() },
-  { id: '4', type: 'success', message: 'Data riset terkumpul',       timestamp: new Date() },
+  { id: '1', type: 'info', message: 'Misi dimulai. Ikuti petunjuk langkah berikutnya.', timestamp: new Date() },
 ]
 
 const subscribeToNativeApp = () => () => {}
@@ -130,7 +127,7 @@ export default function GameplayClient({
   const [newAchievements, setNewAchievements] = useState<Achievement[]>([])
   const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [showGuide, setShowGuide] = useState(false)
-  const [hasActed, setHasActed] = useState(false)
+  const [filterUses, setFilterUses] = useState(0)
   const [actionFeedback, setActionFeedback] = useState<ActionFeedback | null>(null)
   const [selectedHotspotId, setSelectedHotspotId] = useState<string | null>(null)
   const [showWarnings, setShowWarnings] = useState(false)
@@ -176,7 +173,11 @@ export default function GameplayClient({
   )
   const missionFailed = !missionComplete && progress < 100 && !canMakeProgress
 
-  const hotspots = useMemo(() => buildHotspots(status), [status])
+  const visibleActions = ACTIONS.filter((definition) =>
+    isActionRelevant(definition.action, mission.objectives))
+  const stepAction = missionComplete || missionFailed ? null : nextStep(mission.objectives, status)
+  const step = visibleActions.find((definition) => definition.action === stepAction)
+  const hotspots = useMemo(() => openHotspots(mission.objectives, status), [mission.objectives, status])
   const selectedHotspot =
     hotspots.find((hotspot) => hotspot.id === selectedHotspotId) ?? null
   const selectedHotspotAction = selectedHotspot
@@ -277,7 +278,7 @@ export default function GameplayClient({
     setSaveState('idle')
     setSaveError('')
     setNewAchievements([])
-    setHasActed(false)
+    setFilterUses(0)
     setLastEffect(null)
     setSelectedHotspotId(null)
     setShowWarnings(false)
@@ -457,7 +458,7 @@ export default function GameplayClient({
     attempt.record(definition.action)
     mapActionRef.current?.(definition.action)
     setStatus(result.status)
-    setHasActed(true)
+    if (definition.action === 'build_filter') setFilterUses((uses) => uses + 1)
     play(ACTION_SOUNDS[definition.action])
     pushLog(result.type, result.message)
     const cause = ACTION_CAUSES[definition.action]
@@ -532,7 +533,7 @@ export default function GameplayClient({
           onClose={closeGuide}
           mission={mission}
           difficulty={difficulty}
-          actions={ACTIONS}
+          actions={visibleActions}
         />
 
         {/* Exit confirmation */}
@@ -651,9 +652,24 @@ export default function GameplayClient({
             <div className="eco-card max-h-full w-full max-w-xs overflow-y-auto p-6 text-center" style={{ borderColor: 'var(--accent-red)' }}>
               <div className="text-4xl mb-3">💸</div>
               <h2 className="text-xl font-bold text-[var(--accent-red)] mb-1">{t('Misi Gagal')}</h2>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed mb-4">
+              <p className="text-xs text-[var(--text-muted)] leading-relaxed mb-3">
                 {t('Sumber daya habis sebelum semua objektif tercapai. Reset misi untuk memulihkan sumber daya dan mencoba lagi.')}
               </p>
+              <div data-testid="failure-reason" className="eco-card mb-4 space-y-1.5 p-3 text-left text-xs">
+                <p className="font-semibold text-foreground">
+                  {t('Kredit tersisa {credits}. Yang belum tercapai:', { credits: status.credits })}
+                </p>
+                <ul className="list-disc pl-4 text-[var(--text-secondary)]">
+                  {objResults.filter((obj) => !obj.done).map((obj) => (
+                    <li key={`${obj.metric}-${obj.target}`}>{obj.label} ({obj.progress})</li>
+                  ))}
+                </ul>
+                <p className="text-[var(--accent-amber)]">
+                  {filterUses > 1
+                    ? t('Filter mahal dan tidak mengurangi polusi. Angkat sampahnya lebih dulu.')
+                    : t('Coba lagi dan ikuti petunjuk langkah berikutnya.')}
+                </p>
+              </div>
               <div className="flex flex-col gap-2">
                 <button type="button" onClick={resetMission} className="eco-btn-primary w-full py-2.5 text-sm">
                   {t('🔄 Reset Misi')}
@@ -837,7 +853,7 @@ export default function GameplayClient({
                   play('tile')
                   setSelectedHotspotId(null)
                   const msgs: Record<string, string> = {
-                    water:    t('Sungai — scan kualitas air'),
+                    water:    t('Sungai'),
                     grass:    t('Area hijau — cocok untuk pohon'),
                     tree:     t('Pohon teridentifikasi'),
                     polluted: t('Area tercemar — perlu dibersihkan!'),
@@ -872,7 +888,9 @@ export default function GameplayClient({
                 >
                   <span aria-hidden="true">⚠</span>
                   <span>
-                    {t('{count} titik masalah', { count: hotspots.length })}
+                    {hotspots.length === 0
+                      ? t('✓ Semua masalah teratasi')
+                      : t('{count} titik masalah', { count: hotspots.length })}
                     {criticalHotspots > 0 && ` · ${criticalHotspots} ${t('kritis')}`}
                   </span>
                   <span aria-hidden="true" className={showWarnings ? 'rotate-180' : ''}>
@@ -1042,25 +1060,31 @@ export default function GameplayClient({
                   </div>
                 </div>
               )}
-
-              {/* First-time hint strip */}
-              {!hasActed && !selectedHotspot && !missionComplete && !missionFailed && (
-                <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10 flex justify-center px-2">
-                  <p className="rounded-full bg-[rgba(10,34,26,0.82)] px-3 py-1 text-center text-xs leading-none text-[var(--text-secondary)]">
-                    {t('💡 Ketuk peta atau penanda ⚠ untuk melihat masalah, lalu pilih aksi di bawah.')}
-                  </p>
-                </div>
-              )}
             </div>
+
+            {step && (
+              <p
+                data-testid="next-step"
+                aria-live="polite"
+                className="flex-shrink-0 border-t px-2 py-1 text-center text-xs font-semibold text-foreground"
+                style={{ borderColor: 'var(--accent-teal)', background: 'var(--surface-selected)' }}
+              >
+                {t('👉 Langkah berikutnya: tekan {action}', { action: t(step.label) })}
+              </p>
+            )}
 
             {/* Action bar — every action stays visible without scrolling */}
             <div
-              className="grid flex-shrink-0 grid-cols-5 gap-1 border-t p-1.5 landscape:flex landscape:overflow-x-auto"
-              style={{ borderColor: 'var(--border-card)', background: 'var(--bg-card)' }}
+              className="grid flex-shrink-0 gap-1 border-t p-1.5 landscape:flex landscape:overflow-x-auto"
+              style={{
+                borderColor: 'var(--border-card)',
+                background: 'var(--bg-card)',
+                gridTemplateColumns: `repeat(${visibleActions.length}, minmax(0, 1fr))`,
+              }}
               role="group"
               aria-label={t('Aksi')}
             >
-              {ACTIONS.map((definition) => {
+              {visibleActions.map((definition) => {
                 const cost = ACTION_COSTS[definition.action]
                 const affordable = canAfford(cost, status)
                 const useful = isActionUseful(definition.action, mission.objectives, status)
@@ -1082,14 +1106,21 @@ export default function GameplayClient({
                             : undefined
                     }
                     className="action-btn flex min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-1 py-1 text-center transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-                    style={{ background: 'var(--surface-muted)', border: '1px solid var(--border-card)', minHeight: '54px' }}
+                    style={{
+                      background: 'var(--surface-muted)',
+                      border: definition.action === stepAction
+                        ? '2px solid var(--accent-teal)'
+                        : '1px solid var(--border-card)',
+                      minHeight: '54px',
+                    }}
                     onMouseEnter={(e) => {
                       if (!enabled) return
                       e.currentTarget.style.borderColor = 'var(--border-glow)'
                       e.currentTarget.style.background = 'var(--surface-selected)'
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--border-card)'
+                      e.currentTarget.style.borderColor =
+                        definition.action === stepAction ? 'var(--accent-teal)' : 'var(--border-card)'
                       e.currentTarget.style.background = 'var(--surface-muted)'
                     }}
                   >
