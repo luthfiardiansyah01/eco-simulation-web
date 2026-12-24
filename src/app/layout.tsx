@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'VRASS — Virtual River Awareness Simulation System',
     description: t(
-      'Adventure game simulasi ekosistem sungai. Selesaikan misi pemulihan lingkungan di 3 wilayah Jawa.'
+      'Adventure game simulasi ekosistem sungai. Selesaikan misi pemulihan lingkungan sungai di Jawa Barat.'
     ),
     applicationName: 'VRASS',
     manifest: '/manifest.json',

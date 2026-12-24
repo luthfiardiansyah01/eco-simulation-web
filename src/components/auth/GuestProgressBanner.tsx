@@ -68,7 +68,7 @@ export default function GuestProgressBanner({
         }}
       >
         <p className="text-xs font-medium text-[var(--accent-amber)]">
-          👤 {t('Mode tamu — progress tidak disimpan.')}
+          👤 {t('Mode tamu — progres tidak disimpan.')}
         </p>
         <SoundLink
           href="/login"
@@ -90,13 +90,13 @@ export default function GuestProgressBanner({
       </span>
       <p className="flex-1 text-xs leading-relaxed text-[var(--text-muted)]">
         <span className="font-semibold text-[var(--accent-amber)]">
-          {t('Mode tamu — progress tidak disimpan.')}
+          {t('Mode tamu — progres tidak disimpan.')}
         </span>{' '}
         <SoundLink
           href="/login"
           className="font-medium text-[var(--accent-amber)] hover:underline"
         >
-          {t('Masuk agar progress tersimpan.')}
+          {t('Masuk agar progres tersimpan.')}
         </SoundLink>
       </p>
     </div>

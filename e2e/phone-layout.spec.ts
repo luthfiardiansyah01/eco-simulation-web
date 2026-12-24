@@ -23,11 +23,13 @@ for (const screen of SCREENS) {
     await page.setViewportSize(screen)
     await markOnboardingDone(page)
     await openLevelOne(page)
+    // The development-only Next.js badge sits on top of the action bar.
+    await page.addStyleTag({ content: 'nextjs-portal { display: none }' })
 
     // Upright in every orientation: nothing is rotated with CSS.
     await expect(page.locator('#gameplay-root')).toHaveCSS('transform', 'none')
 
-    for (const action of ['clean_waste', 'plant_tree', 'build_filter', 'return_base']) {
+    for (const action of ['clean_waste', 'plant_tree', 'scan_water', 'deploy_drone', 'build_filter']) {
       await expect(page.getByTestId(`action-${action}`)).toBeInViewport({ ratio: 1 })
     }
     await expect(page.getByTestId('exit-game')).toBeInViewport({ ratio: 1 })

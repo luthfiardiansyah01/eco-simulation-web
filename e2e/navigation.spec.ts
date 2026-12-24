@@ -36,14 +36,14 @@ test('gameplay exit dialog can resume or leave for the menu', async ({ page }) =
   const dialog = page.getByRole('dialog', { name: 'Keluar dari Simulasi?' })
 
   await expect(page.getByTestId('exit-game')).toBeVisible()
-  await expect(page.getByTestId('exit-game')).toContainText('Keluar Game')
+  await expect(page.getByTestId('exit-game')).toContainText('Keluar main')
 
   await page.getByTestId('exit-game').click()
   await expect(dialog).toBeVisible()
   await expect(
-    dialog.getByText('Progress misi yang belum selesai tidak akan disimpan.')
+    dialog.getByText('Progres misi yang belum selesai tidak akan disimpan.')
   ).toBeVisible()
-  await expect(dialog.getByRole('link', { name: 'Kembali ke Briefing' })).toBeVisible()
+  await expect(dialog.getByRole('link', { name: 'Kembali ke Pengantar' })).toBeVisible()
 
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()

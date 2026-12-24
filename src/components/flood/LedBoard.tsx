@@ -10,7 +10,14 @@ import { LEVEL_COLOR, LEVEL_SYMBOL } from './flood-ui'
  * river would show. It repeats the community alert in a form that is readable
  * from a distance, and it does not replace the full alert above it.
  */
-export default function LedBoard({ level }: { level: AlertLevel }) {
+export default function LedBoard({
+  level,
+  forecast = false,
+}: {
+  level: AlertLevel
+  /** The level is expected, not yet measured. */
+  forecast?: boolean
+}) {
   const { t } = useI18n()
   const color = LEVEL_COLOR[level]
   const title = t(ALERT_CONTENT[level].title).toUpperCase()
@@ -28,7 +35,7 @@ export default function LedBoard({ level }: { level: AlertLevel }) {
         style={{ background: '#05090a', border: `2px solid ${color}` }}
       >
         <p className="text-xs tracking-[0.3em]" style={{ color }}>
-          {t('STATUS SUNGAI HILIR')}
+          {forecast ? t('PRAKIRAAN HILIR') : t('STATUS SUNGAI HILIR')}
         </p>
         <p className="mt-1 text-3xl font-extrabold tracking-widest" style={{ color }}>
           {LEVEL_SYMBOL[level]} {title}

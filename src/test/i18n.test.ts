@@ -38,7 +38,7 @@ describe('i18n translator', () => {
     expect(translate('en', 'Mengerti')).toBe('Got it')
     expect(translate('en', 'Beranda')).toBe('Home')
     expect(translate('en', 'Kembali ke Menu')).toBe('Back to Menu')
-    expect(translate('en', 'Kembali ke Region')).toBe('Back to Regions')
+    expect(translate('en', 'Kembali ke Wilayah')).toBe('Back to Regions')
     expect(translate('en', 'Kembali ke Daftar Misi')).toBe('Back to Mission List')
     expect(translate('en', 'LANJUTKAN')).toBe('CONTINUE')
     expect(translate('en', 'Level aktif: {level}', { level: 2 })).toBe(

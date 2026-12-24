@@ -23,7 +23,7 @@ export type CompleteMissionResult =
 const INVALID_PROGRESS: CompleteMissionResult = {
   ok: false,
   reason: 'invalid_progress',
-  message: 'Progress misi tidak valid. Reset misi lalu selesaikan semua objektif sebelum menyimpan.',
+  message: 'Progres misi tidak valid. Reset misi lalu selesaikan semua objektif sebelum menyimpan.',
 }
 
 function failure(error: { code?: string; message?: string }): CompleteMissionResult {
@@ -144,7 +144,7 @@ export async function completeMission(
 
   const row = (Array.isArray(data) ? data[0] : data) as UserProgressRow | null
   if (!row) {
-    return { ok: false, reason: 'error', message: 'Progress tidak dikembalikan oleh server.' }
+    return { ok: false, reason: 'error', message: 'Progres tidak dikembalikan oleh server.' }
   }
 
   return { ok: true, progress: mapUserProgress(row) }
