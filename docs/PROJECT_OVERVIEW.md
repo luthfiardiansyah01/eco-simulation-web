@@ -32,7 +32,7 @@ Used in every document in `docs/`.
 | Audience | Database role | Status |
 |---|---|---|
 | Student (11–16) | `student` (default) | **Partial**: can play and take the quiz; no class screens |
-| Teacher | `teacher` | **Partial**: creates classes and student accounts; no results screen yet |
+| Teacher | `teacher` | **Partial**: classes, student accounts, results and export; no assignments |
 | Community and government (read-only) | `viewer` | **Proposed**: the role value exists but grants nothing and has no screen |
 | Administrator | `admin` | **Proposed**: the role value exists but grants nothing |
 | Guest (no account) | none | **Implemented**: can play; nothing is saved |
@@ -51,7 +51,7 @@ Roles are defined in `supabase/migrations/20261224000000_roles_classes.sql`.
 | Progress and attempt history | **Implemented** | Server replays the actions to verify a completed mission |
 | Gamification | **Partial** | Research points and seven server-granted achievements |
 | Environmental learning and assessment | **Partial** | Objective, three-question quiz and reflection per mission; content is a draft without teacher review |
-| Classes | **Partial** | Teachers create classes and issue student accounts; no results, assignments or export |
+| Classes | **Partial** | Student accounts, per-student results and CSV export; no assignments |
 | Languages | **Implemented** | Indonesian (default) and English (`src/lib/i18n.ts`) |
 | Installable app | **Partial** | PWA, plus an Android shell that loads the deployed website |
 

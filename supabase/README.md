@@ -169,6 +169,10 @@ their classes and memberships, but not the students' own progress.
 
 The accounts use addresses at `students.vrass.invalid`, which cannot receive mail. A teacher with issued accounts must delete them before deleting their own account. Deleting a class or school directly in SQL leaves its students' auth users behind: delete the students first.
 
+## Class results
+
+`20261229000000_class_results.sql` adds `class_results()`, used by the teacher's results page. Until it is applied that page says results cannot be loaded.
+
 ## Server achievements
 
 `20261227000000_server_achievements.sql` adds `claim_achievements()` and stops clients from inserting achievements. Deploy the app first, then apply it: an older app version would silently stop unlocking achievements.

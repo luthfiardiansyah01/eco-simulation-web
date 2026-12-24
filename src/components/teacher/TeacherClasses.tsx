@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import { MAX_STUDENTS_PER_REQUEST, parseAliases } from '@/lib/students/accounts'
@@ -152,6 +153,10 @@ function ClassCard({ item }: { item: TeacherClass }) {
           {t('Kode kelas')}: <strong className="font-mono text-base text-foreground">{item.code}</strong>
         </p>
       </div>
+
+      <Link href={`/teacher/class/${item.id}`} className="eco-btn-secondary mt-3 inline-block px-4 py-2 text-xs print:hidden">
+        {t('Lihat hasil')}
+      </Link>
 
       {credentials.length > 0 && (
         <div className="mt-3 rounded-xl border border-[var(--accent-amber)] p-3" data-testid="new-pins">

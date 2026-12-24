@@ -11,11 +11,11 @@
 | Environmental learning | Each mission states a learning objective; players get an explanation of cause and effect | **Implemented**; text needs teacher review |
 | Adventure missions | Choose region and mission, read the briefing, play, succeed or fail, try again | **Partial**: two missions |
 | Simulation | Actions change the environment predictably; readable on a phone | **Implemented**; tested at phone screen sizes, not on a physical phone |
-| Assessment | Short quiz and one reflection per mission, stored per student | **Implemented**; content needs teacher review, teachers have no screen yet |
+| Assessment | Short quiz and one reflection per mission, stored per student | **Implemented**; content needs teacher review |
 | Gamification | Points and achievements granted by the server; promised rewards really unlock | **Implemented** |
 | Attempt history | Completed, failed and abandoned runs are recorded and verified | **Implemented** |
 | Student accounts | Pseudonymous, safe for children, issued through a class | **Implemented**; not yet tried against a real Supabase project |
-| Teacher basics | Create a class, add students, identify them, assign a mission, see results, export; on laptop and phone | **Partial**: classes, accounts and aliases; no assignments, results or export |
+| Teacher basics | Create a class, add students, identify them, assign a mission, see results, export; on laptop and phone | **Partial**: everything except assigning a mission; export needs a browser, not the Android app |
 | Privacy | No personal data public; account and data can be deleted | **Implemented** in code; live state **Unknown** |
 | Languages | Indonesian and English for all new text | **Implemented** for existing text |
 
