@@ -93,6 +93,10 @@ Returns `{ "outcome": "...", "progress": <user_progress row or null> }`. The ser
 | `22023` | Invalid attempt, difficulty, action or mission |
 | `P0001` | Unaffordable action; previous level not completed; completion cooldown (30 s); more than 120 attempts in an hour for an unfinished run |
 
+## `submit_stage_b` (signed-in users)
+
+Used by the level 1 prototype (`20261231000000`). Takes `p_attempt_id`, `p_difficulty` (`easy`, `normal`, `hard`), `p_actions` (1 to 12 of `angkut`, `edukasi`, `ipal`, `tanam`, `aerator`, `rain`), `p_duration_seconds` and `p_reason`, and returns the same shape as `submit_attempt`. A game with two rains and water quality of at least 80 completes `west-java` level 1. Errors: `28000`, `22023` invalid attempt or action, `P0001` cooldown or rate limit.
+
 ## `submit_quiz` and `save_reflection` (signed-in users)
 
 `submit_quiz(p_attempt_id uuid, p_region_id text, p_level integer, p_answers integer[])` takes one zero-based option index per question and returns `{ "score", "total" }`. A repeated id returns the first result. Errors: `28000`, `22023` invalid submission, `P0001` more than 30 submissions in an hour.
@@ -129,9 +133,9 @@ Takes no parameters. Grants every achievement the caller has earned according to
 | `join_class(p_code text)` | student | class id | Case and spaces ignored. `42501`, `22023` unknown code |
 | `remove_class_member(p_class_id, p_student_id)` | class teacher, or the student | nothing | `42501` |
 | `my_school_id()`, `teaches_class()`, `teaches_student()`, `in_class()` | signed in | value about the caller | Used by policies |
-| `complete_mission(...)` | **closed to clients** by `20261225000000` | progress row | Called by `submit_attempt`. The app still falls back to it before that migration |
+| `complete_mission(...)` | **closed to clients** by `20261225000000` | progress row | Checks the metrics, then calls `record_mission_completion`. Called by `submit_attempt`. The app still falls back to it before that migration |
 | `get_leaderboard(p_limit)` | **closed to clients** by `20261223000000` | ranking rows | Adapter remains, unused by any page |
-| `replay_mission(...)`, `random_pseudonym()`, `handle_new_user()` | internal | | Not callable by clients |
+| `replay_mission(...)`, `replay_stage_b(...)`, `record_mission_completion(...)`, `random_pseudonym()`, `handle_new_user()` | internal | | Not callable by clients |
 
 The teacher screen calls `create_class` and `remove_class_member`. No screen calls `join_class` yet.
 

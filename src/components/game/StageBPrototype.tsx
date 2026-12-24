@@ -1,14 +1,17 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import AchievementToast from '@/components/game/AchievementToast'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
 import { BackLink } from '@/components/layout/Navigation'
 import type { MapHotspot } from '@/lib/gameplay/hotspots'
 import {
   ACTION_COST,
   ROUNDS,
+  SERVER_DIFFICULTY,
   WATER_TARGET,
   applyAction,
+  attemptActions,
   blockedReason,
   isFinished,
   isWon,
@@ -20,7 +23,14 @@ import {
   type StageBLevel,
   type StageBState,
 } from '@/lib/gameplay/stage-b'
-import type { GameAction } from '@/types'
+import { newAttemptId } from '@/lib/gameplay/session'
+import { checkAndUnlockAchievements } from '@/lib/supabase/achievements'
+import {
+  recordStageBAttempt,
+  submitStageBWin,
+  type StageBAttempt,
+} from '@/lib/supabase/progress'
+import type { Achievement, GameAction } from '@/types'
 
 // Prototype copy is Indonesian only; translate it when it moves into the game.
 
@@ -126,16 +136,94 @@ const card = 'rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)]
 const primary =
   'min-h-12 w-full rounded-xl bg-emerald-500 px-4 py-3 text-base font-bold text-emerald-950 disabled:cursor-not-allowed disabled:opacity-40'
 
+type SaveState = 'saving' | 'saved' | 'guest' | 'error'
+
+const SAVE_MESSAGES: Record<SaveState, string> = {
+  saving: '⏳ Menyimpan...',
+  saved: '✓ Progres tersimpan!',
+  guest: '⚠ Masuk untuk menyimpan progres',
+  error: '⚠ Gagal menyimpan progres',
+}
+
+/** One play-through as the server receives it. */
+type Play = { id: string; startedAt: number }
+
+const newPlay = (): Play => ({ id: newAttemptId(), startedAt: Date.now() })
+
+function toAttempt(play: Play, state: StageBState): StageBAttempt {
+  return {
+    id: play.id,
+    difficulty: SERVER_DIFFICULTY[state.level],
+    actions: attemptActions(state),
+    durationSeconds: Math.round((Date.now() - play.startedAt) / 1000),
+  }
+}
+
 export default function StageBPrototype() {
   const [state, setState] = useState<StageBState | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [report, setReport] = useState<{ lines: string[]; before: number } | null>(null)
   const triggerRef = useRef<MapActionTrigger | null>(null)
+  const [save, setSave] = useState<{ state: SaveState; message?: string } | null>(null)
+  const [achievements, setAchievements] = useState<Achievement[]>([])
+  const playRef = useRef<Play | null>(null)
+  const unfinishedRef = useRef<StageBState | null>(null)
+
+  useEffect(() => {
+    unfinishedRef.current = state && !isFinished(state) ? state : null
+  }, [state])
+
+  // Leaving mid-game is part of the learning history too.
+  useEffect(
+    () => () => {
+      const left = unfinishedRef.current
+      const play = playRef.current
+      if (!left || !play || attemptActions(left).length === 0) return
+      void recordStageBAttempt(toAttempt(play, left), 'abandoned')
+    },
+    []
+  )
+
+  useEffect(() => {
+    if (achievements.length === 0) return
+    const timer = window.setTimeout(() => setAchievements([]), 4000)
+    return () => window.clearTimeout(timer)
+  }, [achievements])
+
+  const saveWin = async (won: StageBState) => {
+    const play = playRef.current
+    if (!play) return
+    setSave({ state: 'saving' })
+
+    try {
+      const result = await submitStageBWin(toAttempt(play, won))
+      if (!result.ok) {
+        setSave({ state: result.reason === 'guest' ? 'guest' : 'error', message: result.message })
+        return
+      }
+      setSave({ state: 'saved' })
+      setAchievements(
+        await checkAndUnlockAchievements({
+          treesPlanted: 0,
+          pollutionLevel: 100 - waterQuality(won),
+          missionsCompleted: result.progress.completedLevels.length,
+          researchPoints: result.progress.researchPoints,
+        })
+      )
+    } catch (error) {
+      console.error('Failed to save the game', error)
+      // Keep "saved" if only the achievement check failed.
+      setSave((current) => (current?.state === 'saved' ? current : { state: 'error' }))
+    }
+  }
+
   const registerTrigger = useCallback((trigger: MapActionTrigger) => {
     triggerRef.current = trigger
   }, [])
 
   const start = (level: StageBLevel) => {
+    playRef.current = newPlay()
+    setSave(null)
     setState(startState(level))
     setSelectedId(null)
     setReport(null)
@@ -153,13 +241,17 @@ export default function StageBPrototype() {
     setReport({ lines: rainReport(state, after), before: waterQuality(state) })
     setState(after)
     setSelectedId(null)
+
+    if (!isFinished(after)) return
+    if (isWon(after)) void saveWin(after)
+    else if (playRef.current) void recordStageBAttempt(toAttempt(playRef.current, after), 'failed')
   }
 
   const header = (
     <header className="space-y-2">
       <BackLink href="/" label="Kembali ke Menu" />
       <p className="inline-block rounded-full border border-amber-400/60 px-3 py-1 text-xs font-bold text-amber-400">
-        PROTOTIPE · DATA SIMULASI · hasil tidak disimpan
+        PROTOTIPE · DATA SIMULASI
       </p>
       <h1 className="text-2xl font-bold text-foreground">Selamatkan Sungai Kampung</h1>
     </header>
@@ -210,6 +302,7 @@ export default function StageBPrototype() {
 
   return (
     <div className="space-y-4">
+      <AchievementToast achievements={achievements} />
       {header}
 
       <div className={card}>
@@ -282,6 +375,19 @@ export default function StageBPrototype() {
               {state.sewage && <li>Limbah rumah belum diolah.</li>}
               {state.erosion && <li>Tebing masih tergerus hujan.</li>}
             </ul>
+          )}
+          {save && (
+            <div className="space-y-2" data-testid="save-status" aria-live="polite">
+              <p className="text-sm text-foreground">{SAVE_MESSAGES[save.state]}</p>
+              {save.state === 'error' && (
+                <>
+                  {save.message && <p className="text-sm text-amber-400">{save.message}</p>}
+                  <button type="button" className={primary} onClick={() => void saveWin(state)}>
+                    Coba simpan lagi
+                  </button>
+                </>
+              )}
+            </div>
           )}
           <div className="text-sm text-[var(--text-muted)]">
             {state.history.map((actions, index) => (

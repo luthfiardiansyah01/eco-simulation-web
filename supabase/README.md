@@ -193,3 +193,11 @@ and `starting_energy`). When you change action costs, effects or difficulty pres
 `src/lib/gameplay`, update `replay_mission` in a new migration. `src/test/attempts.test.ts`
 fails if they differ.
 
+## Level 1 with rounds
+
+`20261231000000_stage_b_level_one.sql` adds `replay_stage_b()` and `submit_stage_b()`, used by
+the prototype at `/prototype/level-1`, and moves the completion rules of `complete_mission`
+into `record_mission_completion()` so both games share them. It is additive: apply it before
+or together with the app release. Until it is applied the prototype still plays, but says
+saving is not active. When you change a rule in `src/lib/gameplay/stage-b.ts`, update
+`replay_stage_b` in a new migration. `src/test/stage-b-server.test.ts` fails if they differ.
