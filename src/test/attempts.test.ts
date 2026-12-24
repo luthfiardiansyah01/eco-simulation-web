@@ -11,6 +11,7 @@ import { MISSIONS } from '@/data/regions'
 import { ACTION_COSTS, applyAction, canAfford } from '@/lib/gameplay/actions'
 import { DIFFICULTY_ORDER, getStartingStatus } from '@/lib/gameplay/difficulty'
 import type { GameAction } from '@/types'
+import { STEP_MISSIONS } from './legacy-mission'
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8')
 const USER = '00000000-0000-0000-0000-000000000001'
@@ -79,7 +80,7 @@ describe('replay parity with the game engine', () => {
       'select * from public.mission_catalog order by region_id, level'
     )
     expect(rows).toHaveLength(MISSIONS.length)
-    for (const mission of MISSIONS) {
+    for (const mission of STEP_MISSIONS) {
       const row = rows.find((r) => r.region_id === mission.regionId && r.level === mission.level)
       const target = (metric: string) =>
         mission.objectives.find((o) => o.metric === metric)?.target ?? null

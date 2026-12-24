@@ -34,7 +34,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('difficulty selection changes starting values and the gameplay URL', async ({ page }) => {
-  await page.goto('/briefing/west-java/1')
+  await page.goto('/briefing/west-java/2')
   await expect(page.locator('a[aria-current="true"]')).toContainText('Normal')
   await expectStartingStats(page, 'Normal', {
     pollution: '78%',
@@ -42,8 +42,8 @@ test('difficulty selection changes starting values and the gameplay URL', async 
     water: '31%',
     fish: '18%',
     trees: '23',
-    credits: '2.000',
-    energy: '270',
+    credits: '2.500',
+    energy: '300',
   })
 
   await page.getByRole('link', { name: /Mudah/ }).click()
@@ -55,8 +55,8 @@ test('difficulty selection changes starting values and the gameplay URL', async 
     water: '46%',
     fish: '32%',
     trees: '31',
-    credits: '2.600',
-    energy: '330',
+    credits: '3.100',
+    energy: '360',
     drones: '4',
   })
 
@@ -69,25 +69,25 @@ test('difficulty selection changes starting values and the gameplay URL', async 
     water: '24%',
     fish: '13%',
     trees: '20',
-    credits: '1.950',
-    energy: '230',
+    credits: '2.450',
+    energy: '260',
     drones: '2',
   })
 
   await page.getByRole('link', { name: /Mulai Simulasi/ }).click()
-  await expect(page).toHaveURL(/\/play\/west-java\/1\?difficulty=hard$/)
+  await expect(page).toHaveURL(/\/play\/west-java\/2\?difficulty=hard$/)
   await expect(page.getByTestId('env-pollution')).toHaveText('82%')
   await expect(page.getByTestId('env-biodiversity')).toHaveText('16%')
   await expect(page.getByTestId('env-waterQuality')).toHaveText('24%')
   await expect(page.getByTestId('env-fishPopulation')).toHaveText('13%')
-  await expect(page.getByTestId('resource-trees')).toHaveText('20/50')
-  await expect(page.getByTestId('resource-credits')).toHaveText('1950')
-  await expect(page.getByTestId('resource-energy')).toHaveText('230')
+  await expect(page.getByTestId('resource-trees')).toHaveText('20/100')
+  await expect(page.getByTestId('resource-credits')).toHaveText('2450')
+  await expect(page.getByTestId('resource-energy')).toHaveText('260')
   await expect(page.getByTestId('resource-drones')).toHaveText('2/5')
 })
 
 test('unknown difficulty values fall back to normal', async ({ page }) => {
-  await page.goto('/briefing/west-java/1?difficulty=impossible')
+  await page.goto('/briefing/west-java/2?difficulty=impossible')
   await expect(page.getByText('Mode Normal')).toBeVisible()
   await expect(page.locator('a[aria-current="true"]')).toContainText('Normal')
   await expect(page.getByText('78%', { exact: true })).toBeVisible()

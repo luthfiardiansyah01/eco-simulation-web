@@ -27,8 +27,8 @@ export const LESSONS: Lesson[] = [
     regionId: 'west-java',
     level: 1,
     objective: {
-      id: 'Menjelaskan bagaimana sampah, pohon di tepi sungai, dan penyaringan air memengaruhi kehidupan di sungai.',
-      en: 'Explain how waste, riverbank trees, and water filtering affect life in a river.',
+      id: 'Menjelaskan bagaimana sampah, limbah rumah, pohon di tepi sungai, dan kebiasaan warga memengaruhi sungai.',
+      en: 'Explain how rubbish, household wastewater, riverbank trees, and daily habits affect a river.',
     },
     questions: [
       {

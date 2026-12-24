@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeLevelOne, openLevelOne } from './support/mission'
+import { completeLevelOne, openLevelOne, openLevelTwo } from './support/mission'
 import { mockSupabase, signIn } from './support/supabase'
 
 async function answerAll(page: Page, choices: number[]) {
@@ -52,10 +52,9 @@ test('a mission without a lesson has no quiz page', async ({ page }) => {
 })
 
 test('an action shows what changed and why', async ({ page }) => {
-  await openLevelOne(page)
-  await page.getByTestId('action-clean_waste').click()
+  await openLevelTwo(page)
+  await page.getByTestId('action-plant_tree').click()
 
   const effect = page.getByTestId('action-effect')
-  await expect(effect).toContainText('Polusi 78% → 63%')
-  await expect(effect).toContainText('Sampah diangkat')
+  await expect(effect).toContainText('Pohon 23 → 33')
 })

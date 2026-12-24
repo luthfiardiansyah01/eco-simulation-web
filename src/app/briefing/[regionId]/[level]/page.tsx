@@ -2,6 +2,7 @@ import SoundLink from '@/components/audio/SoundLink'
 import GuestProgressBanner from '@/components/auth/GuestProgressBanner'
 import { AdventureSteps, BackLink, Breadcrumbs } from '@/components/layout/Navigation'
 import { findLesson } from '@/data/lessons'
+import { INCOME, ROUNDS, WATER_TARGET, startState, waterQuality } from '@/lib/gameplay/stage-b'
 import { MISSIONS, MISSION_LEVELS } from '@/data/regions'
 import {
   DIFFICULTIES,
@@ -47,6 +48,14 @@ export default async function BriefingPage({
     'east-java':    { emoji: '🌊', color: 'region-hero-blue' },
   }
   const meta = regionMeta[regionId] ?? { emoji: '🌿', color: 'region-hero-green' }
+
+  // The rounds game has its own money and no other resources.
+  const roundsLevel = ({ easy: 'mudah', normal: 'normal', hard: 'sulit' } as const)[difficulty]
+  const roundsText = {
+    easy: ['Dana lebih banyak', 'Dana tiap ronde lebih banyak, jadi lebih banyak pilihan yang berhasil.'],
+    normal: ['Dana pas-pasan', 'Dana cukup untuk mengatasi semua sumber pencemaran bila urutannya tepat.'],
+    hard: ['Dana sangat ketat', 'Dana ronde pertama lebih sedikit. Hampir tidak boleh ada pilihan yang sia-sia.'],
+  } as const
 
   const objectiveIcons = ['🎯', '🔬', '🌱', '💧', '📊', '🦋']
   const rewardIcons = ['⭐', '🏆', '💎', '🔓', '🌿', '📈']
@@ -143,11 +152,18 @@ export default async function BriefingPage({
             <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--accent-teal)]">{t('Cara Bermain')}</h2>
           </div>
           <ol className="space-y-2.5">
-            {[
-              'Pantau status lingkungan saat bermain.',
-              'Pilih aksi di panel bawah. Setiap aksi memakai kredit atau energi.',
-              'Capai semua objektif sebelum sumber daya habis untuk menang.',
-            ].map((step, index) => (
+            {(mission.rounds
+              ? [
+                  'Ketuk lokasi di peta dan baca petunjuknya.',
+                  'Pilih tindakan. Dana tiap ronde terbatas.',
+                  'Turunkan hujan, lihat akibatnya, lalu perbaiki rencana di ronde berikutnya.',
+                ]
+              : [
+                  'Pantau status lingkungan saat bermain.',
+                  'Pilih aksi di panel bawah. Setiap aksi memakai kredit atau energi.',
+                  'Capai semua objektif sebelum sumber daya habis untuk menang.',
+                ]
+            ).map((step, index) => (
               <li key={step} className="flex items-start gap-3">
                 <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[var(--surface-selected)] text-[10px] font-bold text-[var(--accent-teal)]">
                   {index + 1}
@@ -156,9 +172,11 @@ export default async function BriefingPage({
               </li>
             ))}
           </ol>
-          <p className="mt-3 rounded-lg bg-[var(--surface-muted)] px-3 py-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
-            {t('❔ Panduan lengkap juga bisa dibuka kapan saja lewat tombol Panduan di dalam permainan.')}
-          </p>
+          {!mission.rounds && (
+            <p className="mt-3 rounded-lg bg-[var(--surface-muted)] px-3 py-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
+              {t('❔ Panduan lengkap juga bisa dibuka kapan saja lewat tombol Panduan di dalam permainan.')}
+            </p>
+          )}
         </div>
 
         {/* Rewards */}
@@ -212,7 +230,7 @@ export default async function BriefingPage({
                   </div>
                   <p className="text-xs font-semibold text-foreground">{t(option.label)}</p>
                   <p className="mt-0.5 text-[10px] leading-tight text-[var(--text-muted)]">
-                    {t(option.tagline)}
+                    {t(mission.rounds ? roundsText[id][0] : option.tagline)}
                   </p>
                 </SoundLink>
               )
@@ -230,13 +248,22 @@ export default async function BriefingPage({
                   {t('Mode {label}', { label: t(selectedDifficulty.label) })}
                 </p>
                 <p className="mt-0.5 text-[10px] leading-tight text-[var(--text-muted)]">
-                  {t(selectedDifficulty.description)}
+                  {t(mission.rounds ? roundsText[difficulty][1] : selectedDifficulty.description)}
                 </p>
               </div>
             </div>
 
             <div data-testid="starting-stats" className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] sm:grid-cols-4">
-              {[
+              {(mission.rounds
+                ? [
+                    ...INCOME[roundsLevel].map((coins, index) => [
+                      t('🪙 Dana ronde {round}', { round: index + 1 }),
+                      `${coins}`,
+                    ]),
+                    [t('💧 Air'), `${waterQuality(startState(roundsLevel))}`],
+                    [t('🎯 Target'), `${WATER_TARGET}`],
+                  ]
+                : [
                 [t('☁️ Polusi'), `${startingStatus.pollution}%`],
                 [t('🦋 Bio'), `${startingStatus.biodiversity}%`],
                 [t('💧 Air'), `${startingStatus.waterQuality}%`],
@@ -245,7 +272,8 @@ export default async function BriefingPage({
                 [t('🚁 Drone'), `${startingStatus.drones}`],
                 [t('💰 Kredit'), formatNumber(startingStatus.credits, language)],
                 [t('⚡ Energi'), `${startingStatus.energy}`],
-              ].map(([label, value]) => (
+                  ]
+              ).map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between gap-2">
                   <span className="text-[var(--text-muted)]">{label}</span>
                   <span className="font-medium text-foreground">{value}</span>
@@ -255,7 +283,9 @@ export default async function BriefingPage({
           </div>
 
           <p className="mt-2 text-[10px] text-[var(--text-muted)]">
-            {t('Kesulitan hanya memengaruhi kondisi awal dan sumber daya. Objektif dan hadiah tetap sama.')}
+            {mission.rounds
+              ? t('Kesulitan hanya memengaruhi dana. Ada {rounds} ronde, dan objektif serta hadiah tetap sama.', { rounds: ROUNDS })
+              : t('Kesulitan hanya memengaruhi kondisi awal dan sumber daya. Objektif dan hadiah tetap sama.')}
           </p>
         </div>
 

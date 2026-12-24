@@ -3,6 +3,7 @@ import { parseDifficulty } from '@/lib/gameplay/difficulty'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslator } from '@/lib/i18n-server'
 import { localizeMission } from '@/lib/i18n-content'
+import RiverRoundsGame from '@/components/game/RiverRoundsGame'
 import GameplayClient from './GameplayClient'
 
 export const dynamic = 'force-dynamic'
@@ -24,6 +25,17 @@ export default async function PlayPage({
       redirect(`/mission/${regionId}`)
     }
     notFound()
+  }
+
+  if (mission.rounds) {
+    return (
+      <RiverRoundsGame
+        regionId={regionId}
+        level={levelNumber}
+        title={localizeMission(mission, language).title}
+        difficulty={parseDifficulty(difficultyParam)}
+      />
+    )
   }
 
   return (

@@ -1,9 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import SoundToggle from '@/components/audio/SoundToggle'
+import { useSound } from '@/components/audio/SoundProvider'
+import { useI18n } from '@/components/settings/PreferencesProvider'
 import AchievementToast from '@/components/game/AchievementToast'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
 import { BackLink } from '@/components/layout/Navigation'
+import type { Difficulty } from '@/lib/gameplay/difficulty'
 import type { MapHotspot } from '@/lib/gameplay/hotspots'
 import {
   ACTION_COST,
@@ -31,8 +36,6 @@ import {
   type StageBAttempt,
 } from '@/lib/supabase/progress'
 import type { Achievement, GameAction } from '@/types'
-
-// Prototype copy is Indonesian only; translate it when it moves into the game.
 
 type Place = {
   id: string
@@ -110,12 +113,6 @@ const PLACES: Place[] = [
   },
 ]
 
-const LEVELS: { id: StageBLevel; label: string; hint: string }[] = [
-  { id: 'mudah', label: 'Mudah', hint: 'Dana lebih banyak' },
-  { id: 'normal', label: 'Normal', hint: 'Dana pas-pasan' },
-  { id: 'sulit', label: 'Sulit', hint: 'Dana sangat ketat' },
-]
-
 /** Whether the problem at a place can be seen right now. */
 function isProblem(state: StageBState, action: StageBAction): boolean {
   switch (action) {
@@ -132,7 +129,17 @@ function isProblem(state: StageBState, action: StageBAction): boolean {
   }
 }
 
+const ACTION_SOUNDS = {
+  angkut: 'clean',
+  edukasi: 'map',
+  ipal: 'filter',
+  tanam: 'plant',
+  aerator: 'water',
+} as const
+
 const card = 'rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)]/70 p-4'
+const secondary =
+  'block min-h-12 w-full rounded-xl border border-[var(--border-card)] px-4 py-3 text-center text-base font-bold text-foreground'
 const primary =
   'min-h-12 w-full rounded-xl bg-emerald-500 px-4 py-3 text-base font-bold text-emerald-950 disabled:cursor-not-allowed disabled:opacity-40'
 
@@ -159,27 +166,45 @@ function toAttempt(play: Play, state: StageBState): StageBAttempt {
   }
 }
 
-export default function StageBPrototype() {
-  const [state, setState] = useState<StageBState | null>(null)
+const LEVEL_OF: Record<Difficulty, StageBLevel> = { easy: 'mudah', normal: 'normal', hard: 'sulit' }
+
+export default function RiverRoundsGame({
+  regionId,
+  level,
+  title,
+  difficulty,
+}: {
+  regionId: string
+  level: number
+  title: string
+  difficulty: Difficulty
+}) {
+  const { t } = useI18n()
+  const { play: playSound, startAmbience, stopAmbience } = useSound()
+  const [state, setState] = useState(() => startState(LEVEL_OF[difficulty]))
+  const [play, setPlay] = useState(newPlay)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [report, setReport] = useState<{ lines: string[]; before: number } | null>(null)
   const triggerRef = useRef<MapActionTrigger | null>(null)
   const [save, setSave] = useState<{ state: SaveState; message?: string } | null>(null)
   const [achievements, setAchievements] = useState<Achievement[]>([])
-  const playRef = useRef<Play | null>(null)
-  const unfinishedRef = useRef<StageBState | null>(null)
+  const unfinishedRef = useRef<{ play: Play; state: StageBState } | null>(null)
 
   useEffect(() => {
-    unfinishedRef.current = state && !isFinished(state) ? state : null
-  }, [state])
+    unfinishedRef.current = isFinished(state) ? null : { play, state }
+  }, [play, state])
+
+  useEffect(() => {
+    startAmbience()
+    return () => stopAmbience()
+  }, [startAmbience, stopAmbience])
 
   // Leaving mid-game is part of the learning history too.
   useEffect(
     () => () => {
       const left = unfinishedRef.current
-      const play = playRef.current
-      if (!left || !play || attemptActions(left).length === 0) return
-      void recordStageBAttempt(toAttempt(play, left), 'abandoned')
+      if (!left || attemptActions(left.state).length === 0) return
+      void recordStageBAttempt(toAttempt(left.play, left.state), 'abandoned')
     },
     []
   )
@@ -191,8 +216,6 @@ export default function StageBPrototype() {
   }, [achievements])
 
   const saveWin = async (won: StageBState) => {
-    const play = playRef.current
-    if (!play) return
     setSave({ state: 'saving' })
 
     try {
@@ -202,6 +225,7 @@ export default function StageBPrototype() {
         return
       }
       setSave({ state: 'saved' })
+      playSound('missionComplete')
       setAchievements(
         await checkAndUnlockAchievements({
           treesPlanted: 0,
@@ -221,62 +245,50 @@ export default function StageBPrototype() {
     triggerRef.current = trigger
   }, [])
 
-  const start = (level: StageBLevel) => {
-    playRef.current = newPlay()
-    setSave(null)
-    setState(startState(level))
+  const restart = () => {
+    playSound('click')
+    setPlay(newPlay())
+    setState(startState(LEVEL_OF[difficulty]))
     setSelectedId(null)
     setReport(null)
+    setSave(null)
+    setAchievements([])
   }
 
   const act = (place: Place) => {
-    if (!state || blockedReason(state, place.action)) return
+    if (blockedReason(state, place.action)) return
     setState(applyAction(state, place.action))
     triggerRef.current?.(place.effect)
+    playSound(ACTION_SOUNDS[place.action])
   }
 
   const letItRain = () => {
-    if (!state) return
     const after = rain(state)
     setReport({ lines: rainReport(state, after), before: waterQuality(state) })
     setState(after)
     setSelectedId(null)
+    playSound('water')
 
     if (!isFinished(after)) return
     if (isWon(after)) void saveWin(after)
-    else if (playRef.current) void recordStageBAttempt(toAttempt(playRef.current, after), 'failed')
+    else void recordStageBAttempt(toAttempt(play, after), 'failed')
   }
 
   const header = (
     <header className="space-y-2">
-      <BackLink href="/" label="Kembali ke Menu" />
+      <div className="flex items-center justify-between gap-2">
+        <BackLink
+          href={`/briefing/${regionId}/${level}?difficulty=${difficulty}`}
+          label={t('Kembali ke Pengantar')}
+        />
+        <SoundToggle floating={false} />
+      </div>
       <p className="inline-block rounded-full border border-amber-400/60 px-3 py-1 text-xs font-bold text-amber-400">
-        PROTOTIPE · DATA SIMULASI
+        {t('DATA SIMULASI')}
       </p>
-      <h1 className="text-2xl font-bold text-foreground">Selamatkan Sungai Kampung</h1>
+      <h1 className="text-2xl font-bold text-foreground">{title}</h1>
     </header>
   )
-
-  if (!state) {
-    return (
-      <div className="space-y-4">
-        {header}
-        <div className={`${card} space-y-2 text-base text-foreground`}>
-          <p>Air sungai di kampungmu kotor. Target: kualitas air minimal {WATER_TARGET}.</p>
-          <p>Kamu punya {ROUNDS} ronde. Di tiap ronde, selidiki lokasi, pakai dana, lalu hujan turun.</p>
-          <p>Dana tidak cukup untuk semuanya, jadi pilih dengan cermat.</p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {LEVELS.map((level) => (
-            <button key={level.id} type="button" onClick={() => start(level.id)} className={primary}>
-              Mulai {level.label}
-              <span className="block text-xs font-normal">{level.hint}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-    )
-  }
 
   const water = waterQuality(state)
   const finished = isFinished(state)
@@ -301,29 +313,30 @@ export default function StageBPrototype() {
   )
 
   return (
-    <div className="space-y-4">
+    <main className="min-h-screen p-4 sm:p-6">
+    <div className="mx-auto max-w-3xl space-y-4">
       <AchievementToast achievements={achievements} />
       {header}
 
       <div className={card}>
         <div className="flex justify-between gap-3 text-sm font-bold text-foreground">
           <span data-testid="round">{report
-              ? `Hujan ronde ${state.history.length}`
+              ? t('Hujan ronde {round}', { round: state.history.length })
               : finished
-                ? 'Selesai'
-                : `Ronde ${round} dari ${ROUNDS}`}</span>
-          <span data-testid="coins">🪙 {state.coins} koin</span>
+                ? t('Selesai')
+                : t('Ronde {round} dari {total}', { round, total: ROUNDS })}</span>
+          <span data-testid="coins">🪙 {t('{coins} koin', { coins: state.coins })}</span>
         </div>
         <div className="mt-2 flex justify-between text-sm text-foreground">
-          <span>Kualitas air</span>
+          <span>{t('Kualitas air')}</span>
           <span data-testid="water">
-            {water} / target {WATER_TARGET}
+            {t('{value} / target {target}', { value: water, target: WATER_TARGET })}
           </span>
         </div>
         <div
           className="relative mt-1 h-3 overflow-hidden rounded-full bg-black/30"
           role="progressbar"
-          aria-label="Kualitas air"
+          aria-label={t('Kualitas air')}
           aria-valuenow={water}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -351,39 +364,39 @@ export default function StageBPrototype() {
 
       {report ? (
         <section className={`${card} space-y-3`} data-testid="rain-report" aria-live="polite">
-          <h2 className="text-lg font-bold text-foreground">🌧️ Hujan turun</h2>
+          <h2 className="text-lg font-bold text-foreground">🌧️ {t('Hujan turun')}</h2>
           <p className="text-sm text-[var(--text-muted)]">
-            Kualitas air: {report.before} → {water}
+            {t('Kualitas air')}: {report.before} → {water}
           </p>
           <ul className="list-disc space-y-1 pl-5 text-base text-foreground">
             {report.lines.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>{t(line)}</li>
             ))}
           </ul>
           <button type="button" className={primary} onClick={() => setReport(null)}>
-            {finished ? 'Lihat hasil' : `Lanjut ke ronde ${round}`}
+            {finished ? t('Lihat hasil') : t('Lanjut ke ronde {round}', { round })}
           </button>
         </section>
       ) : finished ? (
         <section className={`${card} space-y-3`} data-testid="result">
           <h2 className="text-xl font-bold text-foreground">
-            {isWon(state) ? '🎉 Sungai pulih!' : 'Sungai belum pulih'}
+            {isWon(state) ? t('🎉 Sungai pulih!') : t('Sungai belum pulih')}
           </h2>
           {!isWon(state) && (
             <ul className="list-disc space-y-1 pl-5 text-foreground">
-              {state.waste && <li>Sampah masih masuk ke sungai.</li>}
-              {state.sewage && <li>Limbah rumah belum diolah.</li>}
-              {state.erosion && <li>Tebing masih tergerus hujan.</li>}
+              {state.waste && <li>{t('Sampah masih masuk ke sungai.')}</li>}
+              {state.sewage && <li>{t('Limbah rumah belum diolah.')}</li>}
+              {state.erosion && <li>{t('Tebing masih tergerus hujan.')}</li>}
             </ul>
           )}
           {save && (
             <div className="space-y-2" data-testid="save-status" aria-live="polite">
-              <p className="text-sm text-foreground">{SAVE_MESSAGES[save.state]}</p>
+              <p className="text-sm text-foreground">{t(SAVE_MESSAGES[save.state])}</p>
               {save.state === 'error' && (
                 <>
-                  {save.message && <p className="text-sm text-amber-400">{save.message}</p>}
+                  {save.message && <p className="text-sm text-amber-400">{t(save.message)}</p>}
                   <button type="button" className={primary} onClick={() => void saveWin(state)}>
-                    Coba simpan lagi
+                    {t('🔄 Coba Simpan Lagi')}
                   </button>
                 </>
               )}
@@ -392,27 +405,39 @@ export default function StageBPrototype() {
           <div className="text-sm text-[var(--text-muted)]">
             {state.history.map((actions, index) => (
               <p key={index}>
-                Ronde {index + 1}:{' '}
+                {t('Ronde {round}', { round: index + 1 })}:{' '}
                 {actions
-                  .map((action) => PLACES.find((place) => place.action === action)?.actionLabel)
-                  .join(', ') || 'tidak ada tindakan'}
+                  .map((action) => t(PLACES.find((place) => place.action === action)!.actionLabel))
+                  .join(', ') || t('tidak ada tindakan')}
               </p>
             ))}
           </div>
           <p className="rounded-xl border border-[var(--border-card)] p-3 text-foreground">
-            💬 Diskusikan: mengapa sampah bisa kembali setelah diangkut? Mengapa pohon tidak
-            langsung menahan tanah?
+            {t('💬 Diskusikan: mengapa sampah bisa kembali setelah diangkut? Mengapa pohon tidak langsung menahan tanah?')}
           </p>
-          <button type="button" className={primary} onClick={() => setState(null)}>
-            Coba lagi
+          {isWon(state) && (
+            <Link href={`/learn/${regionId}/${level}`} className={`${primary} block text-center`}>
+              {t('📝 Kuis dan refleksi')}
+            </Link>
+          )}
+          <button type="button" className={isWon(state) ? secondary : primary} onClick={restart}>
+            {t('Coba lagi')}
           </button>
+          <Link href={`/mission/${regionId}`} className={secondary}>
+            {t('Kembali ke Daftar Misi')}
+          </Link>
         </section>
       ) : (
         <>
+          {round === 1 && !selected && state.current.length === 0 && (
+            <p className={`${card} text-sm text-foreground`}>
+              {t('Target: kualitas air minimal {target} dalam {rounds} ronde. Dana tidak cukup untuk semuanya, jadi pilih dengan cermat.', { target: WATER_TARGET, rounds: ROUNDS })}
+            </p>
+          )}
           <p className="text-sm font-bold text-foreground" data-testid="guide">
             {!selected
-              ? 'Ketuk sebuah lokasi untuk menyelidikinya.'
-              : 'Baca petunjuknya, lalu putuskan. Kalau rencanamu selesai, turunkan hujan.'}
+              ? t('Ketuk sebuah lokasi untuk menyelidikinya.')
+              : t('Baca petunjuknya, lalu putuskan. Kalau rencanamu selesai, turunkan hujan.')}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {PLACES.map((place) => (
@@ -427,15 +452,17 @@ export default function StageBPrototype() {
                     : 'border-[var(--border-card)] bg-[var(--bg-card)]/70'
                 }`}
               >
-                <span aria-hidden="true">{place.icon}</span> {place.name}
-                {state.current.includes(place.action) && <span className="block text-xs">✓ dikerjakan</span>}
+                <span aria-hidden="true">{place.icon}</span> {t(place.name)}
+                {state.current.includes(place.action) && (
+                  <span className="block text-xs">{t('✓ dikerjakan')}</span>
+                )}
               </button>
             ))}
           </div>
 
           {selected && (
             <section className={`${card} space-y-3`}>
-              <p className="text-base text-foreground">{selected.clue}</p>
+              <p className="text-base text-foreground">{t(selected.clue)}</p>
               <button
                 type="button"
                 className={primary}
@@ -443,11 +470,11 @@ export default function StageBPrototype() {
                 onClick={() => act(selected)}
               >
                 {blockedReason(state, selected.action) === 'done'
-                  ? selected.doneLabel
-                  : `${selected.actionLabel} · ${ACTION_COST[selected.action]} koin`}
+                  ? t(selected.doneLabel)
+                  : `${t(selected.actionLabel)} · ${t('{coins} koin', { coins: ACTION_COST[selected.action] })}`}
               </button>
               {blockedReason(state, selected.action) === 'coins' && (
-                <p className="text-sm text-amber-400">Dana ronde ini tidak cukup.</p>
+                <p className="text-sm text-amber-400">{t('Dana ronde ini tidak cukup.')}</p>
               )}
             </section>
           )}
@@ -457,10 +484,11 @@ export default function StageBPrototype() {
             className="min-h-12 w-full rounded-xl border-2 border-sky-400 px-4 py-3 text-base font-bold text-foreground"
             onClick={letItRain}
           >
-            🌧️ Turunkan hujan
+            {t('🌧️ Turunkan hujan')}
           </button>
         </>
       )}
     </div>
+    </main>
   )
 }

@@ -52,9 +52,7 @@ const MISSION_ID: Record<
     story:
       'Sungai-sungai di sekitar Bandung mulai menunjukkan tingkat pencemaran yang berbahaya akibat pembuangan sampah ilegal dan ketidakseimbangan ekosistem. Sebagai peneliti lingkungan utama, tugasmu adalah memulihkan kualitas air dan mencegah keruntuhan ekologis lebih lanjut.',
     objectives: [
-      'Kurangi polusi air di bawah 20%',
-      'Pulihkan populasi ikan di atas 60%',
-      'Tanam 50 pohon di tepi sungai',
+      'Naikkan kualitas air sungai sampai minimal 80',
     ],
     rewards: ['+250 Poin Riset', 'Lencana "Langkah Pertama"', 'Buka Level 2'],
   },
