@@ -1,7 +1,7 @@
 import type { Difficulty } from './difficulty'
 
 /**
- * Rules of the level 2 prototype: two seasons of finding out, protecting and
+ * Rules of mission level 2: two seasons of finding out, protecting and
  * restoring a forest. One of three blocks is being logged, and only the drone
  * shows which. The server replays a plan with replay_stage_l2(), which mirrors
  * this file. The numbers are game balance, not measurements.
@@ -142,38 +142,42 @@ export const L2_SERVER_DIFFICULTY: Record<L2Level, Difficulty> = {
   sulit: 'hard',
 }
 
+/** A sentence to translate, with the block it names if any. */
+export type ReportLine = { text: string; block?: Block }
+
 /** What happened in the season that turned `before` into `after`. */
-export function seasonReport(before: L2State, after: L2State): string[] {
-  const block = BLOCK_NAMES[before.logged]
+export function seasonReport(before: L2State, after: L2State): ReportLine[] {
+  const block = before.logged
   const patrol = patrolledBlock(before.current)
-  const lines: string[] = []
+  const lines: ReportLine[] = []
 
   if (before.history.some((season) => season.includes('usaha'))) {
-    lines.push('Warga sudah punya usaha lain. Tidak ada lagi pembalakan.')
-  } else if (patrol === before.logged) {
-    lines.push(`Patrolimu tepat di ${block}. Pembalakan terhenti, tetapi hanya untuk musim ini.`)
+    lines.push({ text: 'Warga sudah punya usaha lain. Tidak ada lagi pembalakan.' })
+  } else if (patrol === block) {
+    lines.push({ text: 'Patrolimu tepat di {block}. Pembalakan terhenti, tetapi hanya untuk musim ini.', block })
   } else if (patrol) {
-    lines.push(`Patrolimu ada di blok yang salah. Pembalakan terjadi di ${block}.`)
+    lines.push({ text: 'Patrolimu ada di blok yang salah. Pembalakan terjadi di {block}.', block })
   } else {
-    lines.push(`Tidak ada patroli. Pembalakan berlanjut di ${block}.`)
+    lines.push({ text: 'Tidak ada patroli. Pembalakan berlanjut di {block}.', block })
   }
 
   if (before.forest !== 'bare' && after.forest === 'bare') {
-    lines.push('Bibit yang tidak dijaga ikut ditebang.')
+    lines.push({ text: 'Bibit yang tidak dijaga ikut ditebang.' })
   } else if (after.forest === 'asli') {
-    lines.push(
-      after.age >= 2
-        ? 'Pohon asli sudah tumbuh dan satwa mulai kembali.'
-        : 'Pohon asli masih muda. Satwa belum bisa tinggal di sana.'
-    )
+    lines.push({
+      text:
+        after.age >= 2
+          ? 'Pohon asli sudah tumbuh dan satwa mulai kembali.'
+          : 'Pohon asli masih muda. Satwa belum bisa tinggal di sana.',
+    })
   } else if (after.forest === 'cepat') {
-    lines.push('Hutan tampak hijau, tetapi satwa tidak menemukan makanan di pohon cepat tumbuh.')
+    lines.push({ text: 'Hutan tampak hijau, tetapi satwa tidak menemukan makanan di pohon cepat tumbuh.' })
   } else {
-    lines.push('Lahan masih gundul.')
+    lines.push({ text: 'Lahan masih gundul.' })
   }
 
   if (before.current.includes('usaha')) {
-    lines.push('Warga mulai beralih usaha. Pengaruhnya terasa mulai musim depan.')
+    lines.push({ text: 'Warga mulai beralih usaha. Pengaruhnya terasa mulai musim depan.' })
   }
   return lines
 }

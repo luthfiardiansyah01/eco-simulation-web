@@ -29,7 +29,7 @@ function play(level: StageBLevel, ...plan: StageBAction[][]): StageBState {
   return plan.reduce((state, actions) => rain(actions.reduce(applyAction, state)), startState(level))
 }
 
-describe('stage B level 1 prototype rules', () => {
+describe('level 1 rules', () => {
   it('rewards treating the sources, with trees planted early enough to root', () => {
     const state = play('normal', ['tanam', 'edukasi'], ['angkut', 'ipal'])
 

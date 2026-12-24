@@ -20,7 +20,7 @@ interface Props {
   onTileClick?: (type: string) => void
   onHotspotClick?: (hotspot: MapHotspot) => void
   /**
-   * Registers the imperative action trigger with the parent. GameplayClient
+   * Registers the imperative action trigger with the parent. the game screen
    * calls it after a valid action so the canvas can animate without forcing
    * the map to re-render for every action.
    */
@@ -1365,7 +1365,7 @@ export default function IsometricMap({
   )
 
   /**
-   * Called imperatively by GameplayClient after a valid action. The effect is
+   * Called imperatively by the game screen after a valid action. The effect is
    * stored in a ref so the existing requestAnimationFrame loop can draw it
    * without causing a React re-render.
    */
@@ -1398,7 +1398,7 @@ export default function IsometricMap({
     ]
   }, [])
 
-  // Register the trigger with GameplayClient. Keeping it in a callback avoids
+  // Register the trigger with the game screen. Keeping it in a callback avoids
   // a map re-render every time an action button is pressed.
   useEffect(() => {
     onAction?.(triggerAction)

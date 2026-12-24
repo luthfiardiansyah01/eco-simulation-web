@@ -99,7 +99,7 @@ Used by mission level 1 (`20261231000000`). Takes `p_attempt_id`, `p_difficulty`
 
 ## `submit_stage_l2` (signed-in users)
 
-Used by the level 2 prototype (`20270101000000`). Same parameters and result as `submit_stage_b`, with `p_actions` of `drone`, `patroli1` to `patroli3`, `usaha`, `asli`, `cepat` and `musim`. The logged block follows from `p_attempt_id`. A game with two seasons and habitat of at least 80 completes `west-java` level 2, which requires level 1.
+Used by mission level 2 (`20270101000000`). Same parameters and result as `submit_stage_b`, with `p_actions` of `drone`, `patroli1` to `patroli3`, `usaha`, `asli`, `cepat` and `musim`. The logged block follows from `p_attempt_id`. A game with two seasons and habitat of at least 80 completes `west-java` level 2, which requires level 1.
 
 ## `submit_quiz` and `save_reflection` (signed-in users)
 

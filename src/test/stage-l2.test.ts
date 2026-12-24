@@ -29,7 +29,7 @@ function allPlans(level: L2Level): L2State[] {
   return seasons(startL2(level, 1)).flatMap((first) => seasons(endSeason(first)).map(endSeason))
 }
 
-describe('level 2 prototype rules', () => {
+describe('level 2 rules', () => {
   it('rewards mapping, guarding the planting and giving residents another living', () => {
     const state = play('sulit', 2, ['drone', 'patroli2', 'asli'], ['patroli2', 'usaha'])
 
@@ -46,8 +46,8 @@ describe('level 2 prototype rules', () => {
 
     expect(after.forest).toBe('bare')
     expect(seasonReport(planted, after)).toEqual([
-      'Patrolimu ada di blok yang salah. Pembalakan terjadi di Blok Lembah.',
-      'Bibit yang tidak dijaga ikut ditebang.',
+      { text: 'Patrolimu ada di blok yang salah. Pembalakan terjadi di {block}.', block: 3 },
+      { text: 'Bibit yang tidak dijaga ikut ditebang.' },
     ])
   })
 

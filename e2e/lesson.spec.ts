@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeLevelOne, openLevelOne, openLevelTwo } from './support/mission'
+import { completeLevelOne, openLevelOne } from './support/mission'
 import { mockSupabase, signIn } from './support/supabase'
 
 async function answerAll(page: Page, choices: number[]) {
@@ -49,12 +49,4 @@ test('signed-in quiz answers and reflection are sent to the server', async ({ pa
 test('a mission without a lesson has no quiz page', async ({ page }) => {
   const response = await page.goto('/learn/west-java/9')
   expect(response?.status()).toBe(404)
-})
-
-test('an action shows what changed and why', async ({ page }) => {
-  await openLevelTwo(page)
-  await page.getByTestId('action-plant_tree').click()
-
-  const effect = page.getByTestId('action-effect')
-  await expect(effect).toContainText('Pohon 23 → 33')
 })

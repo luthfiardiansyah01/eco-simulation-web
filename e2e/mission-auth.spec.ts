@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import {
+  BLOCKS,
   completeLevelOne,
   completeLevelTwo,
   doAt,
@@ -54,19 +55,20 @@ test('leaving level 1 mid-game records an abandoned attempt', async ({ page }) =
   })
 })
 
-test('signed-in level 2 completion saves the actions in order', async ({ page }) => {
+test('signed-in level 2 win sends the plan to the server', async ({ page }) => {
   const supabase = await mockSupabase(page)
 
   await signIn(page)
   await openLevelTwo(page)
-  await completeLevelTwo(page)
+  const logged = await completeLevelTwo(page)
 
-  await expect(page.getByText('✓ Progres tersimpan!')).toBeVisible()
-  expect(supabase.rpcRequests).toHaveLength(1)
-  expect(supabase.rpcRequests[0]).toMatchObject({
-    p_region_id: 'west-java',
-    p_level: 2,
-    p_reason: 'completed',
-    p_actions: [...Array(8).fill('plant_tree'), 'deploy_drone', 'deploy_drone'],
-  })
+  await expect(page.getByTestId('save-status')).toContainText('Progres tersimpan')
+  const patrol = `patroli${BLOCKS.indexOf(logged) + 1}`
+  expect(supabase.stageBRequests).toEqual([
+    expect.objectContaining({
+      p_difficulty: 'hard',
+      p_reason: 'completed',
+      p_actions: ['drone', patrol, 'asli', 'musim', patrol, 'usaha', 'musim'],
+    }),
+  ])
 })

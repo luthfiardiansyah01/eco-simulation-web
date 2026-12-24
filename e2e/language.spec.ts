@@ -53,7 +53,9 @@ test('language selection localizes server pages and the gameplay client', async 
   await expect(page.getByRole('button', { name: 'Plant trees · 2 coins' })).toBeVisible()
 
   await gotoApp(page, '/play/west-java/2?difficulty=normal')
-  await expect(page.getByText('Environment', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('season')).toHaveText('Season 1 of 2')
+  await page.getByRole('button', { name: 'Hill Block' }).click()
+  await expect(page.getByRole('button', { name: 'Send a patrol · 2 coins' })).toBeVisible()
 
   await gotoApp(page, '/privacy')
   await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible()
