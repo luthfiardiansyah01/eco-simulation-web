@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { mockSupabase, signIn } from './support/supabase'
 
 const BLOCKS = ['Blok Mata Air', 'Blok Bukit', 'Blok Lembah']
 
@@ -42,6 +43,33 @@ test.describe('level 2 prototype on a small phone', () => {
     await expect(page.getByTestId('result')).toContainText('Satwa kembali')
     await expect(page.getByTestId('habitat')).toContainText('95')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  })
+
+  test('sends a signed-in win to the server', async ({ page }) => {
+    const supabase = await mockSupabase(page)
+    await signIn(page)
+    await page.goto('/prototype/level-2')
+    await page.getByRole('button', { name: /Mulai Sulit/ }).click()
+
+    const logged = await mapForest(page)
+    await doAt(page, logged, 'Kirim patroli')
+    await doAt(page, 'Lahan gundul', 'Tanam pohon asli')
+    await endSeason(page)
+    await page.getByRole('button', { name: 'Lanjut ke musim 2' }).click()
+    await doAt(page, logged, 'Kirim patroli')
+    await doAt(page, 'Kampung', 'Bantu usaha lain untuk warga')
+    await endSeason(page)
+    await page.getByRole('button', { name: 'Lihat hasil' }).click()
+
+    await expect(page.getByTestId('save-status')).toContainText('Progres tersimpan')
+    const patrol = `patroli${BLOCKS.indexOf(logged) + 1}`
+    expect(supabase.stageBRequests).toEqual([
+      expect.objectContaining({
+        p_difficulty: 'hard',
+        p_reason: 'completed',
+        p_actions: ['drone', patrol, 'asli', 'musim', patrol, 'usaha', 'musim'],
+      }),
+    ])
   })
 
   test('explains a patrol in the wrong block', async ({ page }) => {

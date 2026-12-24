@@ -151,19 +151,26 @@ export async function completeMission(
   return { ok: true, progress: mapUserProgress(row) }
 }
 
-export type StageBAttempt = {
+/** The database function each game played in rounds is saved with. */
+export type RoundsGame = 'submit_stage_b' | 'submit_stage_l2'
+
+export type RoundsAttempt = {
   id: string
   difficulty: Difficulty
   actions: string[]
   durationSeconds: number
 }
 
-async function submitStageB(attempt: StageBAttempt, reason: 'completed' | 'failed' | 'abandoned') {
+async function submitRounds(
+  game: RoundsGame,
+  attempt: RoundsAttempt,
+  reason: 'completed' | 'failed' | 'abandoned'
+) {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
 
-  return supabase.rpc('submit_stage_b', {
+  return supabase.rpc(game, {
     p_attempt_id: attempt.id,
     p_difficulty: attempt.difficulty,
     p_actions: attempt.actions,
@@ -172,16 +179,22 @@ async function submitStageB(attempt: StageBAttempt, reason: 'completed' | 'faile
   })
 }
 
-/** Saves a won level 1 game with rounds. The server replays it before believing it. */
-export async function submitStageBWin(attempt: StageBAttempt): Promise<CompleteMissionResult> {
-  const response = await submitStageB(attempt, 'completed')
+/** Saves a won game. The server replays it before believing it. */
+export async function submitRoundsWin(
+  game: RoundsGame,
+  attempt: RoundsAttempt
+): Promise<CompleteMissionResult> {
+  const response = await submitRounds(game, attempt, 'completed')
   if (!response) return { ok: false, reason: 'guest' }
 
   const { data, error } = response
   if (error) {
-    console.error('submit_stage_b failed', error)
+    console.error(`${game} failed`, error)
     if (error.code === 'PGRST202') {
       return { ok: false, reason: 'error', message: 'Penyimpanan untuk permainan ini belum aktif di server.' }
+    }
+    if (/must be completed first/i.test(error.message)) {
+      return { ok: false, reason: 'error', message: 'Selesaikan Level 1 dulu agar kemenangan ini tersimpan.' }
     }
     return failure(error)
   }
@@ -192,12 +205,13 @@ export async function submitStageBWin(attempt: StageBAttempt): Promise<CompleteM
 }
 
 /** Best effort, like recordIncompleteAttempt. */
-export async function recordStageBAttempt(
-  attempt: StageBAttempt,
+export async function recordRoundsAttempt(
+  game: RoundsGame,
+  attempt: RoundsAttempt,
   reason: 'failed' | 'abandoned'
 ): Promise<void> {
   try {
-    const response = await submitStageB(attempt, reason)
+    const response = await submitRounds(game, attempt, reason)
     if (response?.error) console.warn('Attempt was not recorded', response.error.message)
   } catch (error) {
     console.warn('Attempt was not recorded', error)

@@ -1,19 +1,25 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
+import AchievementToast from '@/components/game/AchievementToast'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
+import { SAVE_MESSAGES, useRoundsSave } from '@/components/game/useRoundsSave'
 import { BackLink } from '@/components/layout/Navigation'
 import type { MapHotspot } from '@/lib/gameplay/hotspots'
+import { newAttemptId } from '@/lib/gameplay/session'
 import {
   BLOCK_NAMES,
   HABITAT_TARGET,
   L2_COST,
+  L2_SERVER_DIFFICULTY,
   SEASONS,
   applyL2,
+  blockForAttempt,
   endSeason,
   habitat,
   isL2Finished,
   isL2Won,
+  l2AttemptActions,
   l2Blocked,
   seasonReport,
   startL2,
@@ -22,6 +28,7 @@ import {
   type L2Level,
   type L2State,
 } from '@/lib/gameplay/stage-l2'
+import type { RoundsAttempt } from '@/lib/supabase/progress'
 import type { GameAction } from '@/types'
 
 // Prototype copy is Indonesian only; translate it when it moves into the game.
@@ -101,8 +108,19 @@ const LEVELS: { id: L2Level; label: string; hint: string }[] = [
   { id: 'sulit', label: 'Sulit', hint: 'Dana sangat ketat' },
 ]
 
-/** The logged block differs from game to game, so it cannot be memorised. */
-const newGame = (level: L2Level) => startL2(level, (1 + Math.floor(Math.random() * 3)) as Block)
+/** One play-through. The logged block follows from its id, so it differs each game. */
+type Play = { id: string; startedAt: number }
+
+const newPlay = (): Play => ({ id: newAttemptId(), startedAt: Date.now() })
+
+function toAttempt(play: Play, state: L2State): RoundsAttempt {
+  return {
+    id: play.id,
+    difficulty: L2_SERVER_DIFFICULTY[state.level],
+    actions: l2AttemptActions(state),
+    durationSeconds: Math.round((Date.now() - play.startedAt) / 1000),
+  }
+}
 
 const card = 'rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)]/70 p-4'
 const primary =
@@ -113,12 +131,26 @@ export default function ForestSeasonsPrototype() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [report, setReport] = useState<{ lines: string[]; before: number } | null>(null)
   const triggerRef = useRef<MapActionTrigger | null>(null)
+  const [play, setPlay] = useState<Play | null>(null)
+  const { save, achievements, saveWin, recordLoss, reset } = useRoundsSave('submit_stage_l2', () =>
+    !state || !play || isL2Finished(state) || l2AttemptActions(state).length === 0
+      ? null
+      : toAttempt(play, state)
+  )
+
+  const saveGame = async (won: L2State) => {
+    if (play) await saveWin(toAttempt(play, won), { treesPlanted: 100, pollutionLevel: 100 })
+  }
+
   const registerTrigger = useCallback((trigger: MapActionTrigger) => {
     triggerRef.current = trigger
   }, [])
 
   const start = (level: L2Level) => {
-    setState(newGame(level))
+    const next = newPlay()
+    setPlay(next)
+    reset()
+    setState(startL2(level, blockForAttempt(next.id)))
     setSelectedId(null)
     setReport(null)
   }
@@ -135,13 +167,17 @@ export default function ForestSeasonsPrototype() {
     setReport({ lines: seasonReport(state, after), before: habitat(state) })
     setState(after)
     setSelectedId(null)
+
+    if (!isL2Finished(after) || !play) return
+    if (isL2Won(after)) void saveGame(after)
+    else recordLoss(toAttempt(play, after))
   }
 
   const header = (
     <header className="space-y-2">
       <BackLink href="/" label="Kembali ke Menu" />
       <p className="inline-block rounded-full border border-amber-400/60 px-3 py-1 text-xs font-bold text-amber-400">
-        PROTOTIPE · DATA SIMULASI · hasil tidak disimpan
+        PROTOTIPE · DATA SIMULASI
       </p>
       <h1 className="text-2xl font-bold text-foreground">Kembalikan Rumah Satwa</h1>
     </header>
@@ -191,6 +227,7 @@ export default function ForestSeasonsPrototype() {
 
   return (
     <div className="space-y-4">
+      <AchievementToast achievements={achievements} />
       {header}
 
       <div className={card}>
@@ -266,6 +303,19 @@ export default function ForestSeasonsPrototype() {
                 <li>Belum ada pohon asli yang cukup besar untuk satwa.</li>
               )}
             </ul>
+          )}
+          {save && (
+            <div className="space-y-2" data-testid="save-status" aria-live="polite">
+              <p className="text-sm text-foreground">{SAVE_MESSAGES[save.state]}</p>
+              {save.state === 'error' && (
+                <>
+                  {save.message && <p className="text-sm text-amber-400">{save.message}</p>}
+                  <button type="button" className={primary} onClick={() => void saveGame(state)}>
+                    🔄 Coba Simpan Lagi
+                  </button>
+                </>
+              )}
+            </div>
           )}
           <div className="text-sm text-[var(--text-muted)]">
             {state.history.map((actions, index) => (

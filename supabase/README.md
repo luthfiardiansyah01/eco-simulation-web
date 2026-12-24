@@ -201,3 +201,13 @@ into `record_mission_completion()` so both games share them. It is additive: app
 or together with the app release. Until it is applied level 1 still plays, but says
 saving is not active. When you change a rule in `src/lib/gameplay/stage-b.ts`, update
 `replay_stage_b` in a new migration. `src/test/stage-b-server.test.ts` fails if they differ.
+
+## Level 2 in seasons
+
+`20270101000000_stage_b_level_two.sql` adds `replay_stage_l2()` and `submit_stage_l2()`, used
+by the prototype at `/prototype/level-2`, and makes level 1 wins record 50 trees (including
+earlier ones) so tree achievements count them. Level 2 wins record 100. It is additive: apply
+it before or together with the app release. The logged forest block follows from the attempt
+id, in `blockForAttempt()` and in `submit_stage_l2`. When you change a rule in
+`src/lib/gameplay/stage-l2.ts`, update `replay_stage_l2` in a new migration.
+`src/test/stage-l2-server.test.ts` fails if they differ.
