@@ -1,6 +1,6 @@
 # MVP scope
 
-> Verified against commit `2771a34` on `main`, 23 December 2026. Acceptance criteria are **Proposed** and need agreement.
+> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Acceptance criteria are **Proposed** and need agreement.
 
 **Goal:** a teacher can run a class session in which students aged 11–16 learn about a river ecosystem through a mission, show what they understood, and the teacher can see the result.
 
@@ -10,9 +10,9 @@
 |---|---|---|
 | Environmental learning | Each mission states a learning objective; players get an explanation of cause and effect | **Implemented**; text needs teacher review |
 | Adventure missions | Choose region and mission, read the briefing, play, succeed or fail, try again | **Partial**: two missions |
-| Simulation | Actions change the environment predictably; readable on a phone | **Implemented**; tested at phone screen sizes, not on a physical phone |
+| Simulation | Actions change the environment predictably; readable on a phone | **Implemented** as two-round games; tested at phone screen sizes, not on a physical phone |
 | Assessment | Short quiz and one reflection per mission, stored per student | **Implemented**; content needs teacher review |
-| Gamification | Points and achievements granted by the server; promised rewards really unlock | **Implemented** |
+| Gamification | Points and achievements granted by the server; promised rewards really unlock | **Partial**: one achievement cannot be earned yet (audit M12) |
 | Attempt history | Completed, failed and abandoned runs are recorded and verified | **Implemented** |
 | Student accounts | Pseudonymous, safe for children, issued through a class | **Implemented**; not yet tried against a real Supabase project |
 | Teacher basics | Create a class, add students, identify them, assign a mission, see results, export; on laptop and phone | **Partial**: everything except assigning a mission; export needs a browser, not the Android app |
@@ -45,4 +45,5 @@ The **flood simulation** already exists and is educational, labelled "DATA SIMUL
 - Automated checks pass.
 - Tested on at least one low-end Android phone and a weak network.
 - Learning content reviewed by a teacher.
+- Both missions tried by a few students without help.
 - Privacy text and consent process reviewed by someone qualified.

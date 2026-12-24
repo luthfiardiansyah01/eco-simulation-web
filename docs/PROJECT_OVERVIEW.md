@@ -1,6 +1,6 @@
 # VRASS: project overview
 
-> Verified against commit `2771a34` on `main`, 23 December 2026.
+> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026.
 
 VRASS (Virtual River Awareness Simulation System) is an **Environmental Learning & Simulation Platform**. Students restore river ecosystems through adventure missions and simulations. The primary users are students aged 11–16.
 
@@ -43,19 +43,19 @@ Roles are defined in `supabase/migrations/20261224000000_roles_classes.sql`.
 
 | Area | Status | Notes |
 |---|---|---|
-| Adventure missions | **Partial** | Two missions, both in West Java (`src/data/regions.ts`). Central and East Java are locked |
-| Ecosystem simulation | **Implemented** | Turn-based actions on an isometric Canvas map, three difficulty levels |
+| Adventure missions | **Partial** | Two missions, both in West Java (`src/data/regions.ts`). Central and East Java are shown as coming soon |
+| Ecosystem simulation | **Implemented** | Two-round games on an isometric Canvas map: choose places and actions with limited coins, then see the effect. Three difficulty levels |
 | Flood simulation | **Implemented** | Three scripted scenarios with demo values at `/flood` |
 | Official flood data and rainfall | **Partial** | Relays exist; they need server keys. Outside the MVP |
 | Accounts | **Implemented** | Email and password, recovery, random pseudonym, account deletion |
-| Progress and attempt history | **Implemented** | Server replays the actions to verify a completed mission |
-| Gamification | **Partial** | Research points and seven server-granted achievements |
-| Environmental learning and assessment | **Partial** | Objective, three-question quiz and reflection per mission; content is a draft without teacher review |
+| Progress and attempt history | **Implemented** | Server replays the plan to verify a completed mission |
+| Gamification | **Partial** | Research points and seven server-granted achievements, one of which cannot be earned yet |
+| Environmental learning and assessment | **Partial** | Cause and effect after each round; objective, three-question quiz and reflection per mission; content is a draft without teacher review |
 | Classes | **Partial** | Student accounts, per-student results and CSV export; no assignments |
 | Languages | **Implemented** | Indonesian (default) and English (`src/lib/i18n.ts`) |
 | Installable app | **Partial** | PWA, plus an Android shell that loads the deployed website |
 
-**Unknown:** whether the database migrations are applied to the real Supabase project, the live deployment address, and behaviour on physical Android devices.
+**Unknown:** which database migrations are applied to the real Supabase project (the owner reports applying those up to `20270101000000`; not checked from the repository), the live deployment address, and behaviour on physical Android devices.
 
 ## Technology stack
 

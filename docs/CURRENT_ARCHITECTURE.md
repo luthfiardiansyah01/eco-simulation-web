@@ -1,6 +1,6 @@
 # Current architecture
 
-> Verified against commit `2771a34` on `main`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
+> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
 
 ## System view
 
@@ -67,11 +67,20 @@ Both missions are played in two rounds: inspect places on the map, choose action
 
 `src/components/game/useRoundsSave.ts` saves the result and `src/components/game/IsometricMap.tsx` draws the map. Mission definitions are in `src/data/regions.ts`, where `game` picks the screen; Indonesian mission text is in `src/lib/i18n-content.ts`.
 
+| | Level 1 | Level 2 |
+|---|---|---|
+| Goal after two rounds | Water quality 80 or more | Habitat 80 or more |
+| A round ends with | Rain | The season changing |
+| Hidden information | None | Which of three blocks is logged (`blockForAttempt`, from the attempt id) |
+| Server function | `submit_stage_b` | `submit_stage_l2` |
+
+The rules are pure functions, and `replay_stage_b` and `replay_stage_l2` repeat them in SQL; `src/test/stage-b-server.test.ts` and `stage-l2-server.test.ts` fail when they differ. Only the coins depend on difficulty. After each round the game explains what caused what, and a lost game names what is still unsolved.
+
 The step-by-step engine these replaced has no screen any more. Its rules (`actions.ts`, `difficulty.ts`, `objectives.ts` in `src/lib/gameplay/`) remain so tests can check that the database still judges older app versions the same way.
 
 ## Quiz and reflection
 
-Content is in `src/data/lessons.ts`: one objective, three questions with explanations, and a reflection prompt per mission, in Indonesian and English. The objective appears on the briefing page and the completion dialog links to `/learn`. The UI is `src/components/learning/LessonActivity.tsx`. Guests are scored in the browser and nothing is stored. For signed-in users `submit_quiz` scores on the server against `lesson_catalog`.
+Content is in `src/data/lessons.ts`: one objective, three questions with explanations, and a reflection prompt per mission, in Indonesian and English. The objective appears on the briefing page and the result screen of a won mission links to `/learn`. The UI is `src/components/learning/LessonActivity.tsx`. Guests are scored in the browser and nothing is stored. For signed-in users `submit_quiz` scores on the server against `lesson_catalog`.
 
 ## Flood simulation
 
@@ -111,6 +120,7 @@ sequenceDiagram
 
 - Completed, failed and abandoned runs of signed-in users are stored. Guests are not recorded.
 - The app then calls `claim_achievements`, which grants achievements from server data (`src/lib/supabase/achievements.ts`).
+- A win records trees planted (50 for level 1, 100 for level 2) for the tree achievements.
 - `submit_attempt` and `replay_mission` still accept runs from older app versions.
 
 ## Preferences, language and audio
@@ -131,4 +141,4 @@ sequenceDiagram
 | Database rules on an embedded Postgres | `src/test/rls.test.ts`, `src/test/attempts.test.ts`, `src/test/migrations.test.ts` |
 | End to end, with a mocked Supabase | `e2e/` |
 
-At this commit 211 unit tests pass, and 42 end-to-end tests and the production build passed on the same code. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
+At `20997f5`, 307 unit tests and 51 end-to-end tests pass locally. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.

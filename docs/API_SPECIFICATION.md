@@ -1,6 +1,6 @@
 # API specification
 
-> Verified against commit `2771a34` on `main`, 23 December 2026. There is no versioned public API. The application uses two route handlers, two auth redirect routes, Supabase Auth, direct table reads and database functions.
+> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. There is no versioned public API. The application uses two route handlers, two auth redirect routes, Supabase Auth, direct table reads and database functions.
 
 # HTTP routes
 
@@ -75,6 +75,8 @@ Both routes need `SUPABASE_SERVICE_ROLE_KEY` on the server.
 Called with `supabase.rpc(name, params)`.
 
 ## `submit_attempt` (signed-in users)
+
+For app versions from before the two-round games. The current app uses `submit_stage_b` and `submit_stage_l2` below.
 
 | Parameter | Type |
 |---|---|

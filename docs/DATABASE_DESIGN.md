@@ -1,6 +1,6 @@
 # Database design
 
-> Verified against commit `2771a34` on `main`, 23 December 2026. Source: `supabase/schema.sql` and `supabase/migrations/`. **The state of any real database is Unknown.**
+> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Source: `supabase/schema.sql` and `supabase/migrations/`. **The state of any real database is not verified here.**
 
 # Part 1: existing (Implemented in SQL)
 
@@ -36,8 +36,8 @@ erDiagram
 | `student_accounts` | `student_id`, `class_id`, `number` (unique in class), `alias`, `pin_salt`, `pin_hash`, `failed_attempts`, `locked_until` | Accounts issued by a teacher |
 | `user_progress` | `user_id`, `region_id` (unique together), `current_level`, `completed_levels[]`, `research_points`, `unlocked_items[]`, `updated_at` | `unlocked_items` is never filled |
 | `mission_results` | `user_id`, `region_id`, `level` (unique together), final metrics, `research_points_earned`, `completed_at` | Latest result only; overwritten on replay |
-| `mission_attempts` | `(user_id, id)` key, `region_id`, `level`, `difficulty`, `outcome`, `actions[]`, `final_state`, `duration_seconds`, `created_at` | `outcome`: `completed`, `failed`, `abandoned`. Duration is reported by the client |
-| `mission_catalog` | `region_id`, `level`, `research_points`, `min_completion_seconds`, objective limits, `starting_credits`, `starting_energy` | Two rows: West Java levels 1 and 2 |
+| `mission_attempts` | `(user_id, id)` key, `region_id`, `level`, `difficulty`, `outcome`, `actions[]`, `final_state`, `duration_seconds`, `created_at` | `outcome`: `completed`, `failed`, `abandoned`. `actions` is the plan, including `rain` or `musim` for the two-round games. Duration is reported by the client |
+| `mission_catalog` | `region_id`, `level`, `research_points`, `min_completion_seconds`, objective limits, `starting_credits`, `starting_energy` | Two rows: West Java levels 1 and 2. The limits and starting resources serve only older app versions |
 | `lesson_catalog` | `region_id`, `level`, `answer_key[]` | Server answer key for the two quizzes |
 | `quiz_attempts` | `(user_id, id)` key, `region_id`, `level`, `answers[]`, `score`, `total`, `created_at` | Every submission is kept |
 | `reflections` | `(user_id, region_id, level)` key, `body` (1–1000 characters), `updated_at` | Writing again replaces it |
@@ -105,7 +105,9 @@ select to_regprocedure('public.delete_my_account()') is not null as privacy,
        to_regclass('public.quiz_attempts') is not null        as quizzes,
        to_regprocedure('public.claim_achievements()') is not null as achievements,
        to_regclass('public.student_accounts') is not null     as student_accounts,
-       to_regprocedure('public.class_results(uuid)') is not null as class_results;
+       to_regprocedure('public.class_results(uuid)') is not null as class_results,
+       to_regprocedure('public.submit_stage_b(uuid,text,text[],integer,text)') is not null as level_one,
+       to_regprocedure('public.submit_stage_l2(uuid,text,text[],integer,text)') is not null as level_two;
 ```
 
 # Part 2: proposed (not built)
