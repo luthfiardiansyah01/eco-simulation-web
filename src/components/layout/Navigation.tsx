@@ -5,10 +5,20 @@ export type BreadcrumbItem = {
   href?: string
 }
 
-export function BackLink({ href, label }: { href: string; label: string }) {
+export function BackLink({
+  href,
+  label,
+  onNavigate,
+}: {
+  href: string
+  label: string
+  /** Call preventDefault() to stay on the page. */
+  onNavigate?: (event: { preventDefault: () => void }) => void
+}) {
   return (
     <SoundLink
       href={href}
+      onNavigate={onNavigate}
       className="inline-flex items-center gap-2 rounded-full border border-[var(--border-card)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-all hover:border-[var(--border-glow)] hover:bg-[var(--surface-selected)] hover:text-[var(--accent-green)] active:scale-[0.98]"
     >
       <span aria-hidden="true">←</span>

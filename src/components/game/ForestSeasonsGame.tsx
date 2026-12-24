@@ -8,6 +8,7 @@ import { useI18n } from '@/components/settings/PreferencesProvider'
 import AchievementToast from '@/components/game/AchievementToast'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
 import { SAVE_MESSAGES, useRoundsSave } from '@/components/game/useRoundsSave'
+import { useExitGuard } from '@/components/game/useExitGuard'
 import { BackLink } from '@/components/layout/Navigation'
 import type { Difficulty } from '@/lib/gameplay/difficulty'
 import type { MapHotspot } from '@/lib/gameplay/hotspots'
@@ -164,6 +165,9 @@ export default function ForestSeasonsGame({
     isL2Finished(state) || l2AttemptActions(state).length === 0 ? null : toAttempt(play, state)
   )
 
+  const exitHref = `/briefing/${regionId}/${level}?difficulty=${difficulty}`
+  const exit = useExitGuard(!isL2Finished(state) && l2AttemptActions(state).length > 0, exitHref)
+
   useEffect(() => {
     startAmbience()
     return () => stopAmbience()
@@ -245,10 +249,7 @@ export default function ForestSeasonsGame({
         <AchievementToast achievements={achievements} />
         <header className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <BackLink
-              href={`/briefing/${regionId}/${level}?difficulty=${difficulty}`}
-              label={t('Kembali ke Pengantar')}
-            />
+            <BackLink href={exitHref} label={t('Kembali ke Pengantar')} onNavigate={exit.onNavigate} />
             <SoundToggle floating={false} />
           </div>
           <p className="inline-block rounded-full border border-amber-400/60 px-3 py-1 text-xs font-bold text-amber-400">
@@ -438,6 +439,7 @@ export default function ForestSeasonsGame({
           </>
         )}
       </div>
+      {exit.dialog}
     </main>
   )
 }

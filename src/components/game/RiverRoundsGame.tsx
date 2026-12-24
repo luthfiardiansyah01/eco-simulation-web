@@ -7,6 +7,7 @@ import { useSound } from '@/components/audio/SoundProvider'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import AchievementToast from '@/components/game/AchievementToast'
 import { SAVE_MESSAGES, useRoundsSave } from '@/components/game/useRoundsSave'
+import { useExitGuard } from '@/components/game/useExitGuard'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
 import { BackLink } from '@/components/layout/Navigation'
 import type { Difficulty } from '@/lib/gameplay/difficulty'
@@ -177,6 +178,9 @@ export default function RiverRoundsGame({
     isFinished(state) || attemptActions(state).length === 0 ? null : toAttempt(play, state)
   )
 
+  const exitHref = `/briefing/${regionId}/${level}?difficulty=${difficulty}`
+  const exit = useExitGuard(!isFinished(state) && attemptActions(state).length > 0, exitHref)
+
   useEffect(() => {
     startAmbience()
     return () => stopAmbience()
@@ -225,10 +229,7 @@ export default function RiverRoundsGame({
   const header = (
     <header className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <BackLink
-          href={`/briefing/${regionId}/${level}?difficulty=${difficulty}`}
-          label={t('Kembali ke Pengantar')}
-        />
+        <BackLink href={exitHref} label={t('Kembali ke Pengantar')} onNavigate={exit.onNavigate} />
         <SoundToggle floating={false} />
       </div>
       <p className="inline-block rounded-full border border-amber-400/60 px-3 py-1 text-xs font-bold text-amber-400">
@@ -437,6 +438,7 @@ export default function RiverRoundsGame({
         </>
       )}
     </div>
+      {exit.dialog}
     </main>
   )
 }

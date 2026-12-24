@@ -17,6 +17,8 @@ export function normalizeLanguage(value: unknown): Language {
  * scheme, and the Indonesian version always remains readable in the code.
  */
 const EN: Record<string, string> = {
+  'Keluar dari permainan?': 'Leave the game?',
+  'Permainan belum selesai. Kalau keluar, kamu mulai dari awal.': 'This game is not finished. If you leave, you start over.',
   // Level 2 in seasons
   'Pos pemantau': 'Lookout post',
   'Dari sini drone bisa memotret seluruh hutan.': 'From here a drone can photograph the whole forest.',
