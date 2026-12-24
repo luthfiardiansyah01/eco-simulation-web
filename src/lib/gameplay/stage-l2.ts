@@ -1,8 +1,10 @@
+import type { Difficulty } from './difficulty'
+
 /**
  * Rules of the level 2 prototype: two seasons of finding out, protecting and
  * restoring a forest. One of three blocks is being logged, and only the drone
- * shows which. Nothing is stored or verified by the server, and the numbers are
- * game balance, not measurements.
+ * shows which. The server replays a plan with replay_stage_l2(), which mirrors
+ * this file. The numbers are game balance, not measurements.
  */
 export type L2Action = 'drone' | 'patroli1' | 'patroli2' | 'patroli3' | 'usaha' | 'asli' | 'cepat'
 export type L2Level = 'mudah' | 'normal' | 'sulit'
@@ -123,6 +125,21 @@ export function endSeason(state: L2State): L2State {
     history,
     current: [],
   }
+}
+
+/** The logged block follows from the attempt id, so the server can tell too. */
+export const blockForAttempt = (id: string) => (1 + (parseInt(id.slice(-2), 16) % 3)) as Block
+
+/** The plan as the server replays it: 'musim' closes each season. */
+export function l2AttemptActions(state: L2State): (L2Action | 'musim')[] {
+  return [...state.history.flatMap((season) => [...season, 'musim' as const]), ...state.current]
+}
+
+/** The database stores difficulty under the names the rest of the game uses. */
+export const L2_SERVER_DIFFICULTY: Record<L2Level, Difficulty> = {
+  mudah: 'easy',
+  normal: 'normal',
+  sulit: 'hard',
 }
 
 /** What happened in the season that turned `before` into `after`. */

@@ -18,6 +18,7 @@ export function normalizeLanguage(value: unknown): Language {
  */
 const EN: Record<string, string> = {
   // Level 1 with rounds
+  'Selesaikan Level 1 dulu agar kemenangan ini tersimpan.': 'Complete Level 1 first so this win can be saved.',
   'Ronde {round} dari {total}': 'Round {round} of {total}',
   'Hujan ronde {round}': 'Rain after round {round}',
   'Ronde {round}': 'Round {round}',

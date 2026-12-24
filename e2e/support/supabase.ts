@@ -80,7 +80,7 @@ export type SupabaseMock = {
   rpcRequests: Record<string, unknown>[]
   /** Failed or abandoned play-throughs. */
   incompleteAttempts: Record<string, unknown>[]
-  /** Level 1 games with rounds sent to be saved. */
+  /** Games played in rounds sent to be saved. */
   stageBRequests: Record<string, unknown>[]
   /** Quiz submissions and saved reflections. */
   lessonRequests: Record<string, unknown>[]
@@ -260,7 +260,7 @@ export async function mockSupabase(
       return
     }
 
-    if (url.pathname.endsWith('/rest/v1/rpc/submit_stage_b')) {
+    if (/\/rest\/v1\/rpc\/submit_stage_(b|l2)$/.test(url.pathname)) {
       const body = JSON.parse(request.postData() ?? '{}')
       stageBRequests.push(body)
       const won = body.p_reason === 'completed'

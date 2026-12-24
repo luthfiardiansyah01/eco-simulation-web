@@ -6,6 +6,7 @@ import SoundToggle from '@/components/audio/SoundToggle'
 import { useSound } from '@/components/audio/SoundProvider'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import AchievementToast from '@/components/game/AchievementToast'
+import { SAVE_MESSAGES, useRoundsSave } from '@/components/game/useRoundsSave'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
 import { BackLink } from '@/components/layout/Navigation'
 import type { Difficulty } from '@/lib/gameplay/difficulty'
@@ -29,13 +30,8 @@ import {
   type StageBState,
 } from '@/lib/gameplay/stage-b'
 import { newAttemptId } from '@/lib/gameplay/session'
-import { checkAndUnlockAchievements } from '@/lib/supabase/achievements'
-import {
-  recordStageBAttempt,
-  submitStageBWin,
-  type StageBAttempt,
-} from '@/lib/supabase/progress'
-import type { Achievement, GameAction } from '@/types'
+import type { RoundsAttempt } from '@/lib/supabase/progress'
+import type { GameAction } from '@/types'
 
 type Place = {
   id: string
@@ -143,21 +139,12 @@ const secondary =
 const primary =
   'min-h-12 w-full rounded-xl bg-emerald-500 px-4 py-3 text-base font-bold text-emerald-950 disabled:cursor-not-allowed disabled:opacity-40'
 
-type SaveState = 'saving' | 'saved' | 'guest' | 'error'
-
-const SAVE_MESSAGES: Record<SaveState, string> = {
-  saving: '⏳ Menyimpan...',
-  saved: '✓ Progres tersimpan!',
-  guest: '⚠ Masuk untuk menyimpan progres',
-  error: '⚠ Gagal menyimpan progres',
-}
-
 /** One play-through as the server receives it. */
 type Play = { id: string; startedAt: number }
 
 const newPlay = (): Play => ({ id: newAttemptId(), startedAt: Date.now() })
 
-function toAttempt(play: Play, state: StageBState): StageBAttempt {
+function toAttempt(play: Play, state: StageBState): RoundsAttempt {
   return {
     id: play.id,
     difficulty: SERVER_DIFFICULTY[state.level],
@@ -186,59 +173,21 @@ export default function RiverRoundsGame({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [report, setReport] = useState<{ lines: string[]; before: number } | null>(null)
   const triggerRef = useRef<MapActionTrigger | null>(null)
-  const [save, setSave] = useState<{ state: SaveState; message?: string } | null>(null)
-  const [achievements, setAchievements] = useState<Achievement[]>([])
-  const unfinishedRef = useRef<{ play: Play; state: StageBState } | null>(null)
-
-  useEffect(() => {
-    unfinishedRef.current = isFinished(state) ? null : { play, state }
-  }, [play, state])
+  const { save, achievements, saveWin, recordLoss, reset } = useRoundsSave('submit_stage_b', () =>
+    isFinished(state) || attemptActions(state).length === 0 ? null : toAttempt(play, state)
+  )
 
   useEffect(() => {
     startAmbience()
     return () => stopAmbience()
   }, [startAmbience, stopAmbience])
 
-  // Leaving mid-game is part of the learning history too.
-  useEffect(
-    () => () => {
-      const left = unfinishedRef.current
-      if (!left || attemptActions(left.state).length === 0) return
-      void recordStageBAttempt(toAttempt(left.play, left.state), 'abandoned')
-    },
-    []
-  )
-
-  useEffect(() => {
-    if (achievements.length === 0) return
-    const timer = window.setTimeout(() => setAchievements([]), 4000)
-    return () => window.clearTimeout(timer)
-  }, [achievements])
-
-  const saveWin = async (won: StageBState) => {
-    setSave({ state: 'saving' })
-
-    try {
-      const result = await submitStageBWin(toAttempt(play, won))
-      if (!result.ok) {
-        setSave({ state: result.reason === 'guest' ? 'guest' : 'error', message: result.message })
-        return
-      }
-      setSave({ state: 'saved' })
-      playSound('missionComplete')
-      setAchievements(
-        await checkAndUnlockAchievements({
-          treesPlanted: 0,
-          pollutionLevel: 100 - waterQuality(won),
-          missionsCompleted: result.progress.completedLevels.length,
-          researchPoints: result.progress.researchPoints,
-        })
-      )
-    } catch (error) {
-      console.error('Failed to save the game', error)
-      // Keep "saved" if only the achievement check failed.
-      setSave((current) => (current?.state === 'saved' ? current : { state: 'error' }))
-    }
+  const saveGame = async (won: StageBState) => {
+    const saved = await saveWin(toAttempt(play, won), {
+      treesPlanted: 50,
+      pollutionLevel: 100 - waterQuality(won),
+    })
+    if (saved) playSound('missionComplete')
   }
 
   const registerTrigger = useCallback((trigger: MapActionTrigger) => {
@@ -251,8 +200,7 @@ export default function RiverRoundsGame({
     setState(startState(LEVEL_OF[difficulty]))
     setSelectedId(null)
     setReport(null)
-    setSave(null)
-    setAchievements([])
+    reset()
   }
 
   const act = (place: Place) => {
@@ -270,8 +218,8 @@ export default function RiverRoundsGame({
     playSound('water')
 
     if (!isFinished(after)) return
-    if (isWon(after)) void saveWin(after)
-    else void recordStageBAttempt(toAttempt(play, after), 'failed')
+    if (isWon(after)) void saveGame(after)
+    else recordLoss(toAttempt(play, after))
   }
 
   const header = (
@@ -395,7 +343,7 @@ export default function RiverRoundsGame({
               {save.state === 'error' && (
                 <>
                   {save.message && <p className="text-sm text-amber-400">{t(save.message)}</p>}
-                  <button type="button" className={primary} onClick={() => void saveWin(state)}>
+                  <button type="button" className={primary} onClick={() => void saveGame(state)}>
                     {t('🔄 Coba Simpan Lagi')}
                   </button>
                 </>
