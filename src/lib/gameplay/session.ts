@@ -14,7 +14,7 @@ export type AttemptRecord = {
   durationSeconds: number
 }
 
-function newId(): string {
+export function newAttemptId(): string {
   // randomUUID is missing on plain-http LAN addresses used for phone testing.
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID()
@@ -31,7 +31,7 @@ export function createAttemptTracker(
   difficulty: Difficulty,
   now: () => number = Date.now
 ) {
-  let id = newId()
+  let id = newAttemptId()
   let actions: GameAction[] = []
   let startedAt = 0
   let closed = false
@@ -58,7 +58,7 @@ export function createAttemptTracker(
       }
     },
     restart() {
-      id = newId()
+      id = newAttemptId()
       actions = []
       closed = false
     },

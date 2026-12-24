@@ -90,6 +90,8 @@ Apply in file name order.
 | `20261227000000_server_achievements.sql` | Server-granted achievements; removes client inserts. Apply **after** the matching app version is deployed |
 | `20261228000000_student_accounts.sql` | Teacher-issued accounts with class code, number and PIN |
 | `20261229000000_class_results.sql` | Per-student results for a class |
+| `20261230000000_bigger_action_steps.sql` | Bigger effect per action. Apply **together with** the matching app version |
+| `20261231000000_stage_b_level_one.sql` | Server replay for the level 1 game with rounds; shared completion recording. Additive |
 
 The migrations and `supabase/schema.sql` produce the same database (`src/test/migrations.test.ts`). Projects set up before the baseline was added may lack three value checks (`level`, `current_level` and `research_points` minimums); the server functions validate these values anyway.
 

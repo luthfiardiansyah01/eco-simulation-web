@@ -1,7 +1,10 @@
+import type { Difficulty } from './difficulty'
+
 /**
  * Rules of the Stage B level 1 prototype: plan with limited coins, let it rain,
- * see what each choice caused, then plan once more. Nothing here is stored or
- * verified by the server, and the numbers are game balance, not measurements.
+ * see what each choice caused, then plan once more. The server replays a plan with
+ * replay_stage_b(), which mirrors this file. The numbers are game balance, not
+ * measurements.
  */
 export type StageBAction = 'angkut' | 'edukasi' | 'ipal' | 'tanam' | 'aerator'
 export type StageBLevel = 'mudah' | 'normal' | 'sulit'
@@ -109,6 +112,18 @@ export function rain(state: StageBState): StageBState {
     history,
     current: [],
   }
+}
+
+/** The plan as the server replays it: 'rain' closes each round. */
+export function attemptActions(state: StageBState): (StageBAction | 'rain')[] {
+  return [...state.history.flatMap((round) => [...round, 'rain' as const]), ...state.current]
+}
+
+/** The database stores difficulty under the names the rest of the game uses. */
+export const SERVER_DIFFICULTY: Record<StageBLevel, Difficulty> = {
+  mudah: 'easy',
+  normal: 'normal',
+  sulit: 'hard',
 }
 
 /** Short cause-and-effect sentences for the rain that turned `before` into `after`. */

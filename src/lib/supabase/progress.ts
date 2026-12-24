@@ -1,5 +1,6 @@
 import { createClient } from './client'
 import { mapUserProgress, type UserProgressRow } from './mappers'
+import type { Difficulty } from '@/lib/gameplay/difficulty'
 import type { AttemptRecord } from '@/lib/gameplay/session'
 import type { UserProgress } from '@/types'
 
@@ -148,4 +149,57 @@ export async function completeMission(
   }
 
   return { ok: true, progress: mapUserProgress(row) }
+}
+
+export type StageBAttempt = {
+  id: string
+  difficulty: Difficulty
+  actions: string[]
+  durationSeconds: number
+}
+
+async function submitStageB(attempt: StageBAttempt, reason: 'completed' | 'failed' | 'abandoned') {
+  const supabase = createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return null
+
+  return supabase.rpc('submit_stage_b', {
+    p_attempt_id: attempt.id,
+    p_difficulty: attempt.difficulty,
+    p_actions: attempt.actions,
+    p_duration_seconds: attempt.durationSeconds,
+    p_reason: reason,
+  })
+}
+
+/** Saves a won level 1 game with rounds. The server replays it before believing it. */
+export async function submitStageBWin(attempt: StageBAttempt): Promise<CompleteMissionResult> {
+  const response = await submitStageB(attempt, 'completed')
+  if (!response) return { ok: false, reason: 'guest' }
+
+  const { data, error } = response
+  if (error) {
+    console.error('submit_stage_b failed', error)
+    if (error.code === 'PGRST202') {
+      return { ok: false, reason: 'error', message: 'Penyimpanan untuk permainan ini belum aktif di server.' }
+    }
+    return failure(error)
+  }
+
+  const result = data as { outcome?: string; progress?: UserProgressRow | null } | null
+  if (result?.outcome !== 'completed' || !result.progress) return INVALID_PROGRESS
+  return { ok: true, progress: mapUserProgress(result.progress) }
+}
+
+/** Best effort, like recordIncompleteAttempt. */
+export async function recordStageBAttempt(
+  attempt: StageBAttempt,
+  reason: 'failed' | 'abandoned'
+): Promise<void> {
+  try {
+    const response = await submitStageB(attempt, reason)
+    if (response?.error) console.warn('Attempt was not recorded', response.error.message)
+  } catch (error) {
+    console.warn('Attempt was not recorded', error)
+  }
 }
