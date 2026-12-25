@@ -1,6 +1,6 @@
 # Development roadmap
 
-> Mission game sections updated against commit `befaf37`, and home page and guide sections against `98521e3`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given.
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `7924bd4`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given.
 
 Each item is its own branch and pull request. The owner merges.
 
@@ -29,11 +29,14 @@ Each item is its own branch and pull request. The owner merges.
 | Flood page guide | First-visit guide with driver.js | #29 |
 | Home page | One main choice, roles, Online/Offline badge | #30 |
 | Home page guide | driver.js guide replaces the eight-screen tutorial | #31 |
+| Home and guide documentation | Docs describe both | #32 |
+| Motion | Reduce-motion setting, game effects, page transitions, quiz, profile and flood monitor | #33–#38 |
 
 ## Next
 
 | Step | Content | Done when | Needs |
 |---|---|---|---|
+| **Phone check** | Play both missions, move between pages and run the flood simulation on a low-cost Android phone | Nothing stutters, or the heavy effects are reduced | An Android phone |
 | **Now: trial with students** | 3 to 5 students play both missions without help; note where they stop and whether they can explain why | Coins and wording adjusted from what was seen | Students |
 | **Confirm the database** | Run the check query; appoint one test teacher | The query in [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) returns true for all | Supabase access |
 | **Teacher review of lessons** | Check `src/data/lessons.ts` and the clues and explanations in both games, including whether one round may stand for a season | A science teacher has approved them | A teacher |
