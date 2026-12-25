@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import { useReducedMotion } from '@/components/settings/use-reduced-motion'
 import { motionReduced } from '@/lib/motion'
+import type { Grove } from '@/lib/gameplay/grove'
+import { tween } from '@/lib/tween'
 import { SURGE_MS, surgeLevel, type RiverSurge } from '@/lib/gameplay/river-surge'
 import type { GameAction } from '@/types'
 import {
@@ -30,6 +32,8 @@ interface Props {
   onAction?: (trigger: MapActionTrigger) => void
   /** Set after a rain: the river rises for a few seconds. */
   surge?: RiverSurge | null
+  /** Planted trees. A new size is grown into, not jumped to. */
+  grove?: Grove
 }
 
 /**
@@ -240,6 +244,9 @@ function hasWaterNeighbor(row: number, col: number) {
     (isInsideMap(row, col + 1) && MAP[row][col + 1] === 0)
   )
 }
+
+/** How long planted trees take to reach their new size on screen. */
+const GROWTH_MS = 1600
 
 /** The middle of the river in each row, from the back of the map to the front. */
 const RIVER_PATH = MAP.flatMap((tiles, row) => {
@@ -1127,6 +1134,7 @@ export default function IsometricMap({
   onHotspotClick,
   onAction,
   surge = null,
+  grove,
 }: Props) {
   const { t } = useI18n()
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -1145,6 +1153,20 @@ export default function IsometricMap({
   const selectedHotspotRef = useRef<string | null>(null)
   const hotspotsRef = useRef(hotspots)
   const surgeStartRef = useRef(0)
+  const groveSize = grove?.size ?? 0
+  // Where the growth and the tree cover are coming from, and when they set off.
+  const growthRef = useRef({ from: [groveSize, trees], to: [groveSize, trees], start: 0 })
+
+  useEffect(() => {
+    const { from, to, start } = growthRef.current
+    if (to[0] === groveSize && to[1] === trees) return
+    const now = performance.now()
+    growthRef.current = {
+      from: to.map((target, i) => tween(from[i], target, now - start, GROWTH_MS)),
+      to: [groveSize, trees],
+      start: now,
+    }
+  }, [groveSize, trees])
 
   useEffect(() => {
     surgeStartRef.current = surge ? performance.now() : 0
@@ -1182,7 +1204,11 @@ export default function IsometricMap({
       ctx.fillStyle = backdrop
       ctx.fillRect(0, 0, W, H)
 
-      const treeDensity = clamp01(trees / 70)
+      const growth = growthRef.current
+      const [planted, cover] = growth.to.map((target, i) =>
+        reducedMotion ? target : tween(growth.from[i], target, now - growth.start, GROWTH_MS)
+      )
+      const treeDensity = clamp01(cover / 70)
       const elapsed = surge && surgeStartRef.current ? now - surgeStartRef.current : 0
       const flood = surgeLevel(elapsed)
 
@@ -1353,6 +1379,21 @@ export default function IsometricMap({
           ctx.strokeStyle = palette.edge
           ctx.lineWidth = 0.8
           ctx.stroke()
+
+          // Planted trees are drawn outside the clip, so their crowns show whole.
+          if (planted > 0.02 && grove?.tiles.some(([r, c]) => r === row && c === col)) {
+            const size = planted * 1.4
+            for (const side of [-0.18, 0.18]) {
+              drawTreeProp(
+                ctx,
+                base.x + TILE_W * side,
+                centerY + TILE_H * side * 0.5,
+                TILE_W * size,
+                TILE_H * size,
+                0.5
+              )
+            }
+          }
         }
       }
 
@@ -1438,7 +1479,7 @@ export default function IsometricMap({
         ctx.fillText(item.label, lx + 11, legendY + 8)
       })
     },
-    [biodiversity, pollution, reducedMotion, selectedHotspotId, hotspots, surge, t, trees, waterQuality]
+    [biodiversity, pollution, reducedMotion, selectedHotspotId, hotspots, surge, grove, t, waterQuality]
   )
 
   /**

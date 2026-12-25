@@ -52,6 +52,20 @@ test('cleaned up trash does not float down the river', async ({ page }) => {
   await expect(page.getByTestId('river-map')).toHaveAttribute('data-surge', 'muddy')
 })
 
+test('planted trees start small and the numbers end on the real values', async ({ page }) => {
+  await page.goto('/play/west-java/1')
+  const map = page.getByTestId('river-map')
+  await expect(map).toHaveAttribute('data-grove', '0')
+
+  await page.getByRole('button', { name: /Tebing sungai/ }).click()
+  await page.getByRole('button', { name: /Tanam pohon/ }).click()
+  await expect(map).toHaveAttribute('data-grove', '0.45')
+  await expect(page.getByTestId('coins')).toContainText('3 koin')
+
+  await page.getByRole('button', { name: 'Turunkan hujan' }).click()
+  await expect(map).toHaveAttribute('data-grove', '1')
+})
+
 test('the device setting turns the rain off too', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await makeItRain(page)
