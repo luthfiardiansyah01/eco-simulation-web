@@ -17,6 +17,7 @@ import {
   type Language,
   type Translator,
 } from '@/lib/i18n'
+import { MOTION_KEY } from '@/lib/motion'
 
 export type { Language } from '@/lib/i18n'
 export type Theme = 'dark' | 'light'
@@ -29,6 +30,8 @@ type PreferencesContextValue = {
   setNotifications: (enabled: boolean) => void
   theme: Theme
   setTheme: (theme: Theme) => void
+  reduceMotion: boolean
+  setReduceMotion: (reduce: boolean) => void
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null)
@@ -55,6 +58,7 @@ export default function PreferencesProvider({
   const [language, setLanguageState] = useState<Language>(initialLanguage)
   const [notifications, setNotificationsState] = useState(true)
   const [theme, setThemeState] = useState<Theme>('dark')
+  const [reduceMotion, setReduceMotionState] = useState(false)
   const [themeReady, setThemeReady] = useState(false)
 
   useEffect(() => {
@@ -63,11 +67,13 @@ export default function PreferencesProvider({
       let storedLanguage: string | null = null
       let storedNotifications: string | null = null
       let storedTheme: string | null = null
+      let storedMotion: string | null = null
 
       try {
         storedLanguage = localStorage.getItem(LANGUAGE_KEY)
         storedNotifications = localStorage.getItem(NOTIFICATIONS_KEY)
         storedTheme = localStorage.getItem(THEME_KEY)
+        storedMotion = localStorage.getItem(MOTION_KEY)
       } catch {
         // Storage can be unavailable in private or sandboxed contexts.
       }
@@ -87,6 +93,7 @@ export default function PreferencesProvider({
       if (storedTheme === 'dark' || storedTheme === 'light') {
         setThemeState(storedTheme)
       }
+      setReduceMotionState(storedMotion === '1')
       setThemeReady(true)
     })
 
@@ -110,6 +117,19 @@ export default function PreferencesProvider({
       themeMeta.setAttribute('content', theme === 'light' ? '#f4faf6' : '#0d1f1a')
     }
   }, [theme, themeReady])
+
+  const setReduceMotion = useCallback((reduce: boolean) => {
+    setReduceMotionState(reduce)
+    // Applied here, not in an effect, so the boot script's value is not undone
+    // before storage has been read.
+    if (reduce) document.documentElement.dataset.motion = 'reduce'
+    else delete document.documentElement.dataset.motion
+    try {
+      localStorage.setItem(MOTION_KEY, reduce ? '1' : '0')
+    } catch {
+      // Ignore storage failures; the in-memory preference still works.
+    }
+  }, [])
 
   const setLanguage = useCallback((next: Language) => {
     setLanguageState(next)
@@ -153,6 +173,8 @@ export default function PreferencesProvider({
       setNotifications,
       theme,
       setTheme,
+      reduceMotion,
+      setReduceMotion,
     }),
     [
       language,
@@ -162,6 +184,8 @@ export default function PreferencesProvider({
       setNotifications,
       theme,
       setTheme,
+      reduceMotion,
+      setReduceMotion,
     ]
   )
 

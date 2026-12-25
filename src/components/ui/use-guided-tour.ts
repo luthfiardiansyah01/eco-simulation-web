@@ -5,6 +5,7 @@ import { driver, type Driver, type DriveStep } from 'driver.js'
 import 'driver.js/dist/driver.css'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import type { Translator } from '@/lib/i18n'
+import { motionReduced } from '@/lib/motion'
 
 type Guide = {
   steps: (t: Translator) => DriveStep[]
@@ -35,7 +36,7 @@ export function useGuidedTour({ steps, hasSeen, markSeen }: Guide): () => void {
         ({ element }) => typeof element !== 'string' || document.querySelector(element)
       ),
       popoverClass: 'vrass-tour',
-      animate: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+      animate: !motionReduced(),
       // A stray tap next to the popover must not end the guide.
       overlayClickBehavior: 'none',
       // The page behind is only being explained, so it cannot be tapped.

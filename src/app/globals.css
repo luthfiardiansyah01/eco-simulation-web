@@ -112,6 +112,49 @@ body {
 ::-webkit-scrollbar-track { background: var(--background); }
 ::-webkit-scrollbar-thumb { background: var(--border-card); border-radius: 3px; }
 
+/* One set of timings, so motion feels the same everywhere. */
+:root {
+  --motion-page: 220ms;
+  --motion-rain: 2.4s;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+.page-enter { animation: page-enter var(--motion-page) ease-out; }
+
+/* Rain over the game map. */
+@keyframes rain-fade {
+  0% { opacity: 0; }
+  12%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes rain-fall {
+  from { transform: translate3d(0, -40px, 0) rotate(12deg); }
+  to { transform: translate3d(-70px, 340px, 0) rotate(12deg); }
+}
+
+.rain-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(rgba(15, 30, 60, 0.6), rgba(30, 64, 120, 0.25));
+  animation: rain-fade var(--motion-rain) ease-in-out forwards;
+}
+
+.rain-drop {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 18px;
+  border-radius: 2px;
+  background: linear-gradient(transparent, rgba(191, 219, 254, 0.95));
+  animation: rain-fall linear infinite;
+}
+
 /* Glow pulse animation */
 @keyframes glow-pulse {
   0%, 100% { box-shadow: 0 0 10px rgba(74, 222, 128, 0.2); }
@@ -323,6 +366,28 @@ body {
   .card-lift:hover {
     transform: none;
   }
+}
+
+/* The same for the "Kurangi animasi" setting inside the app. */
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-motion='reduce'] .glow-pulse,
+[data-motion='reduce'] .float,
+[data-motion='reduce'] .shimmer-text,
+[data-motion='reduce'] .skeleton-shimmer {
+  animation: none !important;
+}
+
+[data-motion='reduce'] .eco-card:hover,
+[data-motion='reduce'] .card-lift:hover {
+  transform: none;
 }
 
 /* Keyboard users get a clear focus ring without changing the mouse look. */

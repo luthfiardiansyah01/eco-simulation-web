@@ -38,6 +38,9 @@ const COPY = {
     testNotification: 'Tampilkan notifikasi uji',
     notificationTitle: 'Notifikasi pengaturan',
     notificationBody: 'Preferensi notifikasi tersimpan di perangkat ini.',
+    motion: 'Gerak',
+    motionDesc: 'Matikan hujan, partikel, dan transisi. Berguna kalau layar terasa lambat atau membuat pusing.',
+    reduceMotion: 'Kurangi animasi',
     autoSave: 'Perubahan tersimpan otomatis di perangkat ini.',
   },
   en: {
@@ -67,12 +70,15 @@ const COPY = {
     testNotification: 'Show test notification',
     notificationTitle: 'Settings notification',
     notificationBody: 'Notification preferences are saved on this device.',
+    motion: 'Motion',
+    motionDesc: 'Turn off rain, particles and transitions. Helpful if the screen feels slow or makes you dizzy.',
+    reduceMotion: 'Reduce animation',
     autoSave: 'Changes are saved automatically on this device.',
   },
 } as const
 
 export default function SettingsPage() {
-  const { language, setLanguage, notifications, setNotifications, theme, setTheme } =
+  const { language, setLanguage, notifications, setNotifications, theme, setTheme, reduceMotion, setReduceMotion } =
     usePreferences()
   const { muted, volume, toggleMuted, setVolume, play } = useSound()
   const [testToast, setTestToast] = useState(false)
@@ -314,6 +320,36 @@ export default function SettingsPage() {
                 🔔 {copy.testNotification}
               </button>
             </div>
+          </section>
+
+          {/* Motion */}
+          <section className="eco-card p-5">
+            <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-[var(--accent-teal)]">
+              {copy.motion}
+            </h2>
+            <p className="mb-4 text-xs text-[var(--text-muted)]">{copy.motionDesc}</p>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={reduceMotion}
+              onClick={() => {
+                play('toggle')
+                setReduceMotion(!reduceMotion)
+              }}
+              className="flex min-h-11 w-full items-center justify-between gap-4 text-sm font-medium text-foreground"
+            >
+              {copy.reduceMotion}
+              <span
+                aria-hidden="true"
+                className="relative h-6 w-11 flex-shrink-0 rounded-full transition-colors"
+                style={{ background: reduceMotion ? 'var(--accent-green)' : 'var(--switch-off)' }}
+              >
+                <span
+                  className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"
+                  style={{ transform: reduceMotion ? 'translateX(20px)' : 'translateX(0)' }}
+                />
+              </span>
+            </button>
           </section>
 
           <DeleteAccount />

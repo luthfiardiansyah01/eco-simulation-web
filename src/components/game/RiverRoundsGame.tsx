@@ -9,8 +9,10 @@ import AchievementToast from '@/components/game/AchievementToast'
 import { SAVE_MESSAGES, useRoundsSave } from '@/components/game/useRoundsSave'
 import { useExitGuard } from '@/components/game/useExitGuard'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
+import RainOverlay from '@/components/game/RainOverlay'
 import { BackLink } from '@/components/layout/Navigation'
 import type { Difficulty } from '@/lib/gameplay/difficulty'
+import { motionReduced } from '@/lib/motion'
 import type { MapHotspot } from '@/lib/gameplay/hotspots'
 import {
   ACTION_COST,
@@ -174,6 +176,9 @@ export default function RiverRoundsGame({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [report, setReport] = useState<{ lines: string[]; before: number } | null>(null)
   const triggerRef = useRef<MapActionTrigger | null>(null)
+  const mapRef = useRef<HTMLDivElement>(null)
+  // 0 while it is not raining; a new number restarts the rain.
+  const [shower, setShower] = useState(0)
   const { save, achievements, saveWin, recordLoss, reset } = useRoundsSave('submit_stage_b', () =>
     isFinished(state) || attemptActions(state).length === 0 ? null : toAttempt(play, state)
   )
@@ -211,6 +216,7 @@ export default function RiverRoundsGame({
     setState(startState(LEVEL_OF[difficulty]))
     setSelectedId(null)
     setReport(null)
+    setShower(0)
     reset()
   }
 
@@ -227,6 +233,11 @@ export default function RiverRoundsGame({
     setState(after)
     setSelectedId(null)
     playSound('water')
+    if (!motionReduced()) {
+      setShower(state.history.length + 1)
+      // The button sits below the map, so bring the rain into view.
+      mapRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+    }
 
     if (!isFinished(after)) return
     if (isWon(after)) void saveGame(after)
@@ -305,7 +316,7 @@ export default function RiverRoundsGame({
         </div>
       </div>
 
-      <div className="h-64 overflow-hidden rounded-2xl border border-[var(--border-card)] sm:h-80">
+      <div ref={mapRef} className="relative h-64 overflow-hidden rounded-2xl border border-[var(--border-card)] sm:h-80">
         <IsometricMap
           pollution={15 + (state.waste ? 45 : 0) + (state.sewage ? 30 : 0)}
           biodiversity={state.aerated ? 45 : 20}
@@ -316,6 +327,7 @@ export default function RiverRoundsGame({
           onHotspotClick={(hotspot) => !finished && !report && setSelectedId(hotspot.id)}
           onAction={registerTrigger}
         />
+        {shower > 0 && <RainOverlay key={shower} onDone={() => setShower(0)} />}
       </div>
 
       {report ? (

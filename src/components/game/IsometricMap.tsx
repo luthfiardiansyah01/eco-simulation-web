@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef } from 'react'
 import { useI18n } from '@/components/settings/PreferencesProvider'
+import { useReducedMotion } from '@/components/settings/use-reduced-motion'
+import { motionReduced } from '@/lib/motion'
 import type { GameAction } from '@/types'
 import {
   hotspotLevelColor,
@@ -1082,6 +1084,7 @@ export default function IsometricMap({
 }: Props) {
   const { t } = useI18n()
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const reducedMotion = useReducedMotion()
   const animRef = useRef<number>(0)
   const sizeRef = useRef({ width: 360, height: 260 })
   const dprRef = useRef(1)
@@ -1301,7 +1304,9 @@ export default function IsometricMap({
 
       // Biodiversity but terflies
       if (biodiversity > 25) {
+        // With less motion the butterflies are left out.
         particlesRef.current.forEach((p) => {
+          if (reducedMotion) return
           const alpha = 0.55 + Math.sin(p.phase) * 0.25
           const flap = Math.abs(Math.sin(p.phase * 1.8))
           ctx.save()
@@ -1361,7 +1366,7 @@ export default function IsometricMap({
         ctx.fillText(item.label, lx + 11, legendY + 8)
       })
     },
-    [biodiversity, pollution, selectedHotspotId, hotspots, t, trees, waterQuality]
+    [biodiversity, pollution, reducedMotion, selectedHotspotId, hotspots, t, trees, waterQuality]
   )
 
   /**
@@ -1371,7 +1376,7 @@ export default function IsometricMap({
    */
   const triggerAction = useCallback((action: GameAction) => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas || motionReduced()) return
 
     const geo = getMapGeometry(sizeRef.current.width, sizeRef.current.height)
     actionSeqRef.current += 1
@@ -1442,7 +1447,7 @@ export default function IsometricMap({
         if (p.y < 10 || p.y > H - 10) p.vy *= -1
       })
 
-      draw(canvas, now)
+      draw(canvas, reducedMotion ? 0 : now)
       animRef.current = requestAnimationFrame(loop)
     }
 
@@ -1451,7 +1456,7 @@ export default function IsometricMap({
       running = false
       cancelAnimationFrame(animRef.current)
     }
-  }, [draw])
+  }, [draw, reducedMotion])
 
   // Resize observer
   useEffect(() => {
