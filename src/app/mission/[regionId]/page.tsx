@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react'
 import SoundLink from '@/components/audio/SoundLink'
 import { AdventureSteps, BackLink, Breadcrumbs } from '@/components/layout/Navigation'
 import { MISSIONS, MISSION_LEVELS } from '@/data/regions'
@@ -135,46 +136,51 @@ export default async function MissionPage({ params }: { params: Promise<{ region
                 {level.unlocked ? (
                   <SoundLink
                     href={`/briefing/${regionId}/${level.id}`}
+                    // Fetched whole so the card can grow into the briefing, which does
+                    // not depend on progress. This page does, so it is never fetched ahead.
+                    prefetch
                     sound="start"
                     className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-teal)]"
                   >
-                    <div
-                      className={`eco-card card-lift flex h-full cursor-pointer flex-col items-center p-3 text-center ${
-                        level.completed
-                          ? 'border-green-700/60'
-                          : isCurrent
-                            ? 'border-[var(--accent-teal)]'
-                            : 'border-[var(--border-glow)]/40'
-                      }`}
-                      style={isCurrent ? { boxShadow: 'var(--glow-teal)' } : undefined}
-                    >
-                      {isCurrent && (
-                        <span className="mb-1 rounded-full bg-[var(--surface-selected)] px-2 py-0.5 text-[9px] font-semibold text-[var(--accent-teal)]">
-                          {t('LANJUTKAN')}
-                        </span>
-                      )}
-
-                      {/* Level number */}
+                    <ViewTransition name={`mission-${regionId}-${level.id}`} share="morph" default="none">
                       <div
-                        className={`mb-2 flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold ${
+                        className={`eco-card card-lift flex h-full cursor-pointer flex-col items-center p-3 text-center ${
                           level.completed
-                            ? 'bg-[var(--surface-selected)] text-[var(--accent-green)]'
+                            ? 'border-green-700/60'
                             : isCurrent
-                              ? 'bg-[var(--accent-teal)] text-[#062016]'
-                              : 'bg-[var(--surface-muted)] text-[var(--accent-teal)]'
+                              ? 'border-[var(--accent-teal)]'
+                              : 'border-[var(--border-glow)]/40'
                         }`}
+                        style={isCurrent ? { boxShadow: 'var(--glow-teal)' } : undefined}
                       >
-                        {level.completed ? '✓' : level.id}
+                        {isCurrent && (
+                          <span className="mb-1 rounded-full bg-[var(--surface-selected)] px-2 py-0.5 text-[9px] font-semibold text-[var(--accent-teal)]">
+                            {t('LANJUTKAN')}
+                          </span>
+                        )}
+
+                        {/* Level number */}
+                        <div
+                          className={`mb-2 flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold ${
+                            level.completed
+                              ? 'bg-[var(--surface-selected)] text-[var(--accent-green)]'
+                              : isCurrent
+                                ? 'bg-[var(--accent-teal)] text-[#062016]'
+                                : 'bg-[var(--surface-muted)] text-[var(--accent-teal)]'
+                          }`}
+                        >
+                          {level.completed ? '✓' : level.id}
+                        </div>
+
+                        <p className="mb-2 flex-1 text-[11px] leading-tight text-[var(--text-secondary)]">
+                          {level.title}
+                        </p>
+
+                        <span className={`badge text-[9px] ${level.completed ? 'badge-green' : 'badge-teal'}`}>
+                          {level.completed ? t('SELESAI') : isCurrent ? t('MAIN') : t('BUKA')}
+                        </span>
                       </div>
-
-                      <p className="mb-2 flex-1 text-[11px] leading-tight text-[var(--text-secondary)]">
-                        {level.title}
-                      </p>
-
-                      <span className={`badge text-[9px] ${level.completed ? 'badge-green' : 'badge-teal'}`}>
-                        {level.completed ? t('SELESAI') : isCurrent ? t('MAIN') : t('BUKA')}
-                      </span>
-                    </div>
+                    </ViewTransition>
                   </SoundLink>
                 ) : (
                   <div className="eco-card flex h-full flex-col items-center p-3 text-center opacity-40">

@@ -1,17 +1,21 @@
 'use client'
 
+import { ViewTransition } from 'react'
 import { usePathname } from 'next/navigation'
 
+// Links say which way they go; anything else is a plain fade.
+const SLIDE = { 'nav-forward': 'nav-forward', 'nav-back': 'nav-back', default: 'page-fade' }
+
 /**
- * A short entrance for each page. It is CSS only, so the page is not held
- * invisible while JavaScript loads.
+ * Slides or fades from page to page with the browser's view transitions. A
+ * browser without them changes the page at once.
  */
 export default function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
   return (
-    <div key={pathname} className="page-enter min-h-screen">
-      {children}
-    </div>
+    <ViewTransition key={pathname} enter={SLIDE} exit={SLIDE} update="none" default="none">
+      <div className="min-h-screen">{children}</div>
+    </ViewTransition>
   )
 }

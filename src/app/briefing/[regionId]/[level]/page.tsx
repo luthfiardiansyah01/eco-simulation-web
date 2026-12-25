@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react'
 import SoundLink from '@/components/audio/SoundLink'
 import GuestProgressBanner from '@/components/auth/GuestProgressBanner'
 import { AdventureSteps, BackLink, Breadcrumbs } from '@/components/layout/Navigation'
@@ -104,40 +105,42 @@ export default async function BriefingPage({
         <GuestProgressBanner />
 
         {/* Mission header */}
-        <div className={`eco-card ${meta.color} mt-4 mb-4 p-5`}>
-          <Breadcrumbs
-            items={[
-              { label: t('Beranda'), href: '/' },
-              { label: t('Mode Petualangan'), href: '/region' },
-              { label: regionDisplayName(regionId, language), href: `/mission/${regionId}` },
-              { label: t('Level {level}', { level: mission.level }) },
-            ]}
-            ariaLabel={t('Navigasi halaman')}
-          />
+        <ViewTransition name={`mission-${regionId}-${mission.level}`} share="morph" default="none">
+          <div className={`eco-card ${meta.color} mt-4 mb-4 p-5`}>
+            <Breadcrumbs
+              items={[
+                { label: t('Beranda'), href: '/' },
+                { label: t('Mode Petualangan'), href: '/region' },
+                { label: regionDisplayName(regionId, language), href: `/mission/${regionId}` },
+                { label: t('Level {level}', { level: mission.level }) },
+              ]}
+              ariaLabel={t('Navigasi halaman')}
+            />
 
-          <div className="mt-2 flex items-start gap-3">
-            <span className="mt-1 text-4xl" aria-hidden="true">{meta.emoji}</span>
-            <div className="flex-1">
-              <div className="mb-1 flex flex-wrap items-center gap-2">
-                <span className="badge badge-teal">
-                  {t('Level {level}', { level: mission.level })}
-                </span>
-                <span className="badge badge-amber">
-                  ⭐ +{mission.researchPoints} {t('poin')}
-                </span>
+            <div className="mt-2 flex items-start gap-3">
+              <span className="mt-1 text-4xl" aria-hidden="true">{meta.emoji}</span>
+              <div className="flex-1">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <span className="badge badge-teal">
+                    {t('Level {level}', { level: mission.level })}
+                  </span>
+                  <span className="badge badge-amber">
+                    ⭐ +{mission.researchPoints} {t('poin')}
+                  </span>
+                </div>
+                <h1 className="mb-1 text-xl font-bold text-foreground">{localizedMission.title}</h1>
+                <p className="text-xs text-[var(--text-muted)]">📍 {localizedMission.location}</p>
               </div>
-              <h1 className="mb-1 text-xl font-bold text-foreground">{localizedMission.title}</h1>
-              <p className="text-xs text-[var(--text-muted)]">📍 {localizedMission.location}</p>
+            </div>
+
+            <div className="mt-4 border-t border-[var(--border-card)] pt-3">
+              <AdventureSteps
+                steps={[t('Wilayah'), t('Misi'), t('Pengantar'), t('Bermain')]}
+                current={2}
+              />
             </div>
           </div>
-
-          <div className="mt-4 border-t border-[var(--border-card)] pt-3">
-            <AdventureSteps
-              steps={[t('Wilayah'), t('Misi'), t('Pengantar'), t('Bermain')]}
-              current={2}
-            />
-          </div>
-        </div>
+        </ViewTransition>
 
         {/* Story */}
         <div className="eco-card mb-4 p-5">
