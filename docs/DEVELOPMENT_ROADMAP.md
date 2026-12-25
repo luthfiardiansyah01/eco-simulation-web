@@ -1,6 +1,6 @@
 # Development roadmap
 
-> Mission game sections updated against commit `befaf37`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given.
+> Mission game sections updated against commit `befaf37`, and home page and guide sections against `98521e3`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given.
 
 Each item is its own branch and pull request. The owner merges.
 
@@ -25,6 +25,10 @@ Each item is its own branch and pull request. The owner merges.
 | Game documentation | Docs describe the two-round missions | #24 |
 | Reachable achievement | "Lead Researcher" asks for 650 points | #25 |
 | Exit confirmation | Asks before an unfinished or unsaved game is left | #26, #27 |
+| Exit confirmation documentation | Docs describe when a player is asked | #28 |
+| Flood page guide | First-visit guide with driver.js | #29 |
+| Home page | One main choice, roles, Online/Offline badge | #30 |
+| Home page guide | driver.js guide replaces the eight-screen tutorial | #31 |
 
 ## Next
 
@@ -57,7 +61,7 @@ Remove the unused `phaser` dependency (L1), unify the name (L2), translate the l
 |---|---|---|
 | Curriculum or reference material | Final lesson text | None; the drafts need teacher review |
 | Distribution: Play Store, APK or web | 5 | Play Store |
-| Offline requirement | Design | Online only |
+| Offline requirement | Design | Online only; the friendly offline screen in the APK is deferred (25 December 2026) |
 | Community versus government views | 4 | One `viewer` role |
 
 ## Dependencies

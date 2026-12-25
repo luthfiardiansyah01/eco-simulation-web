@@ -1,6 +1,6 @@
 # VRASS: project overview
 
-> Mission game sections updated against commit `befaf37`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026.
+> Mission game sections updated against commit `befaf37`, and home page and guide sections against `98521e3`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026.
 
 VRASS (Virtual River Awareness Simulation System) is an **Environmental Learning & Simulation Platform**. Students restore river ecosystems through adventure missions and simulations. The primary users are students aged 11–16.
 
@@ -52,6 +52,7 @@ Roles are defined in `supabase/migrations/20261224000000_roles_classes.sql`.
 | Gamification | **Partial** | Research points and seven server-granted achievements |
 | Environmental learning and assessment | **Partial** | Cause and effect after each round; objective, three-question quiz and reflection per mission; content is a draft without teacher review |
 | Classes | **Partial** | Student accounts, per-student results and CSV export; no assignments |
+| Home page and guides | **Implemented** | One main choice, roles for guests, and skippable first-visit guides on `/` and `/flood` |
 | Languages | **Implemented** | Indonesian (default) and English (`src/lib/i18n.ts`) |
 | Installable app | **Partial** | PWA, plus an Android shell that loads the deployed website |
 
