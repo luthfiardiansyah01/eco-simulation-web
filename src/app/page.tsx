@@ -10,6 +10,7 @@ import { useI18n } from '@/components/settings/PreferencesProvider'
 import { useGuidedTour } from '@/components/ui/use-guided-tour'
 import { hasSeenHomeTour, homeTourSteps, markHomeTourSeen } from '@/lib/home-tour'
 import { localizeMission } from '@/lib/i18n-content'
+import { pressEffect } from '@/lib/press-effect'
 
 /** A new player goes straight to the first mission: no region or mode to pick. */
 const FIRST_MISSION = '/briefing/west-java/1'
@@ -50,12 +51,13 @@ export default function Home() {
     <main
       className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden"
       style={SAFE_AREA}
+      onPointerDown={pressEffect}
     >
       {/* Decorative background circles */}
-      <div className="pointer-events-none absolute left-[-80px] top-[-80px] h-64 w-64 rounded-full bg-[var(--decor-green)] blur-3xl" />
-      <div className="pointer-events-none absolute bottom-[-80px] right-[-80px] h-64 w-64 rounded-full bg-[var(--decor-teal)] blur-3xl" />
+      <div className="drift pointer-events-none absolute left-[-80px] top-[-80px] h-64 w-64 rounded-full bg-[var(--decor-green)] blur-3xl" />
+      <div className="drift drift-back pointer-events-none absolute bottom-[-80px] right-[-80px] h-64 w-64 rounded-full bg-[var(--decor-teal)] blur-3xl" />
 
-      <div className="relative z-10 w-full max-w-md space-y-4">
+      <div className="rise-in relative z-10 w-full max-w-md space-y-4">
         <header className="space-y-2 text-center">
           <h1 className="shimmer-text text-3xl font-bold tracking-wide">
             <span aria-hidden="true">🌿 </span>
@@ -84,6 +86,7 @@ export default function Home() {
           href={resume ? `/briefing/${resume.mission.regionId}/${resume.mission.level}` : FIRST_MISSION}
           sound="start"
           data-tour="play"
+          data-press
           className="eco-btn-primary flex min-h-16 w-full flex-col items-center justify-center px-4 py-3 text-center"
         >
           <span className="text-xl font-bold">
@@ -105,6 +108,7 @@ export default function Home() {
         <SoundLink
           href="/flood"
           data-tour="flood"
+          data-press
           className={`${card} flex min-h-14 w-full flex-col items-center justify-center px-4 py-2 text-center`}
         >
           <span className="text-lg font-bold">{t('🌊 Pantau Banjir')}</span>
@@ -118,10 +122,11 @@ export default function Home() {
               {ROLES.map((role) => (
                 <SoundLink
                   key={role.title}
+                  data-press
                   href={role.href}
                   className={`${card} flex min-h-20 min-w-0 flex-col items-center justify-center p-2 text-center`}
                 >
-                  <span aria-hidden="true" className="text-2xl">
+                  <span aria-hidden="true" className="press-icon text-2xl">
                     {role.emoji}
                   </span>
                   <span className="text-sm font-bold">{t(role.title)}</span>
@@ -136,6 +141,7 @@ export default function Home() {
           <button
             type="button"
             data-tour="modes"
+            data-press
             aria-expanded={showModes}
             aria-controls="all-modes"
             onClick={() => {
@@ -144,12 +150,17 @@ export default function Home() {
             }}
             className={`${small} w-full`}
           >
-            {t('Lihat semua mode')} <span aria-hidden="true">&nbsp;{showModes ? '▴' : '▾'}</span>
+            {t('Lihat semua mode')} <span
+              aria-hidden="true"
+              className={`ml-1.5 inline-block transition-transform duration-300 ${showModes ? 'rotate-180' : ''}`}
+            >
+              ▾
+            </span>
           </button>
-          <div id="all-modes" hidden={!showModes} className="space-y-2">
-            <SoundLink href="/region" className={`${card} block min-h-14 px-4 py-3`}>
+          <div id="all-modes" hidden={!showModes} className="rise-in space-y-2">
+            <SoundLink href="/region" data-press className={`${card} block min-h-14 px-4 py-3`}>
               <span className="block text-sm font-bold">
-                <span aria-hidden="true">🗺️ </span>
+                <span aria-hidden="true" className="press-icon">🗺️ </span>
                 {t('Mode Petualangan')}
               </span>
               <span className="block text-xs text-[var(--text-muted)]">
@@ -167,11 +178,12 @@ export default function Home() {
         </div>
 
         <div className="flex flex-wrap justify-center gap-2">
-          <SoundLink href="/settings" className={small}>
+          <SoundLink href="/settings" data-press className={small}>
             {t('⚙️ Pengaturan')}
           </SoundLink>
           <button
             type="button"
+            data-press
             onClick={() => {
               play('click')
               startTour()
