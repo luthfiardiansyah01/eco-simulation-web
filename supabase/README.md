@@ -221,3 +221,14 @@ it before or together with the app release. The logged forest block follows from
 id, in `blockForAttempt()` and in `submit_stage_l2`. When you change a rule in
 `src/lib/gameplay/stage-l2.ts`, update `replay_stage_l2` in a new migration.
 `src/test/stage-l2-server.test.ts` fails if they differ.
+
+## App feedback
+
+Testers send a short form from `/feedback`, as guests or signed in. It is stored without an account or name. Only you can read it, in the SQL editor:
+
+```sql
+select created_at, role, ease, fun, comment from public.app_feedback order by created_at desc;
+select role, count(*), round(avg(ease), 1) as ease, round(avg(fun), 1) as fun from public.app_feedback group by role;
+```
+
+`ease` and `fun` run from 1 (poor) to 3 (good). It needs `20270103000000_app_feedback.sql`. Anyone can call `submit_feedback`, so it takes at most 60 a minute from everyone together; delete junk rows in the table editor.

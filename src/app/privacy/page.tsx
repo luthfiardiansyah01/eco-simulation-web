@@ -44,6 +44,7 @@ export default async function PrivacyPage() {
               <li>{t('Data progres permainan (misi selesai, poin riset, pencapaian), riwayat percobaan misi (aksi yang dipilih, hasil, dan lama bermain), jawaban kuis, dan tulisan refleksi, yang bisa dilihat guru kelas yang kamu ikuti')}</li>
               <li>{t('Untuk akun siswa buatan guru: nama panggilan atau nomor absen yang diisi guru, hanya terlihat oleh guru itu. Akun ini tidak memakai email asli')}</li>
               <li>{t('Preferensi pengaturan aplikasi (volume, bahasa, notifikasi)')}</li>
+              <li>{t('Masukan aplikasi yang kamu kirim sendiri: peranmu, dua penilaian, dan komentar. Disimpan tanpa akun atau nama')}</li>
             </ul>
           </section>
 
