@@ -1,30 +1,13 @@
 /** The first-visit guide on /flood: what it says and whether it has been seen. */
 import type { DriveStep } from 'driver.js'
 import type { Translator } from '@/lib/i18n'
+import { seenFlag } from '@/lib/tour-seen'
 
 export const TOUR_SEEN_KEY = 'vrass_flood_tour_seen'
 
-// Storage can be blocked, for example in private browsing. This keeps the tour
-// from coming back while the app stays open.
-let seenThisVisit = false
-
-export function hasSeenTour(): boolean {
-  if (seenThisVisit) return true
-  try {
-    return window.localStorage.getItem(TOUR_SEEN_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-export function markTourSeen(): void {
-  seenThisVisit = true
-  try {
-    window.localStorage.setItem(TOUR_SEEN_KEY, '1')
-  } catch {
-    /* remembered for this visit only */
-  }
-}
+const seen = seenFlag(TOUR_SEEN_KEY)
+export const hasSeenTour = seen.has
+export const markTourSeen = seen.mark
 
 export function floodTourSteps(t: Translator): DriveStep[] {
   return [

@@ -23,7 +23,6 @@ import AchievementToast from '@/components/game/AchievementToast'
 import SoundToggle from '@/components/audio/SoundToggle'
 import AuthButton from '@/components/layout/AuthButton'
 import ErrorFallback from '@/components/errors/ErrorFallback'
-import OnboardingTutorial from '@/components/ui/OnboardingTutorial'
 
 const navigationState = vi.hoisted(() => ({ pathname: '/' }))
 const createClientMock = vi.mocked(createClient)
@@ -445,69 +444,5 @@ describe('ErrorFallback', () => {
       'href',
       '/login'
     )
-  })
-})
-
-describe('OnboardingTutorial', () => {
-  function renderTutorial(props: { forceOpen?: boolean; onClose?: () => void } = {}) {
-    return render(
-      <SoundProvider>
-        <OnboardingTutorial {...props} />
-      </SoundProvider>
-    )
-  }
-
-  it('opens on first visit and navigates steps', async () => {
-    const user = userEvent.setup()
-    renderTutorial()
-
-    expect(await screen.findByText('Selamat Datang di VRASS!')).toBeInTheDocument()
-    expect(screen.getByText('1 / 8')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Lanjut →' }))
-    expect(screen.getByText('Tekan Mulai Bermain')).toBeInTheDocument()
-    expect(screen.getByText('2 / 8')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: '← Kembali' }))
-    expect(screen.getByText('Selamat Datang di VRASS!')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Lewati' }))
-    expect(screen.queryByText('Selamat Datang di VRASS!')).not.toBeInTheDocument()
-    expect(localStorage.getItem('ecosim_onboarding_done')).toBe('1')
-    expect(engine.play).toHaveBeenCalledWith('start')
-  })
-
-  it('stays closed after completion and can be force-opened', async () => {
-    localStorage.setItem('ecosim_onboarding_done', '1')
-    const onClose = vi.fn()
-    const { unmount } = renderTutorial()
-
-    await waitFor(() =>
-      expect(screen.queryByText('Selamat Datang di VRASS!')).not.toBeInTheDocument()
-    )
-    unmount()
-
-    renderTutorial({ forceOpen: true, onClose })
-    expect(await screen.findByText('Selamat Datang di VRASS!')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Lewati' }))
-    expect(onClose).toHaveBeenCalled()
-  })
-
-  it('walks through all steps and finishes on the final action', async () => {
-    const user = userEvent.setup()
-    const onClose = vi.fn()
-    renderTutorial({ forceOpen: true, onClose })
-
-    await screen.findByText('Selamat Datang di VRASS!')
-    for (let step = 1; step < 8; step += 1) {
-      await user.click(screen.getByRole('button', { name: 'Lanjut →' }))
-    }
-    expect(screen.getByText('8 / 8')).toBeInTheDocument()
-    expect(screen.getByText('Raih Pencapaian!')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: '🌿 Mulai Bermain!' }))
-    expect(onClose).toHaveBeenCalled()
-    expect(screen.queryByText('Raih Pencapaian!')).not.toBeInTheDocument()
-    expect(localStorage.getItem('ecosim_onboarding_done')).toBe('1')
   })
 })

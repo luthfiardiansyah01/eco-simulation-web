@@ -84,19 +84,3 @@ test('the game leads back to its briefing', async ({ page }) => {
   await page.getByRole('link', { name: 'Kembali ke Pengantar' }).click()
   await expect(page).toHaveURL(/\/briefing\/west-java\/2\?difficulty=hard$/)
 })
-
-test('home tutorial can be reopened manually', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByText('Selamat Datang di VRASS!')).not.toBeVisible()
-
-  await page.getByRole('button', { name: '❓ Tutorial' }).click()
-  await expect(page.getByText('Selamat Datang di VRASS!')).toBeVisible()
-  await expect(page.getByText('1 / 8')).toBeVisible()
-
-  await page.getByRole('button', { name: 'Lanjut →' }).click()
-  await expect(page.getByText('Tekan Mulai Bermain')).toBeVisible()
-
-  await page.getByRole('button', { name: '← Kembali' }).click()
-  await page.getByRole('button', { name: 'Lewati' }).click()
-  await expect(page.getByText('Tekan Mulai Bermain')).not.toBeVisible()
-})
