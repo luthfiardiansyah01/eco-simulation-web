@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("ecosim_theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()`,
+            __html: `(function(){try{var t=localStorage.getItem("ecosim_theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}try{if(localStorage.getItem("ecosim_reduce_motion")==="1")document.documentElement.setAttribute("data-motion","reduce")}catch(e){}})()`,
           }}
         />
       </head>

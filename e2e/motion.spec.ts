@@ -1,0 +1,46 @@
+import { expect, test, type Page } from '@playwright/test'
+import { mockSupabase } from './support/supabase'
+import { markOnboardingDone } from './support/ui'
+
+test.use({ viewport: { width: 360, height: 740 } })
+
+test.beforeEach(async ({ page }) => {
+  await markOnboardingDone(page)
+  await mockSupabase(page)
+})
+
+async function makeItRain(page: Page) {
+  await page.goto('/play/west-java/1')
+  await page.getByRole('button', { name: 'Turunkan hujan' }).click()
+  await expect(page.getByTestId('rain-report')).toBeVisible()
+}
+
+test('rain falls over the map and then clears', async ({ page }) => {
+  await makeItRain(page)
+
+  const rain = page.getByTestId('rain-overlay')
+  await expect(rain).toBeInViewport()
+  await expect(rain).toHaveCount(0)
+})
+
+test('the in-app setting turns the rain off and is remembered', async ({ page }) => {
+  await page.goto('/settings')
+  const toggle = page.getByRole('switch', { name: 'Kurangi animasi' })
+  await expect(async () => {
+    if ((await toggle.getAttribute('aria-checked')) !== 'true') await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-checked', 'true', { timeout: 1000 })
+  }).toPass()
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce')
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+
+  await makeItRain(page)
+  await expect(page.getByTestId('rain-overlay')).toHaveCount(0)
+})
+
+test('the device setting turns the rain off too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await makeItRain(page)
+  await expect(page.getByTestId('rain-overlay')).toHaveCount(0)
+})

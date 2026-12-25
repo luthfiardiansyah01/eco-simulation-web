@@ -154,7 +154,7 @@ The mission briefing offers **Easy**, **Normal**, and **Hard**. Difficulty chang
 - **Language:** Bahasa Indonesia or English; the Settings page updates immediately and `document.lang` follows the selection.
 - **Notifications:** enables or disables in-app achievement notifications.
 
-Preferences are stored in `localStorage` under `ecosim_volume`, `ecosim_theme`, `ecosim_language`, and `ecosim_notifications`. The Settings page is reachable from the home footer and the PWA app shortcut.
+Preferences are stored in `localStorage` under `ecosim_volume`, `ecosim_theme`, `ecosim_language`, `ecosim_notifications`, and `ecosim_reduce_motion`. "Kurangi animasi" (and the device's reduce-motion setting) turns off the rain, map particles and transitions. The Settings page is reachable from the home footer and the PWA app shortcut.
 
 ## Accounts and leaderboard
 
