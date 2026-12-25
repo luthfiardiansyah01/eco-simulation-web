@@ -129,6 +129,26 @@ test('the flood page moves with the readings but never flashes', async ({ page }
   expect(endless).toBe(0)
 })
 
+test('home buttons ripple when pressed, unless motion is reduced', async ({ page }) => {
+  await page.goto('/')
+  const button = page.getByRole('button', { name: /Lihat semua mode/ })
+  const ripple = button.locator('.press-ripple')
+
+  await expect(async () => {
+    await button.hover()
+    await page.mouse.down()
+    await expect(ripple).toHaveCount(1, { timeout: 500 })
+    await page.mouse.up()
+  }).toPass()
+  await expect(ripple).toHaveCount(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await button.hover()
+  await page.mouse.down()
+  await expect(ripple).toHaveCount(0)
+  await page.mouse.up()
+})
+
 test('the device setting turns the rain off too', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await makeItRain(page)

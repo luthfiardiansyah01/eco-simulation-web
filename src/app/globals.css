@@ -252,6 +252,62 @@ html[data-motion='reduce']::view-transition-new(*) {
 
 .level-in { animation: level-in 0.6s ease-out; }
 
+/* Home page: controls arrive in turn, give under the finger and ripple. */
+[data-press] {
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.35s cubic-bezier(0.34, 1.8, 0.64, 1), background-color 0.2s, box-shadow 0.2s;
+}
+
+[data-press]:active {
+  transform: scale(0.95);
+  transition-duration: 0.08s;
+}
+
+.press-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(167, 243, 208, 0.55), rgba(45, 212, 191, 0.2) 60%, transparent 70%);
+  animation: press-ripple 0.6s ease-out forwards;
+}
+
+@keyframes press-ripple {
+  from { transform: scale(0); opacity: 1; }
+  to { transform: scale(1); opacity: 0; }
+}
+
+.is-pressed .press-icon {
+  display: inline-block;
+  animation: press-icon 0.5s ease-out;
+}
+
+@keyframes press-icon {
+  30% { transform: translateY(-6px) scale(1.25) rotate(-10deg); }
+  60% { transform: translateY(0) rotate(8deg); }
+}
+
+/* Short, so the controls are in place before the first-visit guide points at them. */
+@keyframes rise-in {
+  from { opacity: 0; translate: 0 14px; }
+}
+
+.rise-in > * { animation: rise-in 0.24s ease-out backwards; }
+.rise-in > :nth-child(2) { animation-delay: 0.03s; }
+.rise-in > :nth-child(3) { animation-delay: 0.06s; }
+.rise-in > :nth-child(4) { animation-delay: 0.09s; }
+.rise-in > :nth-child(5) { animation-delay: 0.12s; }
+.rise-in > :nth-child(n + 6) { animation-delay: 0.15s; }
+
+/* The soft shapes behind the page drift like slow water. */
+@keyframes drift {
+  to { transform: translate(40px, 30px) scale(1.15); }
+}
+
+.drift { animation: drift 11s ease-in-out infinite alternate; }
+.drift-back { animation-direction: alternate-reverse; animation-duration: 14s; }
+
 /* Glow pulse animation */
 @keyframes glow-pulse {
   0%, 100% { box-shadow: 0 0 10px rgba(74, 222, 128, 0.2); }
