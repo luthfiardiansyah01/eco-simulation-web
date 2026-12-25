@@ -20,6 +20,8 @@ test('rain falls over the map and then clears', async ({ page }) => {
 
   const rain = page.getByTestId('rain-overlay')
   await expect(rain).toBeInViewport()
+  // Nothing was done this round, so trash floats by and the bank washes out.
+  await expect(page.getByTestId('river-map')).toHaveAttribute('data-surge', 'trash muddy')
   await expect(rain).toHaveCount(0)
 })
 
@@ -37,6 +39,17 @@ test('the in-app setting turns the rain off and is remembered', async ({ page })
 
   await makeItRain(page)
   await expect(page.getByTestId('rain-overlay')).toHaveCount(0)
+})
+
+test('cleaned up trash does not float down the river', async ({ page }) => {
+  await page.goto('/play/west-java/1')
+  await page.getByRole('button', { name: /Bantaran sungai/ }).click()
+  await page.getByRole('button', { name: /Angkut sampah/ }).click()
+  await page.getByRole('button', { name: /Permukiman warga/ }).click()
+  await page.getByRole('button', { name: /Ajak dan edukasi/ }).click()
+  await page.getByRole('button', { name: 'Turunkan hujan' }).click()
+
+  await expect(page.getByTestId('river-map')).toHaveAttribute('data-surge', 'muddy')
 })
 
 test('the device setting turns the rain off too', async ({ page }) => {
