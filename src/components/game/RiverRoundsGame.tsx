@@ -6,6 +6,7 @@ import SoundToggle from '@/components/audio/SoundToggle'
 import { useSound } from '@/components/audio/SoundProvider'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import AchievementToast from '@/components/game/AchievementToast'
+import FeedbackPopup from '@/components/feedback/FeedbackPopup'
 import { SAVE_MESSAGES, useRoundsSave } from '@/components/game/useRoundsSave'
 import { useExitGuard } from '@/components/game/useExitGuard'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
@@ -502,6 +503,8 @@ export default function RiverRoundsGame({
         </>
       )}
     </div>
+      {/* Not while the win is still being saved, or has failed to. */}
+      <FeedbackPopup when={showResult && isWon(state) && save?.state !== 'saving' && save?.state !== 'error'} />
       {exit.dialog}
     </main>
   )

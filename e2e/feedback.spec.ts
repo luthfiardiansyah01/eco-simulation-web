@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { completeLevelOne, openLevelOne } from './support/mission'
 import { FAKE_SUPABASE_URL } from './support/supabase'
 
 test('a guest sends feedback from the home page, and can retry', async ({ page }) => {
@@ -33,4 +34,26 @@ test('a guest sends feedback from the home page, and can retry', async ({ page }
   expect(requests[1]).toMatchObject({ p_role: 'student', p_ease: 2, p_fun: 3, p_comment: 'Tombolnya kecil' })
   expect(requests[1].p_id).toBe(requests[0].p_id)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})
+
+test('winning a mission asks for feedback once', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await openLevelOne(page)
+  await completeLevelOne(page, { feedback: true })
+
+  const popup = page.getByRole('dialog', { name: /Beri Masukan/ })
+  await expect(popup).toBeVisible({ timeout: 10_000 })
+  // It opens at the top, not scrolled down to the buttons.
+  await expect(popup.getByRole('heading', { name: /Beri Masukan/ })).toBeInViewport()
+  await expect(popup.getByText('Siswa', { exact: true })).toBeInViewport()
+  await expect(popup.getByRole('button', { name: 'Tutup' })).toBeInViewport()
+  await popup.getByRole('button', { name: 'Tutup' }).click()
+  await expect(popup).toBeHidden()
+  await expect(page.getByTestId('result')).toContainText('Sungai pulih')
+
+  await openLevelOne(page)
+  await completeLevelOne(page, { feedback: true })
+  // Longer than the popup's delay.
+  await page.waitForTimeout(5_000)
+  await expect(popup).toBeHidden()
 })

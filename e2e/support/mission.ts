@@ -17,7 +17,12 @@ export async function openLevelOne(page: Page) {
 export const letItRain = (page: Page) =>
   page.getByRole('button', { name: 'Turunkan hujan' }).click()
 
-export async function completeLevelOne(page: Page) {
+/** For tests about something else: the feedback popup would cover the result. */
+export const skipFeedbackPopup = (page: Page) =>
+  page.evaluate(() => localStorage.setItem('vrass_feedback_asked', '1'))
+
+export async function completeLevelOne(page: Page, { feedback = false } = {}) {
+  if (!feedback) await skipFeedbackPopup(page)
   await doAt(page, 'Tebing sungai', 'Tanam pohon')
   await doAt(page, 'Permukiman warga', 'Ajak dan edukasi warga')
   await letItRain(page)
@@ -48,6 +53,7 @@ export async function mapForest(page: Page) {
 
 /** Returns the block that was being logged. */
 export async function completeLevelTwo(page: Page) {
+  await skipFeedbackPopup(page)
   const logged = await mapForest(page)
   await doAt(page, logged, 'Kirim patroli')
   await doAt(page, 'Lahan gundul', 'Tanam pohon asli')
