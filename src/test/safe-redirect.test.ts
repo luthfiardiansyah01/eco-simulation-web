@@ -26,6 +26,19 @@ describe('getSafeRedirectPath', () => {
     ).toBe('/briefing/west-java/1?difficulty=easy#start')
   })
 
+  it('rejects paths that would lead to another host when resolved again', () => {
+    for (const value of [
+      '/..//evil.example.com',
+      '/.//evil.example.com',
+      'https://eco.example.com//evil.example.com',
+      '/%2e%2e//evil.example.com',
+      '/\\evil.example.com',
+    ]) {
+      const path = getSafeRedirectPath(value, ORIGIN)
+      expect(new URL(path, ORIGIN).origin, value).toBe(ORIGIN)
+    }
+  })
+
   it('rejects cross-origin, protocol-relative, and invalid URLs', () => {
     expect(getSafeRedirectPath('https://evil.example.com/steal', ORIGIN)).toBe('/')
     expect(getSafeRedirectPath('//evil.example.com/steal', ORIGIN)).toBe('/')

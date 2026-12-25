@@ -75,3 +75,45 @@ Recorded so they are not forgotten if official mode is revived:
 | CI did not build the app; no database tests | `.github/workflows/e2e.yml`, `src/test/rls.test.ts` |
 
 These are fixed **in code**. Whether they are live depends on H2.
+
+## Security audit, 26 December 2026
+
+Based on the code, `supabase/schema.sql` on an embedded Postgres, and `npm audit`, from `6d8716d`. The live Supabase project, its Auth settings and the Vercel project were **not** inspected, and no attack was run against production.
+
+### Fixed
+
+| Severity | Finding | Fix |
+|---|---|---|
+| Medium | Open redirect: `next=/..//other.site` passed the same-origin check and led to another host after a sign-in or recovery link (`src/lib/safe-redirect.ts`); it needs a valid code in the same link | Paths starting with `//` are refused |
+| Medium | The old `submit_attempt` let a signed-in user finish both missions with the old, easier rules | Execute revoked |
+| Medium | A won mission could be resent without limit, filling the attempt history | 150 attempts an hour per user |
+| Medium | PIN guessing stayed cheap: every lock was 15 minutes | 15, 30, 60 minutes and so on, up to a day |
+| Medium | No framing, content type or referrer headers (`next.config.ts`) | Added |
+| Medium | Vulnerable packages in build tooling (17 advisories) | `npm audit fix`, without `--force`; 2 moderate remain |
+| Low | The recovery page showed any text put in the link | Only its own messages |
+| Low | Feedback had a limit per minute only | 500 a day as well |
+| Low | Android backups could copy the signed-in session | `allowBackup="false"`; needs a new APK |
+| Low | A rain outage sent every visit to the provider | Failures are remembered for a minute |
+| Low | Clients held write privileges that only row level security blocked | Revoked |
+
+The database fixes need `20270104000000_security_hardening.sql`.
+
+### Still open
+
+- Anyone who knows a class code (classmates do) can lock a student out; the teacher's new PIN unlocks it.
+- `/api/student/login` has no limit per address. Set one in the Vercel firewall.
+- PINs are stored as salted SHA-256, quick to crack if the database leaked.
+- No `script-src` policy yet; it needs nonces.
+- A recovery link carrying someone else's tokens signs the visitor in to that account.
+- Unused client code for `submit_attempt` and `complete_mission` remains in `src/lib/supabase/progress.ts`.
+- To check by hand: Supabase Auth settings (email confirmation, password rules, CAPTCHA), two-step sign-in on GitHub, Vercel and Supabase, database backups, branch protection.
+
+### Check the live database
+
+Both rows must say `false`:
+
+```sql
+select proname, has_function_privilege('authenticated', oid, 'execute')
+from pg_proc where pronamespace = 'public'::regnamespace
+  and proname in ('submit_attempt', 'complete_mission');
+```

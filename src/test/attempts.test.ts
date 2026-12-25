@@ -37,6 +37,8 @@ beforeAll(async () => {
     alter default privileges in schema public grant all on functions to anon, authenticated;
   `)
   await db.exec(read('supabase/schema.sql'))
+  // Closed to users since the security audit; its replay rules are still tested.
+  await db.exec('grant execute on function public.submit_attempt(uuid, text, integer, text, text[], integer, text) to authenticated')
   await db.exec(read('supabase/migrations/20261225000000_mission_attempts.sql'))
   await db.exec(read('supabase/migrations/20261230000000_bigger_action_steps.sql'))
   await db.exec(`insert into auth.users values ('${USER}', 'a@example.com')`)

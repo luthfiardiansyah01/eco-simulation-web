@@ -15,8 +15,13 @@ export const dynamic = 'force-dynamic'
 
 const TIMEOUT_MS = 8_000
 const CACHE_MS = 10 * 60_000
+const RETRY_MS = 60_000
 
 let cache: { at: number; payload: RainPayload } | null = null
+let failedAt = 0
+
+const unavailable = () =>
+  Response.json({ configured: true, error: 'upstream' }, { status: 502 })
 
 async function fetchLocation(
   key: string,
@@ -48,6 +53,8 @@ export async function GET() {
 
   const now = Date.now()
   if (cache && now - cache.at < CACHE_MS) return Response.json(cache.payload)
+  // Otherwise every visit during an outage would use up the quota.
+  if (failedAt && now - failedAt < RETRY_MS) return unavailable()
 
   const reports = await Promise.all(
     SENSOR_NODE_IDS.map((id) =>
@@ -55,7 +62,8 @@ export async function GET() {
     )
   )
   if (reports.every((report) => report === null)) {
-    return Response.json({ configured: true, error: 'upstream' }, { status: 502 })
+    failedAt = now
+    return unavailable()
   }
 
   const locations = {} as RainPayload['locations']
