@@ -11,7 +11,8 @@ The app works as a guest, and signing in with Supabase adds persistent progress,
 - **Tailwind CSS 4**
 - **HTML Canvas 2D** — isometric mission map, hand written
 - **Supabase** — authentication, Postgres, RLS, and mission progress RPC
-- **Framer Motion** — UI transitions
+- **React `ViewTransition` and CSS** — page transitions and game motion
+- **Framer Motion** — achievement toast
 - **Web Audio API** — synthesized UI/gameplay effects and nature ambience
 - **Capacitor 8** — Android wrapper
 - **Native service worker** — offline fallback and static-asset caching
@@ -76,6 +77,21 @@ Steps are in `src/lib/home-tour.ts` and `src/lib/flood/tour.ts`; the shared
 behaviour is in `src/components/ui/use-guided-tour.ts`. An element is pointed at
 through its `data-tour` attribute, and a step whose element is not on the page
 is left out.
+
+## Motion
+
+| Where | What moves |
+|---|---|
+| Between pages | Slide forward or back by depth, otherwise a fade; a mission card grows into its briefing |
+| Level 1 | Rain, the river rising, trash drifting while it is in the river, muddy water while the bank erodes |
+| Both missions | Planted trees grow, numbers count, a win drops leaves once, a loss marks what is left |
+| Quiz and profile | Results and earned badges arrive one by one |
+| Flood monitor | Water gauges and the newest chart points follow the readings; a new level fades in once |
+
+"Kurangi animasi" in Settings, or the device's reduce-motion setting, turns these
+off. The flood monitor has no flashing or repeating animation, and
+`e2e/motion.spec.ts` checks that. Browsers without view transitions change pages
+at once. Drawn tree sizes show progress in the game, not real growth rates.
 
 ## Supabase setup
 

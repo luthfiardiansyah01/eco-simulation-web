@@ -1,6 +1,6 @@
 # Current architecture
 
-> Mission game sections updated against commit `befaf37`, and home page and guide sections against `98521e3`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `7924bd4`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
 
 ## System view
 
@@ -133,9 +133,17 @@ sequenceDiagram
 - `src/components/home/use-online.ts`: the Online/Offline badge combines `navigator.onLine` with a request to the server.
 - First-visit guides on `/` and `/flood` use driver.js through `src/components/ui/use-guided-tour.ts`; "seen" is kept in `localStorage` (`src/lib/tour-seen.ts`).
 
+## Motion
+
+- **Setting:** `src/lib/motion.ts` combines the device preference with the in-app switch, stored as `ecosim_reduce_motion` and applied to `<html data-motion>` before paint.
+- **Pages:** `src/components/layout/PageTransition.tsx` uses React `ViewTransition`. `SoundLink` picks the direction from `src/lib/nav-direction.ts`; browser and Android back carry no direction and fade.
+- **Shared element:** a mission card grows into its briefing. The briefing link is prefetched; the mission list is deliberately not, so progress cannot look stale.
+- **Map:** `IsometricMap` draws the river surge (`src/lib/gameplay/river-surge.ts`) and planted trees (`src/lib/gameplay/grove.ts`). `RainOverlay` and `Celebration` are CSS.
+- **Elsewhere:** counting numbers (`src/components/game/use-rolling-number.ts`) and CSS in `src/app/globals.css` for results, quiz and flood monitor.
+
 ## Preferences, language and audio
 
-`PreferencesProvider` keeps theme, language and notifications in `localStorage`, and mirrors the language into a cookie so server pages can use it. English strings are keyed by the Indonesian source text. Sound is synthesised in `src/lib/audio/sound-engine.ts`.
+`PreferencesProvider` keeps theme, language, notifications and the motion setting in `localStorage`, and mirrors the language into a cookie so server pages can use it. English strings are keyed by the Indonesian source text. Sound is synthesised in `src/lib/audio/sound-engine.ts`.
 
 ## Mobile and offline
 
@@ -152,4 +160,4 @@ sequenceDiagram
 | Database rules on an embedded Postgres | `src/test/rls.test.ts`, `src/test/attempts.test.ts`, `src/test/migrations.test.ts` |
 | End to end, with a mocked Supabase | `e2e/` |
 
-At `98521e3`, 316 unit tests and 62 end-to-end tests passed before merge, and the GitHub workflow succeeded on `main`. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
+At `7924bd4`, 326 unit tests pass locally, 71 end-to-end tests passed before merge, and the GitHub workflow succeeded on `main`. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
