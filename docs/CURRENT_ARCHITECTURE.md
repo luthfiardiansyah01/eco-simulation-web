@@ -149,7 +149,7 @@ sequenceDiagram
 ## Mobile and offline
 
 - **PWA:** `public/manifest.json` and `public/sw.js`. Pages are network first; offline shows `public/offline.html`. There is no offline play.
-- **APK without internet:** the Android app loads the site from the server, so it cannot open without a connection. A friendly offline screen in the APK (`server.errorPath`) was deferred by the owner on 25 December 2026. Behaviour on a device is **Unknown**.
+- **APK without internet:** the Android app loads the site from the server, so it cannot open without a connection. A friendly offline screen in the APK (`server.errorPath`) was deferred by the owner on 25 December 2026. Behaviour of the APK without internet on a device is **Unknown**.
 - **Android:** `capacitor.config.ts` sets `server.url`, so the app is a WebView of the deployed site. `MainActivity.java` adds a JavaScript bridge for screen orientation. minSdk 24, target 36, version 1.2.
 - **Orientation:** the screens are designed to be held upright, and pages outside gameplay ask for portrait (`src/components/layout/OrientationGuard.tsx`).
 
