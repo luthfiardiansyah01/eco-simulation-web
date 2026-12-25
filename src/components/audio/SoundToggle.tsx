@@ -32,7 +32,9 @@ export default function SoundToggle({ floating = true, className = '' }: Props) 
         'border-[var(--border-card)] bg-[var(--bg-card)]/80 text-sm text-foreground',
         'hover:border-[var(--accent-green)] hover:bg-[var(--bg-card-hover)] active:scale-95',
         'backdrop-blur-sm',
-        floating ? 'fixed top-3 right-3 z-40 h-9 w-9 shadow-lg' : 'h-7 w-7 text-xs',
+        floating
+          ? 'fixed top-[calc(0.75rem+var(--safe-area-inset-top,env(safe-area-inset-top,0px)))] right-[calc(0.75rem+var(--safe-area-inset-right,env(safe-area-inset-right,0px)))] z-40 h-11 w-11 shadow-lg'
+          : 'h-7 w-7 text-xs',
         className,
       ].join(' ')}
     >

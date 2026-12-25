@@ -76,6 +76,8 @@ export type SupabaseMockOptions = {
 }
 
 export type SupabaseMock = {
+  /** Saved progress shows level 1 as done. */
+  setCompletedFirstMission: () => void
   /** Requests that try to save a completed mission. */
   rpcRequests: Record<string, unknown>[]
   /** Failed or abandoned play-throughs. */
@@ -114,6 +116,7 @@ export async function mockSupabase(
   let achievements = initialOptions.achievements ?? []
   let userAchievements = initialOptions.userAchievements ?? []
   let leaderboardRequestCount = 0
+  let completedFirstMission = false
   const rpcRequests: Record<string, unknown>[] = []
   const incompleteAttempts: Record<string, unknown>[] = []
   const lessonRequests: Record<string, unknown>[] = []
@@ -303,6 +306,11 @@ export async function mockSupabase(
       return
     }
 
+    if (url.pathname.endsWith('/rest/v1/user_progress')) {
+      await json(200, signedIn && completedFirstMission ? [FAKE_PROGRESS] : [])
+      return
+    }
+
     if (url.pathname.endsWith('/rest/v1/achievements')) {
       await json(200, achievements)
       return
@@ -332,6 +340,9 @@ export async function mockSupabase(
     stageBRequests,
     get leaderboardRequests() {
       return leaderboardRequestCount
+    },
+    setCompletedFirstMission() {
+      completedFirstMission = true
     },
     setRpcScenario(next) {
       scenario = next

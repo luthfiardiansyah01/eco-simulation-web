@@ -17,6 +17,25 @@ export function normalizeLanguage(value: unknown): Language {
  * scheme, and the Indonesian version always remains readable in the code.
  */
 const EN: Record<string, string> = {
+  // Home launch screen
+  '▶ Mulai Bermain': '▶ Start Playing',
+  'Main lagi': 'Play again',
+  'Online': 'Online',
+  'Offline': 'Offline',
+  'Tidak ada internet. Sambungkan dulu agar permainan dan data bisa dimuat.': 'No internet. Connect so the game and data can load.',
+  'Bisa langsung main, tanpa daftar.': 'Play right away, no sign-up.',
+  'Simulasi untuk belajar': 'A simulation for learning',
+  'Siapa kamu?': 'Who are you?',
+  'Siswa': 'Student',
+  'Guru': 'Teacher',
+  'Warga': 'Resident',
+  'Pakai kode kelas': 'Use a class code',
+  'Masuk akun guru': 'Teacher sign-in',
+  'Tanpa daftar': 'No sign-up',
+  'Lihat semua mode': 'See all modes',
+  'Pilih wilayah dan misi': 'Choose a region and mission',
+  'Tekan Mulai Bermain': 'Press Start Playing',
+  'Tombol Mulai Bermain di halaman utama membawamu ke misi pertama di Bandung.': 'The Start Playing button on the home page takes you to the first mission in Bandung.',
   // Flood page guide
   'Ulangi panduan': 'Replay the guide',
   'Lewati panduan': 'Skip the guide',
