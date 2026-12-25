@@ -43,7 +43,7 @@
 | L11 | A run lost by closing the tab or app is not recorded |
 | L12 | CI does not build the Android app |
 | L13 | A win can still be lost without a question if the tab is closed while saving, or if the session expired (shown as a guest) |
-| L14 | Motion added in #33–#38 (canvas effects, view transitions, falling leaves) has not been measured or tried on a physical phone, so performance on low-cost devices is unknown |
+| L14 | Motion added in #33–#40 (canvas effects, view transitions, falling leaves, the endlessly drifting blurred background on the home page) has not been measured or tried on a physical phone, so performance on low-cost devices is unknown |
 
 ## Flood module (outside the MVP)
 
