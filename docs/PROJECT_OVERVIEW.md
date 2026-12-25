@@ -53,11 +53,11 @@ Roles are defined in `supabase/migrations/20261224000000_roles_classes.sql`.
 | Environmental learning and assessment | **Partial** | Cause and effect after each round; objective, three-question quiz and reflection per mission; content is a draft without teacher review |
 | Classes | **Partial** | Student accounts, per-student results and CSV export; no assignments |
 | Home page and guides | **Implemented** | One main choice, roles for guests, and skippable first-visit guides on `/` and `/flood` |
-| Motion | **Implemented** | Home page buttons, page transitions, game effects, quiz, profile and flood monitor, with a setting to turn them off; not tried on a physical phone |
+| Motion | **Implemented** | Home page buttons, page transitions, game effects, quiz, profile and flood monitor, with a setting to turn them off; the owner checked it on a phone on 25 December 2026 and reported no problem |
 | Languages | **Implemented** | Indonesian (default) and English (`src/lib/i18n.ts`) |
 | Installable app | **Partial** | PWA, plus an Android shell that loads the deployed website |
 
-**Unknown:** which database migrations are applied to the real Supabase project (the owner reports applying those up to `20270102000000`; not checked from the repository), the live deployment address, and behaviour on physical Android devices.
+**Unknown:** which database migrations are applied to the real Supabase project (the owner reports applying those up to `20270102000000`; not checked from the repository), the live deployment address, and behaviour across Android devices (the owner checked one phone on 25 December 2026; the model and the screens covered were not recorded).
 
 ## Technology stack
 

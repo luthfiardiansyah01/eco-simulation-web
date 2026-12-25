@@ -33,12 +33,13 @@ Each item is its own branch and pull request. The owner merges.
 | Motion | Reduce-motion setting, game effects, page transitions, quiz, profile and flood monitor | #33–#38 |
 | Motion documentation | Docs describe it | #39 |
 | Home page motion | Press, entrance and background motion on the home page | #40 |
+| Home page motion documentation | Docs describe it | #41 |
+| Phone check | The owner tried the app on a phone and reported no problem (25 December 2026; model not recorded) | — |
 
 ## Next
 
 | Step | Content | Done when | Needs |
 |---|---|---|---|
-| **Phone check** | Play both missions, move between pages and run the flood simulation on a low-cost Android phone | Nothing stutters, or the heavy effects are reduced | An Android phone |
 | **Now: trial with students** | 3 to 5 students play both missions without help; note where they stop and whether they can explain why | Coins and wording adjusted from what was seen | Students |
 | **Confirm the database** | Run the check query; appoint one test teacher | The query in [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) returns true for all | Supabase access |
 | **Teacher review of lessons** | Check `src/data/lessons.ts` and the clues and explanations in both games, including whether one round may stand for a season | A science teacher has approved them | A teacher |
