@@ -155,6 +155,34 @@ body {
   animation: rain-fall linear infinite;
 }
 
+/* Mission result: leaves for a win, and lines that arrive one after another. */
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@keyframes celebrate-fall {
+  0% { opacity: 0; transform: translateY(-10vh) rotate(0deg); }
+  10%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(105vh) rotate(320deg); }
+}
+
+.celebration span {
+  position: absolute;
+  top: 0;
+  font-size: 18px;
+  animation: celebrate-fall linear both;
+}
+
+@keyframes result-in {
+  from { opacity: 0; transform: translateX(-12px); }
+}
+
+.result-in { animation: result-in 0.4s ease-out both; }
+
 /* Glow pulse animation */
 @keyframes glow-pulse {
   0%, 100% { box-shadow: 0 0 10px rgba(74, 222, 128, 0.2); }
@@ -350,6 +378,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -373,6 +402,7 @@ body {
 [data-motion='reduce'] *::before,
 [data-motion='reduce'] *::after {
   animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;

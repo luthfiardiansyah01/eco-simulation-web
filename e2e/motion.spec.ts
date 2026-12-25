@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mockSupabase } from './support/supabase'
 import { markOnboardingDone } from './support/ui'
+import { completeLevelOne, letItRain, openLevelOne } from './support/mission'
 
 test.use({ viewport: { width: 360, height: 740 } })
 
@@ -64,6 +65,27 @@ test('planted trees start small and the numbers end on the real values', async (
 
   await page.getByRole('button', { name: 'Turunkan hujan' }).click()
   await expect(map).toHaveAttribute('data-grove', '1')
+})
+
+test('winning shows a short celebration that does not block the buttons', async ({ page }) => {
+  await openLevelOne(page)
+  await completeLevelOne(page)
+
+  await expect(page.getByTestId('celebration')).toHaveCount(1)
+  await expect(page.getByTestId('river-map')).toBeInViewport()
+  await page.getByRole('button', { name: 'Coba lagi' }).click()
+  await expect(page.getByRole('button', { name: 'Turunkan hujan' })).toBeVisible()
+})
+
+test('losing lists what is left and has no celebration', async ({ page }) => {
+  await openLevelOne(page)
+  await letItRain(page)
+  await page.getByRole('button', { name: 'Lanjut ke ronde 2' }).click()
+  await letItRain(page)
+  await page.getByRole('button', { name: 'Lihat hasil' }).click()
+
+  await expect(page.getByTestId('result').getByRole('listitem')).toHaveCount(3)
+  await expect(page.getByTestId('celebration')).toHaveCount(0)
 })
 
 test('the device setting turns the rain off too', async ({ page }) => {

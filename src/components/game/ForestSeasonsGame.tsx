@@ -6,9 +6,11 @@ import SoundToggle from '@/components/audio/SoundToggle'
 import { useSound } from '@/components/audio/SoundProvider'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import AchievementToast from '@/components/game/AchievementToast'
+import Celebration from '@/components/game/Celebration'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
 import { useRollingNumber } from '@/components/game/use-rolling-number'
 import { forestGrove } from '@/lib/gameplay/grove'
+import { motionReduced } from '@/lib/motion'
 import { SAVE_MESSAGES, useRoundsSave } from '@/components/game/useRoundsSave'
 import { useExitGuard } from '@/components/game/useExitGuard'
 import { BackLink } from '@/components/layout/Navigation'
@@ -163,6 +165,7 @@ export default function ForestSeasonsGame({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [report, setReport] = useState<{ lines: ReportLine[]; before: number } | null>(null)
   const triggerRef = useRef<MapActionTrigger | null>(null)
+  const mapRef = useRef<HTMLDivElement>(null)
   const shownHabitat = useRollingNumber(habitat(state))
   const shownCoins = useRollingNumber(state.coins)
   const { save, achievements, saveWin, recordLoss, reset } = useRoundsSave('submit_stage_l2', () =>
@@ -236,7 +239,19 @@ export default function ForestSeasonsGame({
   const season = state.history.length + 1
   const selected = PLACES.find((place) => place.id === selectedId) ?? null
 
-  const hotspots: MapHotspot[] = PLACES.filter((place) => needsAttention(state, place)).map(
+  // Once the result is shown, a loss marks only what is still missing.
+  const showResult = finished && !report
+  const stillMissing: Record<string, boolean> = {
+    kampung: !state.livelihood,
+    lahan: !(state.forest === 'asli' && state.age >= 2),
+  }
+  const marked = !showResult
+    ? PLACES.filter((place) => needsAttention(state, place))
+    : isL2Won(state)
+      ? []
+      : PLACES.filter((place) => stillMissing[place.id])
+
+  const hotspots: MapHotspot[] = marked.map(
     (place) => ({
       id: place.id,
       kind: 'logging',
@@ -249,7 +264,8 @@ export default function ForestSeasonsGame({
       recommendedAction: ACTIONS[place.actions[0]].effect,
       severity: 50,
       // The mapped block stands out once the drone has found it.
-      level: state.mapped && place.id === `blok${state.logged}` ? 'critical' : 'watch',
+      level:
+        showResult || (state.mapped && place.id === `blok${state.logged}`) ? 'critical' : 'watch',
       metricValue: score,
     })
   )
@@ -303,6 +319,7 @@ export default function ForestSeasonsGame({
         </div>
 
         <div
+          ref={mapRef}
           data-testid="forest-map"
           data-grove={forestGrove(state.forest, state.age).size}
           className="h-64 overflow-hidden rounded-2xl border border-[var(--border-card)] sm:h-80"
@@ -333,22 +350,32 @@ export default function ForestSeasonsGame({
                 </li>
               ))}
             </ul>
-            <button type="button" className={primary} onClick={() => setReport(null)}>
+            <button type="button" className={primary} onClick={() => {
+                setReport(null)
+                if (finished) {
+                  mapRef.current?.scrollIntoView?.({
+                    behavior: motionReduced() ? 'auto' : 'smooth',
+                    block: 'start',
+                  })
+                }
+              }}
+            >
               {finished ? t('Lihat hasil') : t('Lanjut ke musim {season}', { season })}
             </button>
           </section>
         ) : finished ? (
           <section className={`${card} space-y-3`} data-testid="result">
-            <h2 className="text-xl font-bold text-foreground">
+            {isL2Won(state) && <Celebration icons={['🌳', '🦜', '🌿']} />}
+            <h2 className="feedback-pop text-xl font-bold text-foreground">
               {isL2Won(state) ? t('🎉 Satwa kembali!') : t('Hutan belum pulih')}
             </h2>
             {!isL2Won(state) && (
               <ul className="list-disc space-y-1 pl-5 text-foreground">
                 {!state.livelihood && (
-                  <li>{t('Warga belum punya usaha lain, jadi pembalakan akan kembali.')}</li>
+                  <li className="result-in" style={{ animationDelay: '0.2s' }}>{t('Warga belum punya usaha lain, jadi pembalakan akan kembali.')}</li>
                 )}
                 {!(state.forest === 'asli' && state.age >= 2) && (
-                  <li>{t('Belum ada pohon asli yang cukup besar untuk satwa.')}</li>
+                  <li className="result-in" style={{ animationDelay: '0.5s' }}>{t('Belum ada pohon asli yang cukup besar untuk satwa.')}</li>
                 )}
               </ul>
             )}
