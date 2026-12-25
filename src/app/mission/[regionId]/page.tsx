@@ -57,67 +57,65 @@ export default async function MissionPage({ params }: { params: Promise<{ region
         <div className="mb-6">
           <BackLink href="/region" label={t('Kembali ke Wilayah')} />
 
-          <ViewTransition name={`region-${regionId}`} share="morph" default="none">
-            <div className={`eco-card ${meta.color} mt-4 mb-5 p-5`}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <Breadcrumbs
-                    items={[
-                      { label: t('Beranda'), href: '/' },
-                      { label: t('Mode Petualangan'), href: '/region' },
-                      { label: meta.name },
-                    ]}
-                    ariaLabel={t('Navigasi halaman')}
-                  />
-                  <div className="mt-1 flex items-center gap-3">
-                    <span className="text-4xl" aria-hidden="true">{meta.emoji}</span>
-                    <div>
-                      <h1 className="text-xl font-bold text-foreground">{meta.name}</h1>
-                      <p className="text-xs text-[var(--text-muted)]">{t('Pilih level misi untuk dimulai')}</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 text-sm">
-                  {progress && (
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-lg" aria-hidden="true">⭐</span>
-                      <div>
-                        <p className="text-xs text-[var(--text-muted)]">{t('Poin Riset')}</p>
-                        <p className="font-bold text-[var(--accent-amber)]">{progress.researchPoints} {t('poin')}</p>
-                      </div>
-                    </div>
-                  )}
-                  <div>
-                    <p className="text-xs text-[var(--text-muted)]">{t('Progres')}</p>
-                    <p className="font-bold text-[var(--accent-teal)]">
-                      {t('{completed}/{total} misi', {
-                        completed: completedCount,
-                        total: levels.length,
-                      })}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Progress bar */}
-              <div className="mt-4">
-                <div className="mb-1.5 flex justify-between text-xs">
-                  <span className="text-[var(--text-muted)]">{t('Penyelesaian')}</span>
-                  <span className="font-semibold text-[var(--accent-green)]">{completionPct}%</span>
-                </div>
-                <div className="progress-bar-bg h-2">
-                  <div className="progress-bar-fill h-2" style={{ width: `${completionPct}%` }} />
-                </div>
-              </div>
-
-              <div className="mt-4 border-t border-[var(--border-card)] pt-3">
-                <AdventureSteps
-                  steps={[t('Wilayah'), t('Misi'), t('Pengantar'), t('Bermain')]}
-                  current={1}
+          <div className={`eco-card ${meta.color} mt-4 mb-5 p-5`}>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0">
+                <Breadcrumbs
+                  items={[
+                    { label: t('Beranda'), href: '/' },
+                    { label: t('Mode Petualangan'), href: '/region' },
+                    { label: meta.name },
+                  ]}
+                  ariaLabel={t('Navigasi halaman')}
                 />
+                <div className="mt-1 flex items-center gap-3">
+                  <span className="text-4xl" aria-hidden="true">{meta.emoji}</span>
+                  <div>
+                    <h1 className="text-xl font-bold text-foreground">{meta.name}</h1>
+                    <p className="text-xs text-[var(--text-muted)]">{t('Pilih level misi untuk dimulai')}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-4 text-sm">
+                {progress && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-lg" aria-hidden="true">⭐</span>
+                    <div>
+                      <p className="text-xs text-[var(--text-muted)]">{t('Poin Riset')}</p>
+                      <p className="font-bold text-[var(--accent-amber)]">{progress.researchPoints} {t('poin')}</p>
+                    </div>
+                  </div>
+                )}
+                <div>
+                  <p className="text-xs text-[var(--text-muted)]">{t('Progres')}</p>
+                  <p className="font-bold text-[var(--accent-teal)]">
+                    {t('{completed}/{total} misi', {
+                      completed: completedCount,
+                      total: levels.length,
+                    })}
+                  </p>
+                </div>
               </div>
             </div>
-          </ViewTransition>
+
+            {/* Progress bar */}
+            <div className="mt-4">
+              <div className="mb-1.5 flex justify-between text-xs">
+                <span className="text-[var(--text-muted)]">{t('Penyelesaian')}</span>
+                <span className="font-semibold text-[var(--accent-green)]">{completionPct}%</span>
+              </div>
+              <div className="progress-bar-bg h-2">
+                <div className="progress-bar-fill h-2" style={{ width: `${completionPct}%` }} />
+              </div>
+            </div>
+
+            <div className="mt-4 border-t border-[var(--border-card)] pt-3">
+              <AdventureSteps
+                steps={[t('Wilayah'), t('Misi'), t('Pengantar'), t('Bermain')]}
+                current={1}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Current level guidance */}
@@ -138,6 +136,8 @@ export default async function MissionPage({ params }: { params: Promise<{ region
                 {level.unlocked ? (
                   <SoundLink
                     href={`/briefing/${regionId}/${level.id}`}
+                    // Fetched whole so the card can grow into the briefing, which does
+                    // not depend on progress. This page does, so it is never fetched ahead.
                     prefetch
                     sound="start"
                     className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-teal)]"

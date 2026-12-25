@@ -1,4 +1,3 @@
-import { ViewTransition } from 'react'
 import SoundLink from '@/components/audio/SoundLink'
 import Image from 'next/image'
 import { AdventureSteps, BackLink, Breadcrumbs } from '@/components/layout/Navigation'
@@ -104,56 +103,54 @@ export default async function RegionPage() {
                   )}
 
                   {/* Image */}
-                  <ViewTransition name={`region-${region.id}`} share="morph" default="none">
-                    <div className="group relative h-44 overflow-hidden rounded-t-2xl">
-                      <Image
-                        src={region.image}
-                        alt={`${region.name} — ${region.location}`}
-                        fill
-                        quality={90}
-                        loading="eager"
-                        fetchPriority={idx === 0 ? 'high' : 'auto'}
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      {/* Gradient overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0d1f1a]/85 via-[#0d1f1a]/10 to-transparent" />
+                  <div className="group relative h-44 overflow-hidden rounded-t-2xl">
+                    <Image
+                      src={region.image}
+                      alt={`${region.name} — ${region.location}`}
+                      fill
+                      quality={90}
+                      loading="eager"
+                      fetchPriority={idx === 0 ? 'high' : 'auto'}
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    {/* Gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0d1f1a]/85 via-[#0d1f1a]/10 to-transparent" />
 
-                      {/* Region number badge */}
-                      <div className="absolute left-3 top-3">
-                        <span className="badge badge-teal chip-on-image">
-                          {t('Wilayah {number}', { number: idx + 1 })}
-                        </span>
-                      </div>
-
-                      {/* Current region reminder, placed on the dark gradient so
-                          it stays readable over the artwork title. */}
-                      {isCurrent && !isLocked && (
-                        <div className="absolute bottom-3 left-3">
-                          <span className="badge badge-amber chip-on-image">{t('★ Lanjut di sini')}</span>
-                        </div>
-                      )}
-
-                      {/* Lock overlay — no blur so the artwork stays readable */}
-                      {isLocked && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-[var(--locked-overlay)]">
-                          <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)]/95 px-3 py-2 text-center">
-                            <div className="mb-0.5 text-2xl" aria-hidden="true">🔒</div>
-                            <p className="text-[11px] font-medium text-[var(--text-secondary)]">
-                              {t('Segera hadir')}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Completion badge */}
-                      {region.completionPct === 100 && (
-                        <div className="absolute right-3 top-3">
-                          <span className="badge badge-amber chip-on-image">{t('✓ SELESAI')}</span>
-                        </div>
-                      )}
+                    {/* Region number badge */}
+                    <div className="absolute left-3 top-3">
+                      <span className="badge badge-teal chip-on-image">
+                        {t('Wilayah {number}', { number: idx + 1 })}
+                      </span>
                     </div>
-                  </ViewTransition>
+
+                    {/* Current region reminder, placed on the dark gradient so
+                        it stays readable over the artwork title. */}
+                    {isCurrent && !isLocked && (
+                      <div className="absolute bottom-3 left-3">
+                        <span className="badge badge-amber chip-on-image">{t('★ Lanjut di sini')}</span>
+                      </div>
+                    )}
+
+                    {/* Lock overlay — no blur so the artwork stays readable */}
+                    {isLocked && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-[var(--locked-overlay)]">
+                        <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)]/95 px-3 py-2 text-center">
+                          <div className="mb-0.5 text-2xl" aria-hidden="true">🔒</div>
+                          <p className="text-[11px] font-medium text-[var(--text-secondary)]">
+                            {t('Segera hadir')}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Completion badge */}
+                    {region.completionPct === 100 && (
+                      <div className="absolute right-3 top-3">
+                        <span className="badge badge-amber chip-on-image">{t('✓ SELESAI')}</span>
+                      </div>
+                    )}
+                  </div>
 
                   {/* Content */}
                   <div className="flex flex-1 flex-col p-4">
@@ -203,8 +200,6 @@ export default async function RegionPage() {
                       ) : (
                         <SoundLink
                           href={`/mission/${region.id}`}
-                          // The whole page is fetched ahead, so the picture can grow into it.
-                          prefetch
                           sound="start"
                           className="eco-btn-primary block w-full py-2.5 text-center text-sm"
                         >
