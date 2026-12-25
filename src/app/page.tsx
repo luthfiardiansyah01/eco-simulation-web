@@ -7,7 +7,8 @@ import { useHomeUser } from '@/components/home/use-home-state'
 import { useOnline } from '@/components/home/use-online'
 import AuthButton from '@/components/layout/AuthButton'
 import { useI18n } from '@/components/settings/PreferencesProvider'
-import OnboardingTutorial from '@/components/ui/OnboardingTutorial'
+import { useGuidedTour } from '@/components/ui/use-guided-tour'
+import { hasSeenHomeTour, homeTourSteps, markHomeTourSeen } from '@/lib/home-tour'
 import { localizeMission } from '@/lib/i18n-content'
 
 /** A new player goes straight to the first mission: no region or mode to pick. */
@@ -38,7 +39,12 @@ export default function Home() {
   const { signedIn, resume } = useHomeUser()
   const online = useOnline()
   const [showModes, setShowModes] = useState(false)
-  const [showTutorial, setShowTutorial] = useState(false)
+  // Shows itself on the first visit only.
+  const startTour = useGuidedTour({
+    steps: homeTourSteps,
+    hasSeen: hasSeenHomeTour,
+    markSeen: markHomeTourSeen,
+  })
 
   return (
     <main
@@ -77,6 +83,7 @@ export default function Home() {
         <SoundLink
           href={resume ? `/briefing/${resume.mission.regionId}/${resume.mission.level}` : FIRST_MISSION}
           sound="start"
+          data-tour="play"
           className="eco-btn-primary flex min-h-16 w-full flex-col items-center justify-center px-4 py-3 text-center"
         >
           <span className="text-xl font-bold">
@@ -97,6 +104,7 @@ export default function Home() {
 
         <SoundLink
           href="/flood"
+          data-tour="flood"
           className={`${card} flex min-h-14 w-full flex-col items-center justify-center px-4 py-2 text-center`}
         >
           <span className="text-lg font-bold">{t('🌊 Pantau Banjir')}</span>
@@ -104,7 +112,7 @@ export default function Home() {
         </SoundLink>
 
         {!signedIn && (
-          <nav aria-label={t('Siapa kamu?')} className="space-y-2">
+          <nav aria-label={t('Siapa kamu?')} data-tour="roles" className="space-y-2">
             <p className="text-center text-sm font-semibold text-foreground">{t('Siapa kamu?')}</p>
             <div className="grid grid-cols-3 gap-2">
               {ROLES.map((role) => (
@@ -127,6 +135,7 @@ export default function Home() {
         <div className="space-y-2">
           <button
             type="button"
+            data-tour="modes"
             aria-expanded={showModes}
             aria-controls="all-modes"
             onClick={() => {
@@ -165,7 +174,7 @@ export default function Home() {
             type="button"
             onClick={() => {
               play('click')
-              setShowTutorial(true)
+              startTour()
             }}
             className={small}
           >
@@ -173,10 +182,6 @@ export default function Home() {
           </button>
         </div>
       </div>
-
-      {/* Shows itself on the first visit only. */}
-      <OnboardingTutorial />
-      {showTutorial && <OnboardingTutorial forceOpen onClose={() => setShowTutorial(false)} />}
     </main>
   )
 }

@@ -58,7 +58,8 @@ test('volume, mute, and notification controls update the device preferences', as
 }) => {
   await page.goto('/settings')
 
-  // A change made before the page has hydrated is reset by React, so retry.
+  // A change made before the page has hydrated is lost, so retry. React also
+  // ignores a value it already holds, so each attempt moves away from 40 first.
   await expect(async () => {
     await page.locator('#volume').evaluate((element) => {
       const input = element as HTMLInputElement
@@ -66,8 +67,10 @@ test('volume, mute, and notification controls update the device preferences', as
         HTMLInputElement.prototype,
         'value'
       )?.set
-      setter?.call(input, '40')
-      input.dispatchEvent(new Event('input', { bubbles: true }))
+      for (const value of ['35', '40']) {
+        setter?.call(input, value)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }
     })
     await expect(page.locator('#volume')).toHaveValue('40')
     await expect(page.locator('#volume')).toHaveAttribute('aria-valuetext', '40%', { timeout: 1000 })

@@ -34,8 +34,6 @@ const EN: Record<string, string> = {
   'Tanpa daftar': 'No sign-up',
   'Lihat semua mode': 'See all modes',
   'Pilih wilayah dan misi': 'Choose a region and mission',
-  'Tekan Mulai Bermain': 'Press Start Playing',
-  'Tombol Mulai Bermain di halaman utama membawamu ke misi pertama di Bandung.': 'The Start Playing button on the home page takes you to the first mission in Bandung.',
   // Flood page guide
   'Ulangi panduan': 'Replay the guide',
   'Lewati panduan': 'Skip the guide',
@@ -177,16 +175,6 @@ const EN: Record<string, string> = {
   '🪙 Dana ronde {round}': '🪙 Round {round} money',
   '🎯 Target': '🎯 Target',
   'Kesulitan hanya memengaruhi dana. Ada {rounds} ronde, dan objektif serta hadiah tetap sama.': 'Difficulty only changes the money. There are {rounds} rounds, and the objective and reward stay the same.',
-  'Selidiki Lokasi': 'Investigate',
-  'Di misi pertama, ketuk sebuah lokasi di peta untuk membaca petunjuknya. Cari sumber masalahnya, bukan hanya gejalanya.': 'In the first mission, tap a place on the map to read its clue. Look for the source of the problem, not just the symptom.',
-  '❗ Tanda di peta menunjukkan lokasi yang bermasalah.': '❗ Markers on the map show places with problems.',
-  'Rencanakan': 'Plan',
-  'Pilih tindakan dengan dana yang terbatas. Dana tidak cukup untuk semuanya.': 'Choose actions with limited money. You cannot afford everything.',
-  '💡 Sisa dana terbawa ke ronde berikutnya.': '💡 Unspent money carries over to the next round.',
-  'Turunkan Hujan': 'Let It Rain',
-  'Hujan memperlihatkan akibat pilihanmu. Perbaiki rencana di ronde kedua sampai kualitas air mencapai target.': 'The rain shows what your choices caused. Improve the plan in round two until the water quality reaches the target.',
-  '🌱 Pohon muda butuh waktu sebelum akarnya kuat.': '🌱 Young trees need time before their roots are strong.',
-  'Naikkan kualitas air sampai minimal 80': 'Raise water quality to at least 80',
   // Class results
   'Hasil siswa': 'Student results',
   'Kembali ke Area guru': 'Back to teacher area',
@@ -456,7 +444,6 @@ const EN: Record<string, string> = {
   'Level {level} 🔓': 'Level {level} 🔓',
   '🔄 Coba Simpan Lagi': '🔄 Try Saving Again',
   'Reset Misi': 'Reset Mission',
-  'Lanjut →': 'Continue →',
   'Menu': 'Menu',
   'Misi Gagal': 'Mission Failed',
   'Sumber daya habis sebelum semua objektif tercapai. Reset misi untuk memulihkan sumber daya dan mencoba lagi.':
@@ -766,23 +753,13 @@ const EN: Record<string, string> = {
     'Changes are saved automatically on this device.',
 
   // Onboarding
-  'Selamat Datang di VRASS!': 'Welcome to VRASS!',
-  'Kamu adalah penjaga lingkungan yang bertugas memulihkan ekosistem sungai di Pulau Jawa. Setiap keputusanmu menentukan nasib alam.':
-    'You are an environmental Ranger tasked with restoring river ecosystems on the island of Java. Every decision you make shapes the fate of nature.',
   'Pilih Mode Petualangan': 'Choose Adventure Mode',
   'Klik kartu Mode Petualangan di halaman utama untuk memulai petualangan. Selesaikan misi di 3 wilayah: Bandung, Semarang, dan Surabaya.':
     'Click the Adventure Mode card on the home page to begin. Complete missions in 3 regions: Bandung, Semarang, and Surabaya.',
-  '💡 Jelajah Bebas Klasik akan hadir segera!': '💡 Classic Free Roam is coming soon!',
-  'Pilih Wilayah': 'Choose a Region',
   'Setiap wilayah punya tantangan unik. Mulai dari Bandung — selesaikan semua level untuk membuka wilayah berikutnya.':
     'Each region has a unique challenge. Start in Bandung — complete every level to unlock the next region.',
   '🔒 Wilayah terkunci akan terbuka saat kamu menyelesaikan region sebelumnya.':
     '🔒 Locked regions open when you complete the previous region.',
-  'Baca Pengantar Misi': 'Read the Mission Briefing',
-  'Setiap misi punya cerita, objektif, dan reward. Baca baik-baik sebelum memulai simulasi agar kamu tahu apa yang harus dilakukan.':
-    'Every mission has a story, objectives, and rewards. Read carefully before starting the simulation so you know what to do.',
-  '🎯 Objektif adalah target yang harus dicapai untuk menyelesaikan misi.':
-    '🎯 Objectives are the targets you must reach to complete the mission.',
   '⚠️ Bar merah = kondisi kritis, segera ambil tindakan!':
     '⚠️ Red bar = critical condition, take action immediately!',
   'Peta menunjukkan kondisi area secara visual. Area coklat = tercemar, biru = sungai bersih, hijau = vegetasi sehat. Sentuh tile untuk info lebih lanjut.':
@@ -793,11 +770,6 @@ const EN: Record<string, string> = {
     'Use actions to restore the ecosystem:\n🗑️ Clean Up — reduce pollution\n🌱 Plant Tree — increase biodiversity\n💧 Filter — clean the water & bring fish back\n🚁 Drone — send a survey drone',
   '💰 Setiap aksi butuh Kredit atau Energi. Kelola dengan bijak!':
     '💰 Every action costs Credits or Energy. Manage them wisely!',
-  'Raih Pencapaian!': 'Earn Achievements!',
-  'Selesaikan misi untuk mengumpulkan Poin Riset dan membuka Pencapaian. Naikkan peringkat dari Recruit hingga Eco Master!':
-    'Complete missions to collect Research Points and unlock Achievements. Rank up from Recruit to Eco Master!',
-  '🌱 Rank tertinggi: Eco Master (80%+ achievement)':
-    '🌱 Highest rank: Eco Master (80%+ achievements)',
   'Bandung': 'Bandung',
   'Semarang': 'Semarang',
   'Surabaya': 'Surabaya',
@@ -808,8 +780,6 @@ const EN: Record<string, string> = {
   '🟢 Hijau': '🟢 Green',
   '🟤 Cemar': '🟤 Polluted',
   'Lewati': 'Skip',
-  '🌿 Mulai Bermain!': '🌿 Start Playing!',
-  'Hijau': 'Green',
 
   // Metadata
   'Adventure game simulasi ekosistem sungai. Selesaikan misi pemulihan lingkungan di 3 wilayah Jawa.':
@@ -1015,6 +985,16 @@ const EN: Record<string, string> = {
   'Pohon +10, bio +10%': 'Trees +10, bio +10%',
   'Air +16%, ikan +12%': 'Water +16%, fish +12%',
   'Bersihkan sampah dulu: lebih murah daripada Filter.': 'Clean up waste first: it is cheaper than a filter.',
+  'Mulai dari sini': 'Start here',
+  'Tombol ini membawamu ke misi. Kamu bisa langsung main.': 'This button takes you to a mission. You can play right away.',
+  'Belajar arti peringatan banjir lewat simulasi.': 'Learn what flood warnings mean through a simulation.',
+  'Siswa masuk dengan kode kelas. Guru memakai akun guru. Warga tidak perlu daftar.': 'Students sign in with a class code. Teachers use a teacher account. Residents need no account.',
+  'Mode lain': 'Other modes',
+  'Pilih wilayah dan misi lain di sini.': 'Choose other regions and missions here.',
+  'Cara bermain': 'How to play',
+  '1. Selidiki lokasi di peta.': '1. Investigate places on the map.',
+  '2. Pilih tindakan. Dananya terbatas.': '2. Choose actions. Your funds are limited.',
+  '3. Lihat akibatnya, lalu perbaiki rencanamu.': '3. See what happens, then improve your plan.',
 }
 
 export function translate(
