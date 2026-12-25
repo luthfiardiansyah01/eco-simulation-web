@@ -114,15 +114,70 @@ body {
 
 /* One set of timings, so motion feels the same everywhere. */
 :root {
-  --motion-page: 220ms;
+  --motion-leave: 120ms;
+  --motion-page: 200ms;
+  --motion-slide: 320ms;
   --motion-rain: 2.4s;
 }
 
-@keyframes page-enter {
-  from { opacity: 0; transform: translateY(10px); }
+/* Between pages: the old one leaves quickly, the new one arrives after it. */
+@keyframes page-fade {
+  from { opacity: 0; }
 }
 
-.page-enter { animation: page-enter var(--motion-page) ease-out; }
+@keyframes page-slide {
+  from { translate: var(--slide-offset); }
+}
+
+::view-transition-old(.page-fade) {
+  animation: var(--motion-leave) ease-in both page-fade reverse;
+}
+
+::view-transition-new(.page-fade) {
+  animation: var(--motion-page) ease-out var(--motion-leave) both page-fade;
+}
+
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    var(--motion-leave) ease-in both page-fade reverse,
+    var(--motion-slide) ease-in-out both page-slide reverse;
+}
+
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    var(--motion-page) ease-out var(--motion-leave) both page-fade,
+    var(--motion-slide) ease-in-out both page-slide;
+}
+
+/* Forward: out to the left, in from the right. Back is the other way round. */
+::view-transition-old(.nav-forward) { --slide-offset: -48px; }
+::view-transition-new(.nav-forward) { --slide-offset: 48px; }
+::view-transition-old(.nav-back) { --slide-offset: 48px; }
+::view-transition-new(.nav-back) { --slide-offset: -48px; }
+
+/* A card that becomes the heading of the next page. */
+::view-transition-group(.morph) {
+  animation-duration: var(--motion-slide);
+}
+
+/* Taps reach the page while it is still moving. */
+::view-transition { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+html[data-motion='reduce']::view-transition-group(*),
+html[data-motion='reduce']::view-transition-old(*),
+html[data-motion='reduce']::view-transition-new(*) {
+  animation: none !important;
+}
 
 /* Rain over the game map. */
 @keyframes rain-fade {

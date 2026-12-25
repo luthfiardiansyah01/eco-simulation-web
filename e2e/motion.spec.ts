@@ -88,6 +88,30 @@ test('losing lists what is left and has no celebration', async ({ page }) => {
   await expect(page.getByTestId('celebration')).toHaveCount(0)
 })
 
+test('pages slide forward and back', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen: string[] = []
+    Object.assign(window, { seenTransitions: seen })
+    const start = document.startViewTransition?.bind(document)
+    if (!start) return
+    document.startViewTransition = ((options: { types?: string[] }) => {
+      seen.push(...(options.types ?? []))
+      return start(options as never)
+    }) as typeof document.startViewTransition
+  })
+  const seen = () =>
+    page.evaluate(() => (window as unknown as { seenTransitions: string[] }).seenTransitions)
+
+  await page.goto('/region')
+  await page.getByRole('link', { name: 'Kembali ke Menu' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect.poll(seen).toEqual(['nav-back'])
+
+  await page.getByRole('link', { name: /Mulai Bermain/ }).click()
+  await expect(page).toHaveURL(/\/briefing\/west-java\/1$/)
+  await expect.poll(seen).toEqual(['nav-back', 'nav-forward'])
+})
+
 test('the device setting turns the rain off too', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await makeItRain(page)
