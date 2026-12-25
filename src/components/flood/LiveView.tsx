@@ -75,7 +75,7 @@ export default function LiveView() {
           className="eco-card p-5"
           style={{ borderColor: color, boxShadow: `0 0 0 1px ${color} inset` }}
         >
-          <div className="flex flex-wrap items-center gap-3">
+          <div key={level} className="level-in flex flex-wrap items-center gap-3">
             <span
               aria-hidden="true"
               className="flex h-12 w-12 items-center justify-center rounded-full text-lg font-extrabold"

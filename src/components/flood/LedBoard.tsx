@@ -37,7 +37,7 @@ export default function LedBoard({
         <p className="text-xs tracking-[0.3em]" style={{ color }}>
           {forecast ? t('PRAKIRAAN HILIR') : t('STATUS SUNGAI HILIR')}
         </p>
-        <p className="mt-1 text-3xl font-extrabold tracking-widest" style={{ color }}>
+        <p key={level} className="level-in mt-1 text-3xl font-extrabold tracking-widest" style={{ color }}>
           {LEVEL_SYMBOL[level]} {title}
         </p>
       </div>

@@ -76,7 +76,7 @@ export default function LessonActivity({
                 {question.options.map((option, choice) => (
                   <label
                     key={option.id}
-                    className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-[var(--border-card)] bg-[var(--surface-muted)] px-3 py-2 text-sm text-foreground has-checked:border-[var(--accent-teal)]"
+                    className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border transition active:scale-[0.98] border-[var(--border-card)] bg-[var(--surface-muted)] px-3 py-2 text-sm text-foreground has-checked:border-[var(--accent-teal)]"
                   >
                     <input
                       type="radio"
@@ -94,8 +94,8 @@ export default function LessonActivity({
                 ))}
               </div>
               {submitted && (
-                <div className="mt-3 text-sm">
-                  <p className="font-semibold" style={{ color: correct ? 'var(--accent-green)' : 'var(--accent-amber)' }}>
+                <div className="result-in mt-3 text-sm" style={{ animationDelay: `${index * 0.25}s` }}>
+                  <p className={`font-semibold ${correct ? 'feedback-pop' : ''}`} style={{ animationDelay: `${index * 0.25}s`, color: correct ? 'var(--accent-green)' : 'var(--accent-amber)' }}>
                     {correct
                       ? t('✓ Benar')
                       : t('✗ Belum tepat. Jawabannya: {answer}', {
@@ -114,7 +114,7 @@ export default function LessonActivity({
             {complete ? t('Periksa Jawaban') : t('Jawab semua pertanyaan dulu')}
           </button>
         ) : (
-          <div className="eco-card p-5 text-center" role="status">
+          <div className="modal-pop eco-card p-5 text-center" role="status">
             <p data-testid="quiz-score" className="text-lg font-bold text-foreground">
               {t('Skor: {score} dari {total}', {
                 score: scoreQuiz(lesson, answers as number[]),
