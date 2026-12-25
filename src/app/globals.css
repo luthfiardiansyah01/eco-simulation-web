@@ -343,3 +343,62 @@ a {
     display: none;
   }
 }
+
+/* Guide on the flood page (driver.js). Large text and buttons for small phones. */
+.driver-popover.vrass-tour {
+  max-width: min(320px, calc(100vw - 24px));
+  background: var(--bg-card);
+  color: var(--foreground);
+  border: 1px solid var(--border-glow);
+  border-radius: 14px;
+}
+
+.driver-popover.vrass-tour .driver-popover-title {
+  font-size: 18px;
+  padding-right: 84px;
+  min-height: 36px;
+}
+
+.driver-popover.vrass-tour .driver-popover-description {
+  font-size: 16px;
+}
+
+.driver-popover.vrass-tour .driver-popover-progress-text {
+  color: var(--text-muted);
+}
+
+.driver-popover.vrass-tour .driver-popover-close-btn {
+  top: 4px;
+  right: 4px;
+  width: auto;
+  min-width: 72px;
+  height: 44px;
+  font-size: 14px;
+  text-decoration: underline;
+  color: var(--foreground);
+}
+
+.driver-popover.vrass-tour .driver-popover-footer-btn {
+  min-width: 72px;
+  min-height: 44px;
+  padding: 8px 14px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  text-shadow: none;
+  color: var(--foreground);
+  background: transparent;
+  border: 1px solid var(--border-glow);
+  border-radius: 10px;
+}
+
+.driver-popover.vrass-tour .driver-popover-next-btn {
+  color: #052e1a;
+  background: #34d399;
+  border-color: #34d399;
+}
+
+.driver-popover.vrass-tour .driver-popover-arrow-side-left { border-left-color: var(--bg-card); }
+.driver-popover.vrass-tour .driver-popover-arrow-side-right { border-right-color: var(--bg-card); }
+.driver-popover.vrass-tour .driver-popover-arrow-side-top { border-top-color: var(--bg-card); }
+.driver-popover.vrass-tour .driver-popover-arrow-side-bottom { border-bottom-color: var(--bg-card); }

@@ -17,6 +17,18 @@ export function normalizeLanguage(value: unknown): Language {
  * scheme, and the Indonesian version always remains readable in the code.
  */
 const EN: Record<string, string> = {
+  // Flood page guide
+  'Ulangi panduan': 'Replay the guide',
+  'Lewati panduan': 'Skip the guide',
+  'Lanjut': 'Next',
+  'Status peringatan': 'Warning status',
+  'Arti peringatan': 'What the warnings mean',
+  'Ini keadaan sungai di hilir, sekarang atau perkiraan. Di mode ini angkanya hanya simulasi.': 'This is the river downstream, now or forecast. In this mode the numbers are simulated.',
+  'Tiga pos mengukur air dan hujan. "Tidak tersedia" berarti datanya tidak ada, bukan berarti aman.': 'Three posts measure water and rain. "Unavailable" means there is no data, not that it is safe.',
+  'Pilih skenario, lalu tekan Mulai. Tombol Ulang kembali ke awal.': 'Choose a scenario, then press Start. Reset goes back to the beginning.',
+  'Waspada: air mulai naik. Siapkan tas darurat.': 'Watch: the water is rising. Pack an emergency bag.',
+  'Siaga: bersiap mengungsi.': 'Prepare: get ready to evacuate.',
+  'Awas: segera ke titik evakuasi.': 'Danger: go to the evacuation point now.',
   'Kemenangan belum tersimpan': 'Your win is not saved',
   'Kalau keluar sekarang, kemenanganmu hilang. Coba simpan lagi dulu.': 'If you leave now, your win is lost. Try saving again first.',
   'Tetap di sini': 'Stay here',
