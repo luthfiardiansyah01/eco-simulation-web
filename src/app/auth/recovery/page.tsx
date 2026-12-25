@@ -26,7 +26,9 @@ function recoveryErrorMessage(message: string, t: Translator) {
   if (normalized.includes('expired') || normalized.includes('invalid')) {
     return t('Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan atau kode baru.')
   }
-  return message
+  // The text can come from the link, so it is never shown as it is: anyone
+  // could write their own message on this page.
+  return t('Terjadi kesalahan saat memproses tautan reset. Coba lagi.')
 }
 
 function RecoveryLinkContent() {
