@@ -82,6 +82,7 @@ is left out.
 
 | Where | What moves |
 |---|---|
+| Home page | Buttons give under the finger, ripple from the touch and wiggle their icon; they arrive in turn over a slowly drifting background |
 | Between pages | Slide forward or back by depth, otherwise a fade; a mission card grows into its briefing |
 | Level 1 | Rain, the river rising, trash drifting while it is in the river, muddy water while the bank erodes |
 | Both missions | Planted trees grow, numbers count, a win drops leaves once, a loss marks what is left |

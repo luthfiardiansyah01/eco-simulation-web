@@ -1,6 +1,6 @@
 # Development roadmap
 
-> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `7924bd4`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given.
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given.
 
 Each item is its own branch and pull request. The owner merges.
 
@@ -31,6 +31,8 @@ Each item is its own branch and pull request. The owner merges.
 | Home page guide | driver.js guide replaces the eight-screen tutorial | #31 |
 | Home and guide documentation | Docs describe both | #32 |
 | Motion | Reduce-motion setting, game effects, page transitions, quiz, profile and flood monitor | #33–#38 |
+| Motion documentation | Docs describe it | #39 |
+| Home page motion | Press, entrance and background motion on the home page | #40 |
 
 ## Next
 

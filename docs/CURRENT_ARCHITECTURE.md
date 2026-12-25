@@ -1,6 +1,6 @@
 # Current architecture
 
-> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `7924bd4`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
 
 ## System view
 
@@ -139,6 +139,7 @@ sequenceDiagram
 - **Pages:** `src/components/layout/PageTransition.tsx` uses React `ViewTransition`. `SoundLink` picks the direction from `src/lib/nav-direction.ts`; browser and Android back carry no direction and fade.
 - **Shared element:** a mission card grows into its briefing. The briefing link is prefetched; the mission list is deliberately not, so progress cannot look stale.
 - **Map:** `IsometricMap` draws the river surge (`src/lib/gameplay/river-surge.ts`) and planted trees (`src/lib/gameplay/grove.ts`). `RainOverlay` and `Celebration` are CSS.
+- **Home page:** `src/lib/press-effect.ts` adds a ripple to the nearest `data-press` element on pointer down, without delaying the tap. The squish, entrance and drifting background are CSS.
 - **Elsewhere:** counting numbers (`src/components/game/use-rolling-number.ts`) and CSS in `src/app/globals.css` for results, quiz and flood monitor.
 
 ## Preferences, language and audio
@@ -160,4 +161,4 @@ sequenceDiagram
 | Database rules on an embedded Postgres | `src/test/rls.test.ts`, `src/test/attempts.test.ts`, `src/test/migrations.test.ts` |
 | End to end, with a mocked Supabase | `e2e/` |
 
-At `7924bd4`, 326 unit tests pass locally, 71 end-to-end tests passed before merge, and the GitHub workflow succeeded on `main`. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
+At `59b9615`, 326 unit tests and 72 end-to-end tests passed before merge, and the GitHub workflow succeeded on `main`. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
