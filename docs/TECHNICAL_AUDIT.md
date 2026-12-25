@@ -84,7 +84,7 @@ Based on the code, `supabase/schema.sql` on an embedded Postgres, and `npm audit
 
 | Severity | Finding | Fix |
 |---|---|---|
-| High | Open redirect: `next=/..//other.site` passed the same-origin check and led to another host (`src/lib/safe-redirect.ts`) | Paths starting with `//` are refused |
+| Medium | Open redirect: `next=/..//other.site` passed the same-origin check and led to another host after a sign-in or recovery link (`src/lib/safe-redirect.ts`); it needs a valid code in the same link | Paths starting with `//` are refused |
 | Medium | The old `submit_attempt` let a signed-in user finish both missions with the old, easier rules | Execute revoked |
 | Medium | A won mission could be resent without limit, filling the attempt history | 150 attempts an hour per user |
 | Medium | PIN guessing stayed cheap: every lock was 15 minutes | 15, 30, 60 minutes and so on, up to a day |
