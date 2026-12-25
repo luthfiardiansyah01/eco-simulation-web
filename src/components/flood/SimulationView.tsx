@@ -35,6 +35,7 @@ import LedBoard from './LedBoard'
 import RiverDiagram from './RiverDiagram'
 import StationTable from './StationTable'
 import { useAlertSignals } from './use-alert-signals'
+import { useFloodTour } from './use-flood-tour'
 import TrendChart from './TrendChart'
 import {
   LEVEL_COLOR,
@@ -94,6 +95,7 @@ export default function SimulationView() {
   )
 
   useAlertSignals(level, vibrationOn)
+  const replayTour = useFloodTour()
 
   const handleStart = () => {
     play('start')
@@ -137,6 +139,16 @@ export default function SimulationView() {
       {/* Simulation notice */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="badge badge-amber">{t('DATA SIMULASI')}</span>
+        <button
+          type="button"
+          onClick={() => {
+            play('click')
+            replayTour()
+          }}
+          className="eco-btn-secondary ml-auto min-h-11 px-4 py-2 text-sm"
+        >
+          {t('Ulangi panduan')}
+        </button>
         <p className="text-xs text-[var(--text-muted)]">
           {t('Angka, jeda, dan ambang peringatan pada demo ini hanya contoh, bukan data sungai sebenarnya.')}
         </p>
@@ -148,6 +160,7 @@ export default function SimulationView() {
         aria-live={alertRank(level) >= 2 ? 'assertive' : 'polite'}
         aria-label={t('Peringatan untuk sekolah dan komunitas hilir')}
         data-testid="flood-alert"
+        data-tour="alert"
         className="eco-card p-5"
         style={{ borderColor: color, boxShadow: `0 0 0 1px ${color} inset` }}
       >
@@ -206,17 +219,19 @@ export default function SimulationView() {
 
       <RiverDiagram snapshot={snapshot} />
 
-      <StationTable
-        snapshot={snapshot}
-        clock={simClockLabel(snapshot.timestamp, clockStartMs)}
-        simulated
-      />
+      <div data-tour="posts">
+        <StationTable
+          snapshot={snapshot}
+          clock={simClockLabel(snapshot.timestamp, clockStartMs)}
+          simulated
+        />
+      </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <ForecastPanel forecast={forecast} snapshot={snapshot} />
 
         {/* Controls */}
-        <section className="eco-card p-4" aria-label={t('Kontrol simulasi')}>
+        <section className="eco-card p-4" aria-label={t('Kontrol simulasi')} data-tour="controls">
           <h2 className="mb-3 text-sm font-bold text-foreground">
             {t('Kontrol simulasi')}
           </h2>

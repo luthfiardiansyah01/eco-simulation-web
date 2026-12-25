@@ -2,8 +2,12 @@ import { expect, test } from '@playwright/test'
 import { mockSupabase } from './support/supabase'
 import { markOnboardingDone } from './support/ui'
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, testInfo) => {
   await markOnboardingDone(page)
+  // The first-visit guide covers the page, so only its own test sees it.
+  if (!testInfo.tags.includes('@first-visit')) {
+    await page.addInitScript(() => localStorage.setItem('vrass_flood_tour_seen', '1'))
+  }
   await mockSupabase(page)
 })
 
@@ -27,7 +31,7 @@ test('major flood scenario raises the downstream alert to Awas', async ({ page }
   await expect(banner).toContainText(/Segera menuju titik evakuasi/)
 
   await page.getByRole('button', { name: /Jeda/ }).click()
-  await page.getByRole('button', { name: /Ulang/ }).click()
+  await page.getByRole('button', { name: '↺ Ulang' }).click()
   await expect(page.getByTestId('flood-alert')).toContainText('Normal')
 })
 
@@ -203,4 +207,34 @@ test('a phone shows all three posts in the river diagram', async ({ page }) => {
   for (const name of ['Simpul Hulu', 'Simpul Tengah', 'Simpul Hilir']) {
     await expect(diagram.getByText(name)).toBeInViewport({ ratio: 1 })
   }
+})
+
+test('the guide shows on the first visit, can be skipped and replayed', { tag: '@first-visit' }, async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/flood')
+
+  const guide = page.locator('.driver-popover')
+  const titles = ['Status peringatan', 'Pos pengamatan', 'Kontrol simulasi', 'Arti peringatan']
+  for (const [index, title] of titles.entries()) {
+    await expect(guide).toContainText(title)
+    await expect(guide).toContainText(`${index + 1} / 4`)
+    // Big enough to tap, and inside the screen.
+    const next = guide.locator('.driver-popover-next-btn')
+    expect((await next.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await expect(next).toBeInViewport({ ratio: 1 })
+    await expect(guide.getByRole('button', { name: 'Lewati panduan' })).toBeInViewport({ ratio: 1 })
+    await next.click()
+  }
+  await expect(guide).toHaveCount(0)
+  await expect(page.getByText('DATA SIMULASI')).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Ulangi panduan' })).toBeVisible()
+  await page.waitForTimeout(1000)
+  await expect(guide).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Ulangi panduan' }).click()
+  await expect(guide).toContainText('Status peringatan')
+  await guide.getByRole('button', { name: 'Lewati panduan' }).click()
+  await expect(guide).toHaveCount(0)
 })
