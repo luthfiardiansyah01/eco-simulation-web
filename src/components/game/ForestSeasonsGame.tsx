@@ -11,6 +11,7 @@ import IsometricMap, { type MapActionTrigger } from '@/components/game/Isometric
 import { useRollingNumber } from '@/components/game/use-rolling-number'
 import { forestGrove } from '@/lib/gameplay/grove'
 import { motionReduced } from '@/lib/motion'
+import FeedbackPopup from '@/components/feedback/FeedbackPopup'
 import { SAVE_MESSAGES, useRoundsSave } from '@/components/game/useRoundsSave'
 import { useExitGuard } from '@/components/game/useExitGuard'
 import { BackLink } from '@/components/layout/Navigation'
@@ -485,6 +486,8 @@ export default function ForestSeasonsGame({
           </>
         )}
       </div>
+      {/* Not while the win is still being saved, or has failed to. */}
+      <FeedbackPopup when={showResult && isL2Won(state) && save?.state !== 'saving' && save?.state !== 'error'} />
       {exit.dialog}
     </main>
   )

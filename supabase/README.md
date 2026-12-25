@@ -224,7 +224,7 @@ id, in `blockForAttempt()` and in `submit_stage_l2`. When you change a rule in
 
 ## App feedback
 
-Testers send a short form from `/feedback`, as guests or signed in. It is stored without an account or name. Only you can read it, in the SQL editor:
+Testers send a short form, as guests or signed in: from `/feedback`, or from a popup shown once after the first mission won on a device. It is stored without an account or name. Only you can read it, in the SQL editor:
 
 ```sql
 select created_at, role, ease, fun, comment from public.app_feedback order by created_at desc;

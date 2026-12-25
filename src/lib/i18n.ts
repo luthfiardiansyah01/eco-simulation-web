@@ -963,6 +963,7 @@ const EN: Record<string, string> = {
   'Jangan tulis nama, nomor telepon, atau nama sekolah.': 'Do not write names, phone numbers, or school names.',
   'Belum terkirim. Periksa internet, lalu coba lagi.': 'Not sent yet. Check your internet, then try again.',
   'Kirim masukan': 'Send feedback',
+  'Tutup': 'Close',
   'Mengirim...': 'Sending...',
   '🎉 Terima kasih! Masukanmu sudah terkirim.': '🎉 Thank you! Your feedback was sent.',
   'Masukan aplikasi yang kamu kirim sendiri: peranmu, dua penilaian, dan komentar. Disimpan tanpa akun atau nama': 'App feedback you choose to send: your role, two ratings, and a comment. Stored without an account or name',

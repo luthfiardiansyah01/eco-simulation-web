@@ -103,7 +103,12 @@ test('pages slide forward and back', async ({ page }) => {
     page.evaluate(() => (window as unknown as { seenTransitions: string[] }).seenTransitions)
 
   await page.goto('/region')
-  await page.getByRole('link', { name: 'Kembali ke Menu' }).click()
+  const back = page.getByRole('link', { name: 'Kembali ke Menu' })
+  // A tap before React has taken over loads a new document, with no transition.
+  await expect
+    .poll(() => back.evaluate((link) => Object.keys(link).some((key) => key.startsWith('__react'))))
+    .toBe(true)
+  await back.click()
   await expect(page).toHaveURL(/\/$/)
   await expect.poll(seen).toEqual(['nav-back'])
 
