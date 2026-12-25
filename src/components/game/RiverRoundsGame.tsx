@@ -9,6 +9,7 @@ import AchievementToast from '@/components/game/AchievementToast'
 import { SAVE_MESSAGES, useRoundsSave } from '@/components/game/useRoundsSave'
 import { useExitGuard } from '@/components/game/useExitGuard'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
+import Celebration from '@/components/game/Celebration'
 import RainOverlay from '@/components/game/RainOverlay'
 import { useRollingNumber } from '@/components/game/use-rolling-number'
 import { riverGrove } from '@/lib/gameplay/grove'
@@ -233,6 +234,13 @@ export default function RiverRoundsGame({
     playSound(ACTION_SOUNDS[place.action])
   }
 
+  /** Brings the map into view, so what it shows is not missed. */
+  const showMap = () =>
+    mapRef.current?.scrollIntoView?.({
+      behavior: motionReduced() ? 'auto' : 'smooth',
+      block: 'start',
+    })
+
   const letItRain = () => {
     const after = rain(state)
     setReport({ lines: rainReport(state, after), before: waterQuality(state) })
@@ -244,7 +252,7 @@ export default function RiverRoundsGame({
       setSurge({ id: after.history.length, trash: after.waste, muddy: after.erosion })
       setRaining(true)
       // The button sits below the map, so bring the rain into view.
-      mapRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+      showMap()
     }
 
     if (!isFinished(after)) return
@@ -270,7 +278,21 @@ export default function RiverRoundsGame({
   const round = state.history.length + 1
   const selected = PLACES.find((place) => place.id === selectedId) ?? null
 
-  const hotspots: MapHotspot[] = PLACES.filter((place) => isProblem(state, place.action)).map(
+  // Once the result is shown, a loss marks only the sources still feeding the river.
+  const showResult = finished && !report
+  const stillActive: Partial<Record<StageBAction, boolean>> = {
+    angkut: state.waste,
+    edukasi: state.waste && !state.educated,
+    ipal: state.sewage,
+    tanam: state.erosion,
+  }
+  const marked = !showResult
+    ? PLACES.filter((place) => isProblem(state, place.action))
+    : isWon(state)
+      ? []
+      : PLACES.filter((place) => stillActive[place.action])
+
+  const hotspots: MapHotspot[] = marked.map(
     (place) => ({
       id: place.id,
       kind: 'waste',
@@ -282,7 +304,7 @@ export default function RiverRoundsGame({
       metric: null,
       recommendedAction: place.effect,
       severity: 50,
-      level: 'warning',
+      level: showResult ? 'critical' : 'warning',
       metricValue: water,
     })
   )
@@ -356,20 +378,25 @@ export default function RiverRoundsGame({
               <li key={line}>{t(line)}</li>
             ))}
           </ul>
-          <button type="button" className={primary} onClick={() => setReport(null)}>
+          <button type="button" className={primary} onClick={() => {
+              setReport(null)
+              if (finished) showMap()
+            }}
+          >
             {finished ? t('Lihat hasil') : t('Lanjut ke ronde {round}', { round })}
           </button>
         </section>
       ) : finished ? (
         <section className={`${card} space-y-3`} data-testid="result">
-          <h2 className="text-xl font-bold text-foreground">
+          {isWon(state) && <Celebration icons={['🌿', '🐟', '💧']} />}
+          <h2 className="feedback-pop text-xl font-bold text-foreground">
             {isWon(state) ? t('🎉 Sungai pulih!') : t('Sungai belum pulih')}
           </h2>
           {!isWon(state) && (
             <ul className="list-disc space-y-1 pl-5 text-foreground">
-              {state.waste && <li>{t('Sampah masih masuk ke sungai.')}</li>}
-              {state.sewage && <li>{t('Limbah rumah belum diolah.')}</li>}
-              {state.erosion && <li>{t('Tebing masih tergerus hujan.')}</li>}
+              {state.waste && <li className="result-in" style={{ animationDelay: '0.2s' }}>{t('Sampah masih masuk ke sungai.')}</li>}
+              {state.sewage && <li className="result-in" style={{ animationDelay: '0.5s' }}>{t('Limbah rumah belum diolah.')}</li>}
+              {state.erosion && <li className="result-in" style={{ animationDelay: '0.8s' }}>{t('Tebing masih tergerus hujan.')}</li>}
             </ul>
           )}
           {save && (
