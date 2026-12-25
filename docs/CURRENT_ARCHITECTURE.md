@@ -1,6 +1,6 @@
 # Current architecture
 
-> Mission game sections updated against commit `befaf37`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
+> Mission game sections updated against commit `befaf37`, and home page and guide sections against `98521e3`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
 
 ## System view
 
@@ -38,7 +38,7 @@ The browser talks to Supabase directly with the public anon key. Row level secur
 
 | Route | Purpose | Access |
 |---|---|---|
-| `/` | Menu | Public |
+| `/` | One main choice, flood monitor, roles for guests, other modes | Public |
 | `/region`, `/mission/[regionId]` | Choose region and level | Public |
 | `/briefing/[regionId]/[level]` | Story, objectives, difficulty | Public |
 | `/play/[regionId]/[level]` | Gameplay | Public |
@@ -127,6 +127,12 @@ sequenceDiagram
 - A win records trees planted (50 for level 1, 100 for level 2) for the tree achievements.
 - `submit_attempt` and `replay_mission` still accept runs from older app versions.
 
+## Home page and guides
+
+- `src/app/page.tsx`: "Mulai Bermain" goes to the first mission; a signed-in player who has finished a mission gets "Lanjutkan" (`src/lib/gameplay/continue.ts`).
+- `src/components/home/use-online.ts`: the Online/Offline badge combines `navigator.onLine` with a request to the server.
+- First-visit guides on `/` and `/flood` use driver.js through `src/components/ui/use-guided-tour.ts`; "seen" is kept in `localStorage` (`src/lib/tour-seen.ts`).
+
 ## Preferences, language and audio
 
 `PreferencesProvider` keeps theme, language and notifications in `localStorage`, and mirrors the language into a cookie so server pages can use it. English strings are keyed by the Indonesian source text. Sound is synthesised in `src/lib/audio/sound-engine.ts`.
@@ -134,6 +140,7 @@ sequenceDiagram
 ## Mobile and offline
 
 - **PWA:** `public/manifest.json` and `public/sw.js`. Pages are network first; offline shows `public/offline.html`. There is no offline play.
+- **APK without internet:** the Android app loads the site from the server, so it cannot open without a connection. A friendly offline screen in the APK (`server.errorPath`) was deferred by the owner on 25 December 2026. Behaviour on a device is **Unknown**.
 - **Android:** `capacitor.config.ts` sets `server.url`, so the app is a WebView of the deployed site. `MainActivity.java` adds a JavaScript bridge for screen orientation. minSdk 24, target 36, version 1.2.
 - **Orientation:** the screens are designed to be held upright, and pages outside gameplay ask for portrait (`src/components/layout/OrientationGuard.tsx`).
 
@@ -145,4 +152,4 @@ sequenceDiagram
 | Database rules on an embedded Postgres | `src/test/rls.test.ts`, `src/test/attempts.test.ts`, `src/test/migrations.test.ts` |
 | End to end, with a mocked Supabase | `e2e/` |
 
-At `befaf37`, 309 unit tests and 56 end-to-end tests pass locally. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
+At `98521e3`, 316 unit tests and 62 end-to-end tests passed before merge, and the GitHub workflow succeeded on `main`. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.

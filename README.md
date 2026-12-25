@@ -57,6 +57,26 @@ Open [http://localhost:3000](http://localhost:3000).
 
 > Guest play is supported. Supabase is only required for sign-in, saved progress, and achievements.
 
+## Home page and first-visit guides
+
+The home page offers one main choice, "Mulai Bermain" (or "Lanjutkan" for a
+signed-in player who has finished a mission), then the flood monitor. Guests also
+pick who they are: student, teacher or resident. Other modes sit behind "Lihat
+semua mode". A badge shows whether the server can be reached.
+
+Two guides use [driver.js](https://driverjs.com). Each shows once, can be skipped
+and can be replayed:
+
+| Page | Replay button | Remembered in `localStorage` as |
+|---|---|---|
+| `/` | "Tutorial" | `ecosim_onboarding_done` |
+| `/flood`, simulation mode | "Ulangi panduan" | `vrass_flood_tour_seen` |
+
+Steps are in `src/lib/home-tour.ts` and `src/lib/flood/tour.ts`; the shared
+behaviour is in `src/components/ui/use-guided-tour.ts`. An element is pointed at
+through its `data-tour` attribute, and a step whose element is not on the page
+is left out.
+
 ## Supabase setup
 
 The database schema, migrations, RLS policies, achievements seed data, mission verification functions, and leaderboard RPC live in [`supabase/`](./supabase).
@@ -173,7 +193,7 @@ real Supabase project:
 - auth callback/confirm route handlers, login, sign-up, forgot-password,
   reset-password, and recovery-link handling,
 - preferences and sound providers, achievement toasts, auth button, error fallback,
-  onboarding, and the sound toggle.
+  the sound toggle, and the steps of both first-visit guides.
 
 ```bash
 npm test
@@ -189,6 +209,7 @@ framework and browser-only integration paths are exercised by Playwright instead
 
 Playwright covers the critical user journeys:
 
+- the home page at 360 px (guest, signed in, offline) and both first-visit guides,
 - public navigation across home, regions, missions, briefing, gameplay, privacy, auth,
   leaderboard, profile, and settings,
 - winning and losing both missions, saving the plan, and retry after a rate limit,

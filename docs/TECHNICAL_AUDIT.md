@@ -61,7 +61,7 @@ Recorded so they are not forgotten if official mode is revived:
 | Public leaderboard | Same migration, `src/app/leaderboard/page.tsx` |
 | Users could rename themselves publicly | Same migration |
 | M1: a user could give themselves any achievement (rows inserted before remain) | `20261227000000_server_achievements.sql` |
-| M8 and L3: forced landscape, 8–10 px text, outdated tutorial layout | The two-round game screens are built upright with larger text; not yet tried on a physical phone |
+| M8 and L3: forced landscape, 8–10 px text, outdated tutorial layout | The two-round game screens are built upright with larger text, and the tutorial modal was replaced by a guide on the real controls (`src/lib/home-tour.ts`); not yet tried on a physical phone |
 | M7: listed rewards were never granted | `src/data/regions.ts` now lists only points, badges and the level unlock; `unlocked_items` stays unused |
 | M12: "Lead Researcher" needed more points than the missions give | `20270102000000_reachable_lead_researcher.sql`, `src/test/achievements.test.ts` |
 | M13: an unfinished mission, or a win that failed to save, could be left without a question | `src/components/game/useExitGuard.tsx`, `e2e/navigation.spec.ts`, `e2e/mission-auth.spec.ts`; the Android back button is not yet tried on a device |

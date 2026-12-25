@@ -1,6 +1,6 @@
 # MVP scope
 
-> Mission game sections updated against commit `befaf37`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Acceptance criteria are **Proposed** and need agreement.
+> Mission game sections updated against commit `befaf37`, and home page and guide sections against `98521e3`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Acceptance criteria are **Proposed** and need agreement.
 
 **Goal:** a teacher can run a class session in which students aged 11–16 learn about a river ecosystem through a mission, show what they understood, and the teacher can see the result.
 
@@ -26,7 +26,7 @@
 | Operational flood early warning | Official data mode and rain panel in `/flood` | Keep, do not develop, do not present as a warning service |
 | Push notifications and sensor integration | None | Not planned |
 | Public or global leaderboard | Closed | Stays closed |
-| Offline play | None | Not planned unless schools require it |
+| Offline play | None | Not planned unless schools require it. A friendly offline screen in the APK is deferred |
 | iOS app | None | Not planned |
 | Chat, social features, user content | None | Not planned |
 | Sandbox "free roam" | A disabled card on the home page | Not planned |
