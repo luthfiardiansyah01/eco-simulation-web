@@ -154,9 +154,10 @@ export default function TrendChart({
           const points = readings
             .map((r) => `${x(r.timestamp).toFixed(1)},${y(r.waterLevelCm).toFixed(1)}`)
             .join(' ')
+          const latest = readings[readings.length - 1]
           return (
+            <g key={id}>
             <polyline
-              key={id}
               points={points}
               fill="none"
               stroke={style.stroke}
@@ -165,6 +166,16 @@ export default function TrendChart({
               strokeLinejoin="round"
               strokeLinecap="round"
             />
+            <circle
+              className="gauge-point"
+              data-testid={`latest-${id}`}
+              cx={x(latest.timestamp)}
+              cy={y(latest.waterLevelCm)}
+              style={{ cx: x(latest.timestamp), cy: y(latest.waterLevelCm) }}
+              r="4"
+              fill={style.stroke}
+            />
+            </g>
           )
         })}
       </svg>

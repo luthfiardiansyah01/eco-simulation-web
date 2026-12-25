@@ -7,6 +7,7 @@ import { getAllAchievements, getUserAchievements } from '@/lib/supabase/achievem
 import { createClient } from '@/lib/supabase/client'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import { localizeAchievement } from '@/lib/i18n-content'
+import { useRollingNumber } from '@/components/game/use-rolling-number'
 import { formatDate } from '@/lib/i18n'
 
 export default function ProfilePage() {
@@ -51,6 +52,9 @@ export default function ProfilePage() {
   const unlockedCount = unlockedIds.size
   const pct = achievements.length > 0 ? Math.round((unlockedCount / achievements.length) * 100) : 0
 
+  const shownCount = useRollingNumber(unlockedCount, 900)
+  const shownPct = useRollingNumber(pct, 900)
+
   const rankInfo = pct >= 100 ? { label: 'Eco Master', emoji: '🌟', color: 'badge-amber' }
     : pct >= 75 ? { label: 'Conservationist', emoji: '🦋', color: 'badge-teal' }
     : pct >= 40 ? { label: 'Ranger', emoji: '🌿', color: 'badge-green' }
@@ -90,8 +94,8 @@ export default function ProfilePage() {
         {/* Stats row */}
         <div className="grid grid-cols-3 gap-3 mb-5">
           {[
-            { label: t('Pencapaian'), value: `${unlockedCount}/${achievements.length}`, emoji: '🏆', color: 'var(--accent-amber)' },
-            { label: t('Penyelesaian'), value: `${pct}%`, emoji: '📊', color: 'var(--accent-teal)' },
+            { label: t('Pencapaian'), value: `${shownCount}/${achievements.length}`, emoji: '🏆', color: 'var(--accent-amber)' },
+            { label: t('Penyelesaian'), value: `${shownPct}%`, emoji: '📊', color: 'var(--accent-teal)' },
             { label: t('Status'), value: t('Aktif'), emoji: '🌱', color: 'var(--accent-green)' },
           ].map(({ label, value, emoji, color }) => (
             <div key={label} className="eco-card p-3 text-center">
@@ -106,10 +110,10 @@ export default function ProfilePage() {
         <div className="eco-card p-4 mb-5">
           <div className="flex justify-between text-xs mb-2">
             <span className="text-[var(--text-muted)]">{t('Progres Pencapaian')}</span>
-            <span className="text-[var(--accent-amber)] font-bold">{pct}%</span>
+            <span className="text-[var(--accent-amber)] font-bold">{shownPct}%</span>
           </div>
           <div className="progress-bar-bg h-2">
-            <div className="h-2 rounded-full transition-all" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#eab308,#f97316)' }} />
+            <div className="h-2 rounded-full" style={{ width: `${shownPct}%`, background: 'linear-gradient(90deg,#eab308,#f97316)' }} />
           </div>
         </div>
 
@@ -127,14 +131,18 @@ export default function ProfilePage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {achievements.map((achievement) => {
+            {achievements.map((achievement, index) => {
               const a = localizeAchievement(achievement, language)
               const unlocked = unlockedIds.has(a.id)
               const unlockedAt = userAchievements.find((u) => u.achievementId === a.id)?.unlockedAt
               return (
-                <div key={a.id} className={`eco-card p-3 flex items-center gap-3 transition-all ${unlocked ? 'border-yellow-700/60' : 'opacity-40'}`}>
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl flex-shrink-0 ${unlocked ? '' : 'grayscale'}`}
-                    style={{ background: unlocked ? 'rgba(234,179,8,0.15)' : 'var(--surface-muted)' }}>
+                <div
+                  key={a.id}
+                  className={`eco-card p-3 flex items-center gap-3 ${unlocked ? 'result-in border-yellow-700/60' : 'opacity-40'}`}
+                  style={{ animationDelay: `${index * 0.12}s` }}
+                >
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl flex-shrink-0 ${unlocked ? 'feedback-pop' : 'grayscale'}`}
+                    style={{ animationDelay: `${index * 0.12 + 0.2}s`, background: unlocked ? 'rgba(234,179,8,0.15)' : 'var(--surface-muted)' }}>
                     {a.icon}
                   </div>
                   <div className="flex-1 min-w-0">

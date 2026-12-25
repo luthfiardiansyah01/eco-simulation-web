@@ -112,6 +112,23 @@ test('pages slide forward and back', async ({ page }) => {
   await expect.poll(seen).toEqual(['nav-back', 'nav-forward'])
 })
 
+test('the flood page moves with the readings but never flashes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('vrass_flood_tour_seen', '1'))
+  await page.goto('/flood')
+  await page.getByRole('button', { name: /Mulai skenario ini/ }).click()
+
+  await expect(page.getByTestId('latest-downstream')).toHaveCount(1)
+  // Let a few readings arrive.
+  await page.waitForTimeout(3000)
+  const endless = await page.evaluate(
+    () =>
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getTiming().iterations === Infinity).length
+  )
+  expect(endless).toBe(0)
+})
+
 test('the device setting turns the rain off too', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await makeItRain(page)

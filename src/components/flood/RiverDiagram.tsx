@@ -151,6 +151,9 @@ export default function RiverDiagram({ snapshot }: { snapshot: FloodSnapshot }) 
                 y={fillTop}
                 width={GAUGE_WIDTH - 4}
                 height={GAUGE_BOTTOM - fillTop - 2}
+                // As CSS too, so the change between readings can be animated.
+                className="gauge-water"
+                style={{ y: fillTop, height: Math.max(0, GAUGE_BOTTOM - fillTop - 2) }}
                 rx="4"
                 fill={color}
                 opacity="0.9"
