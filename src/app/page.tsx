@@ -181,6 +181,9 @@ export default function Home() {
           <SoundLink href="/settings" data-press className={small}>
             {t('⚙️ Pengaturan')}
           </SoundLink>
+          <SoundLink href="/feedback" data-press className={small}>
+            {t('💬 Beri Masukan')}
+          </SoundLink>
           <button
             type="button"
             data-press

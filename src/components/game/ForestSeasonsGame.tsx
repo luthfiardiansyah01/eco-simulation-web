@@ -413,6 +413,9 @@ export default function ForestSeasonsGame({
             </button>
             <Link href={`/mission/${regionId}`} onNavigate={exit.onNavigate(`/mission/${regionId}`)} className={secondary}>
               {t('Kembali ke Daftar Misi')}
+          </Link>
+          <Link href="/feedback" onNavigate={exit.onNavigate('/feedback')} className={secondary}>
+            {t('💬 Beri Masukan')}
             </Link>
           </section>
         ) : (
