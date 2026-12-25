@@ -7,6 +7,8 @@ import { useSound } from '@/components/audio/SoundProvider'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import AchievementToast from '@/components/game/AchievementToast'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
+import { useRollingNumber } from '@/components/game/use-rolling-number'
+import { forestGrove } from '@/lib/gameplay/grove'
 import { SAVE_MESSAGES, useRoundsSave } from '@/components/game/useRoundsSave'
 import { useExitGuard } from '@/components/game/useExitGuard'
 import { BackLink } from '@/components/layout/Navigation'
@@ -161,6 +163,8 @@ export default function ForestSeasonsGame({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [report, setReport] = useState<{ lines: ReportLine[]; before: number } | null>(null)
   const triggerRef = useRef<MapActionTrigger | null>(null)
+  const shownHabitat = useRollingNumber(habitat(state))
+  const shownCoins = useRollingNumber(state.coins)
   const { save, achievements, saveWin, recordLoss, reset } = useRoundsSave('submit_stage_l2', () =>
     isL2Finished(state) || l2AttemptActions(state).length === 0 ? null : toAttempt(play, state)
   )
@@ -274,12 +278,12 @@ export default function ForestSeasonsGame({
                   ? t('Selesai')
                   : t('Musim {season} dari {total}', { season, total: SEASONS })}
             </span>
-            <span data-testid="coins">🪙 {t('{coins} koin', { coins: state.coins })}</span>
+            <span data-testid="coins">🪙 {t('{coins} koin', { coins: shownCoins })}</span>
           </div>
           <div className="mt-2 flex justify-between text-sm text-foreground">
             <span>{t('Habitat satwa')}</span>
             <span data-testid="habitat">
-              {t('{value} / target {target}', { value: score, target: HABITAT_TARGET })}
+              {t('{value} / target {target}', { value: shownHabitat, target: HABITAT_TARGET })}
             </span>
           </div>
           <div
@@ -292,18 +296,23 @@ export default function ForestSeasonsGame({
           >
             <div
               className={`h-full ${score >= HABITAT_TARGET ? 'bg-emerald-400' : 'bg-amber-400'}`}
-              style={{ width: `${score}%` }}
+              style={{ width: `${shownHabitat}%` }}
             />
             <div className="absolute top-0 h-full w-0.5 bg-white" style={{ left: `${HABITAT_TARGET}%` }} />
           </div>
         </div>
 
-        <div className="h-64 overflow-hidden rounded-2xl border border-[var(--border-card)] sm:h-80">
+        <div
+          data-testid="forest-map"
+          data-grove={forestGrove(state.forest, state.age).size}
+          className="h-64 overflow-hidden rounded-2xl border border-[var(--border-card)] sm:h-80"
+        >
           <IsometricMap
             pollution={20}
             biodiversity={score}
             waterQuality={70}
-            trees={state.forest === 'bare' ? 5 : 70}
+            trees={state.forest === 'bare' ? 5 : state.forest === 'cepat' ? 35 : 20 + state.age * 25}
+            grove={forestGrove(state.forest, state.age)}
             hotspots={hotspots}
             selectedHotspotId={selectedId}
             onHotspotClick={(hotspot) => !finished && !report && setSelectedId(hotspot.id)}

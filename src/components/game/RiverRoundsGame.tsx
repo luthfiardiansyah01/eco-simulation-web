@@ -10,6 +10,8 @@ import { SAVE_MESSAGES, useRoundsSave } from '@/components/game/useRoundsSave'
 import { useExitGuard } from '@/components/game/useExitGuard'
 import IsometricMap, { type MapActionTrigger } from '@/components/game/IsometricMap'
 import RainOverlay from '@/components/game/RainOverlay'
+import { useRollingNumber } from '@/components/game/use-rolling-number'
+import { riverGrove } from '@/lib/gameplay/grove'
 import { BackLink } from '@/components/layout/Navigation'
 import type { Difficulty } from '@/lib/gameplay/difficulty'
 import { motionReduced } from '@/lib/motion'
@@ -180,6 +182,8 @@ export default function RiverRoundsGame({
   const mapRef = useRef<HTMLDivElement>(null)
   const [surge, setSurge] = useState<RiverSurge | null>(null)
   const [raining, setRaining] = useState(false)
+  const shownWater = useRollingNumber(waterQuality(state))
+  const shownCoins = useRollingNumber(state.coins)
   const { save, achievements, saveWin, recordLoss, reset } = useRoundsSave('submit_stage_b', () =>
     isFinished(state) || attemptActions(state).length === 0 ? null : toAttempt(play, state)
   )
@@ -296,12 +300,12 @@ export default function RiverRoundsGame({
               : finished
                 ? t('Selesai')
                 : t('Ronde {round} dari {total}', { round, total: ROUNDS })}</span>
-          <span data-testid="coins">🪙 {t('{coins} koin', { coins: state.coins })}</span>
+          <span data-testid="coins">🪙 {t('{coins} koin', { coins: shownCoins })}</span>
         </div>
         <div className="mt-2 flex justify-between text-sm text-foreground">
           <span>{t('Kualitas air')}</span>
           <span data-testid="water">
-            {t('{value} / target {target}', { value: water, target: WATER_TARGET })}
+            {t('{value} / target {target}', { value: shownWater, target: WATER_TARGET })}
           </span>
         </div>
         <div
@@ -314,7 +318,7 @@ export default function RiverRoundsGame({
         >
           <div
             className={`h-full ${water >= WATER_TARGET ? 'bg-emerald-400' : 'bg-amber-400'}`}
-            style={{ width: `${water}%` }}
+            style={{ width: `${shownWater}%` }}
           />
           <div className="absolute top-0 h-full w-0.5 bg-white" style={{ left: `${WATER_TARGET}%` }} />
         </div>
@@ -323,13 +327,15 @@ export default function RiverRoundsGame({
       <div
         ref={mapRef}
         data-testid="river-map"
+        data-grove={riverGrove(state.planted, state.rooted).size}
         data-surge={surge ? [surge.trash && 'trash', surge.muddy && 'muddy'].filter(Boolean).join(' ') : undefined}
         className="relative h-64 overflow-hidden rounded-2xl border border-[var(--border-card)] sm:h-80">
         <IsometricMap
           pollution={15 + (state.waste ? 45 : 0) + (state.sewage ? 30 : 0)}
           biodiversity={state.aerated ? 45 : 20}
           waterQuality={water}
-          trees={state.planted ? 45 : 20}
+          trees={state.rooted ? 40 : 20}
+          grove={riverGrove(state.planted, state.rooted)}
           hotspots={hotspots}
           selectedHotspotId={selectedId}
           onHotspotClick={(hotspot) => !finished && !report && setSelectedId(hotspot.id)}
