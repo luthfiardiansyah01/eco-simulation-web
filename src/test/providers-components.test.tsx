@@ -465,7 +465,7 @@ describe('OnboardingTutorial', () => {
     expect(screen.getByText('1 / 8')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Lanjut →' }))
-    expect(screen.getByText('Pilih Mode Petualangan')).toBeInTheDocument()
+    expect(screen.getByText('Tekan Mulai Bermain')).toBeInTheDocument()
     expect(screen.getByText('2 / 8')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '← Kembali' }))

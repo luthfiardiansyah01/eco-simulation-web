@@ -15,8 +15,8 @@ const STEPS = [
   },
   {
     emoji: '🗺️',
-    title: 'Pilih Mode Petualangan',
-    desc: 'Klik kartu Mode Petualangan di halaman utama untuk memulai petualangan. Misi pertama ada di Bandung.',
+    title: 'Tekan Mulai Bermain',
+    desc: 'Tombol Mulai Bermain di halaman utama membawamu ke misi pertama di Bandung.',
     highlight: 'adventure',
     tip: '💡 Jelajah Bebas Klasik akan hadir segera!',
   },
@@ -68,10 +68,7 @@ function buildHighlights(t: Translator): Record<string, React.ReactNode> {
   return {
   adventure: (
     <div className="rounded-xl p-3 text-center text-xs" style={{ background: 'var(--surface-selected)', border: '1px solid var(--border-glow)' }}>
-      <div className="text-2xl mb-1">🗺️</div>
-      <div className="font-bold text-foreground">{t('Mode Petualangan')}</div>
-      <div className="text-[var(--text-muted)] mt-0.5">{t('Jawa Barat')}</div>
-      <div className="mt-2 py-1 rounded-lg text-xs font-semibold text-white" style={{ background: 'linear-gradient(135deg,#16a34a,#0d9488)' }}>{t('▶ Mulai Petualangan')}</div>
+      <div className="py-2 rounded-lg text-sm font-semibold text-white" style={{ background: 'linear-gradient(135deg,#16a34a,#0d9488)' }}>{t('▶ Mulai Bermain')}</div>
     </div>
   ),
   region: (

@@ -1,164 +1,182 @@
 'use client'
 
-import Link from 'next/link'
-import AuthButton from '@/components/layout/AuthButton'
-import { AdventureSteps } from '@/components/layout/Navigation'
 import { useState } from 'react'
-import OnboardingTutorial from '@/components/ui/OnboardingTutorial'
 import SoundLink from '@/components/audio/SoundLink'
 import { useSound } from '@/components/audio/SoundProvider'
+import { useHomeUser } from '@/components/home/use-home-state'
+import { useOnline } from '@/components/home/use-online'
+import AuthButton from '@/components/layout/AuthButton'
 import { useI18n } from '@/components/settings/PreferencesProvider'
+import OnboardingTutorial from '@/components/ui/OnboardingTutorial'
+import { localizeMission } from '@/lib/i18n-content'
+
+/** A new player goes straight to the first mission: no region or mode to pick. */
+const FIRST_MISSION = '/briefing/west-java/1'
+
+const ROLES = [
+  { title: 'Siswa', hint: 'Pakai kode kelas', emoji: '🎒', href: '/student-login' },
+  { title: 'Guru', hint: 'Masuk akun guru', emoji: '🍎', href: '/login' },
+  { title: 'Warga', hint: 'Tanpa daftar', emoji: '🏘️', href: '/flood' },
+] as const
+
+const card =
+  'rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)]/70 text-foreground'
+const small =
+  'inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border-card)] px-4 text-sm font-semibold text-foreground'
+
+/** Room for a notch and the navigation bar. Capacitor sets the variables. */
+const SAFE_AREA = {
+  paddingTop: 'calc(1.5rem + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))',
+  paddingBottom: 'calc(1.5rem + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))',
+  paddingLeft: 'calc(1.25rem + var(--safe-area-inset-left, env(safe-area-inset-left, 0px)))',
+  paddingRight: 'calc(1.25rem + var(--safe-area-inset-right, env(safe-area-inset-right, 0px)))',
+}
 
 export default function Home() {
   const { play } = useSound()
-  const { t } = useI18n()
+  const { t, language } = useI18n()
+  const { signedIn, resume } = useHomeUser()
+  const online = useOnline()
+  const [showModes, setShowModes] = useState(false)
   const [showTutorial, setShowTutorial] = useState(false)
 
-  // Auto-show on first ever visit (checked client-side only)
-  // OnboardingTutorial with forceOpen=false reads localStorage itself,
-  // so we just mount it once and let it self-manage visibility.
-  // For manual re-open, we use forceOpen=true.
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-6 relative overflow-hidden">
-
+    <main
+      className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden"
+      style={SAFE_AREA}
+    >
       {/* Decorative background circles */}
-      <div className="absolute top-[-80px] left-[-80px] w-64 h-64 rounded-full bg-[var(--decor-green)] blur-3xl pointer-events-none" />
-      <div className="absolute bottom-[-80px] right-[-80px] w-64 h-64 rounded-full bg-[var(--decor-teal)] blur-3xl pointer-events-none" />
+      <div className="pointer-events-none absolute left-[-80px] top-[-80px] h-64 w-64 rounded-full bg-[var(--decor-green)] blur-3xl" />
+      <div className="pointer-events-none absolute bottom-[-80px] right-[-80px] h-64 w-64 rounded-full bg-[var(--decor-teal)] blur-3xl" />
 
-      <div className="w-full max-w-2xl relative z-10">
-
-        {/* Header */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 mb-4">
-            <span className="text-3xl float">🌿</span>
-            <h1 className="text-3xl md:text-4xl font-bold shimmer-text tracking-wide">
-              VRASS
-            </h1>
-            <span className="text-3xl float" style={{ animationDelay: '1s' }}>🌊</span>
-          </div>
-          <p className="text-sm text-[var(--text-muted)] mb-4">{t('Simulasi Ekosistem Sungai')}</p>
-          <div className="flex items-center justify-center gap-3 text-xs">
-            <span className="badge badge-green">● {t('ONLINE')}</span>
-            <AuthButton />
-          </div>
-        </div>
-
-        {/* Mode label */}
-        <div className="mb-6 flex flex-col items-center gap-3">
-          <p className="text-center text-xs uppercase tracking-widest text-[var(--text-muted)]">
-            {t('— Pilih Mode Simulasi —')}
-          </p>
-          <div className="rounded-full border border-[var(--border-card)] bg-[var(--surface-muted)] px-4 py-2">
-            <AdventureSteps
-              steps={[t('Wilayah'), t('Misi'), t('Pengantar'), t('Bermain')]}
-              current={0}
-            />
-          </div>
-        </div>
-
-        {/* Mode cards */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-          {/* Adventure Mode */}
-          <Link href="/region" className="block h-full" onClick={() => play('start')}>
-            <div className="eco-card card-lift glow-pulse flex h-full cursor-pointer flex-col p-6">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="text-2xl" aria-hidden="true">🗺️</span>
-                <span className="badge badge-red">{t('SULIT')}</span>
-              </div>
-              <h3 className="mb-2 text-lg font-bold text-foreground">{t('Mode Petualangan')}</h3>
-              <p className="mb-4 flex-1 text-sm text-[var(--text-muted)]">
-                {t('Selesaikan misi pemulihan ekosistem sungai di Jawa Barat. Wilayah lain segera hadir.')}
-              </p>
-              <div className="mb-5 space-y-2 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-muted)]">{t('Biomassa')}</span>
-                  <span className="text-[var(--accent-green)]">82%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-muted)]">{t('Iklim')}</span>
-                  <span className="text-foreground">{t('Dinamis')}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-muted)]">{t('Wilayah')}</span>
-                  <span className="text-[var(--accent-teal)]">{t('Jawa Barat')}</span>
-                </div>
-              </div>
-              <span className="eco-btn-primary block w-full py-2.5 text-center text-sm">
-                {t('▶ Mulai Petualangan')}
-              </span>
-            </div>
-          </Link>
-
-          {/* Classic Free Roam */}
-          <div className="eco-card flex flex-col p-6 opacity-50">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-2xl" aria-hidden="true">🏕️</span>
-              <span className="badge badge-green">{t('SANTAI')}</span>
-            </div>
-            <h3 className="mb-2 text-lg font-bold text-foreground">{t('Jelajah Bebas Klasik')}</h3>
-            <p className="mb-4 flex-1 text-sm text-[var(--text-muted)]">
-              {t('Jelajahi ekosistem secara bebas tanpa objektif. Kreasi sebebasnya seperti sandbox.')}
-            </p>
-            <div className="mb-5 space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-[var(--text-muted)]">{t('Biomassa')}</span>
-                <span className="text-[var(--accent-green)]">∞</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[var(--text-muted)]">{t('Iklim')}</span>
-                <span className="text-foreground">{t('Manual')}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[var(--text-muted)]">{t('Wilayah')}</span>
-                <span className="text-[var(--accent-teal)]">{t('Bebas')}</span>
-              </div>
-            </div>
-            <span className="eco-btn-secondary block w-full cursor-not-allowed py-2.5 text-center text-sm opacity-60">
-              {t('🔒 Segera Hadir')}
+      <div className="relative z-10 w-full max-w-md space-y-4">
+        <header className="space-y-2 text-center">
+          <h1 className="shimmer-text text-3xl font-bold tracking-wide">
+            <span aria-hidden="true">🌿 </span>
+            VRASS
+          </h1>
+          <p className="text-sm text-[var(--text-muted)]">{t('Simulasi Ekosistem Sungai')}</p>
+          <div className="flex flex-wrap items-center justify-center gap-2 [&_a]:min-h-11 [&_button]:min-h-11">
+            <span
+              role="status"
+              data-testid="connection"
+              className={`badge ${online ? 'badge-green' : 'badge-red'}`}
+            >
+              ● {online ? t('Online') : t('Offline')}
             </span>
+            {signedIn && <AuthButton />}
+          </div>
+          {!online && (
+            <p className="text-sm text-amber-400">
+              {t('Tidak ada internet. Sambungkan dulu agar permainan dan data bisa dimuat.')}
+            </p>
+          )}
+        </header>
+
+        {/* The one main choice, then the second one. */}
+        <SoundLink
+          href={resume ? `/briefing/${resume.mission.regionId}/${resume.mission.level}` : FIRST_MISSION}
+          sound="start"
+          className="eco-btn-primary flex min-h-16 w-full flex-col items-center justify-center px-4 py-3 text-center"
+        >
+          <span className="text-xl font-bold">
+            {resume ? t('▶ Lanjutkan') : t('▶ Mulai Bermain')}
+          </span>
+          {resume && (
+            <span className="text-sm font-normal">
+              {resume.allDone ? `${t('Main lagi')}: ` : ''}
+              {localizeMission(resume.mission, language).title}
+            </span>
+          )}
+        </SoundLink>
+        {!signedIn && (
+          <p className="text-center text-sm text-[var(--text-muted)]">
+            {t('Bisa langsung main, tanpa daftar.')}
+          </p>
+        )}
+
+        <SoundLink
+          href="/flood"
+          className={`${card} flex min-h-14 w-full flex-col items-center justify-center px-4 py-2 text-center`}
+        >
+          <span className="text-lg font-bold">{t('🌊 Pantau Banjir')}</span>
+          <span className="text-xs text-[var(--text-muted)]">{t('Simulasi untuk belajar')}</span>
+        </SoundLink>
+
+        {!signedIn && (
+          <nav aria-label={t('Siapa kamu?')} className="space-y-2">
+            <p className="text-center text-sm font-semibold text-foreground">{t('Siapa kamu?')}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {ROLES.map((role) => (
+                <SoundLink
+                  key={role.title}
+                  href={role.href}
+                  className={`${card} flex min-h-20 min-w-0 flex-col items-center justify-center p-2 text-center`}
+                >
+                  <span aria-hidden="true" className="text-2xl">
+                    {role.emoji}
+                  </span>
+                  <span className="text-sm font-bold">{t(role.title)}</span>
+                  <span className="text-xs text-[var(--text-muted)]">{t(role.hint)}</span>
+                </SoundLink>
+              ))}
+            </div>
+          </nav>
+        )}
+
+        <div className="space-y-2">
+          <button
+            type="button"
+            aria-expanded={showModes}
+            aria-controls="all-modes"
+            onClick={() => {
+              play('click')
+              setShowModes((open) => !open)
+            }}
+            className={`${small} w-full`}
+          >
+            {t('Lihat semua mode')} <span aria-hidden="true">&nbsp;{showModes ? '▴' : '▾'}</span>
+          </button>
+          <div id="all-modes" hidden={!showModes} className="space-y-2">
+            <SoundLink href="/region" className={`${card} block min-h-14 px-4 py-3`}>
+              <span className="block text-sm font-bold">
+                <span aria-hidden="true">🗺️ </span>
+                {t('Mode Petualangan')}
+              </span>
+              <span className="block text-xs text-[var(--text-muted)]">
+                {t('Pilih wilayah dan misi')}
+              </span>
+            </SoundLink>
+            <div className={`${card} px-4 py-3 opacity-60`}>
+              <span className="block text-sm font-bold">
+                <span aria-hidden="true">🏕️ </span>
+                {t('Jelajah Bebas Klasik')}
+              </span>
+              <span className="block text-xs">{t('🔒 Segera Hadir')}</span>
+            </div>
           </div>
         </div>
 
-        {/* Footer hint */}
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-center text-xs text-[var(--text-muted)] sm:text-left">
-            {t('Selamatkan ekosistem sungai Jawa 🌱')}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
-            <SoundLink
-              href="/flood"
-              className="badge badge-teal text-[10px] transition-opacity hover:opacity-80"
-            >
-              {t('🌊 Pantau Banjir')}
-            </SoundLink>
-            <SoundLink
-              href="/settings"
-              className="badge badge-gray text-[10px] transition-opacity hover:opacity-80"
-            >
-              {t('⚙️ Pengaturan')}
-            </SoundLink>
-            <button
-              type="button"
-              onClick={() => {
-                play('click')
-                setShowTutorial(true)
-              }}
-              className="badge badge-teal cursor-pointer text-[10px] transition-opacity hover:opacity-80"
-            >
-              {t('❓ Tutorial')}
-            </button>
-          </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          <SoundLink href="/settings" className={small}>
+            {t('⚙️ Pengaturan')}
+          </SoundLink>
+          <button
+            type="button"
+            onClick={() => {
+              play('click')
+              setShowTutorial(true)
+            }}
+            className={small}
+          >
+            {t('❓ Tutorial')}
+          </button>
         </div>
       </div>
 
-      {/* Auto-show on first visit */}
+      {/* Shows itself on the first visit only. */}
       <OnboardingTutorial />
-
-      {/* Manual re-open */}
-      {showTutorial && (
-        <OnboardingTutorial forceOpen onClose={() => setShowTutorial(false)} />
-      )}
+      {showTutorial && <OnboardingTutorial forceOpen onClose={() => setShowTutorial(false)} />}
     </main>
   )
 }

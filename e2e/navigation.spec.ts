@@ -10,6 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 test('guest can navigate from home to gameplay and back', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: /Lihat semua mode/ }).click()
   await page.locator('a[href="/region"]').click()
   await expect(page).toHaveURL(/\/region$/)
   await expect(page.getByRole('heading', { name: 'Mode Petualangan' })).toBeVisible()
@@ -93,9 +94,9 @@ test('home tutorial can be reopened manually', async ({ page }) => {
   await expect(page.getByText('1 / 8')).toBeVisible()
 
   await page.getByRole('button', { name: 'Lanjut →' }).click()
-  await expect(page.getByText('Pilih Mode Petualangan')).toBeVisible()
+  await expect(page.getByText('Tekan Mulai Bermain')).toBeVisible()
 
   await page.getByRole('button', { name: '← Kembali' }).click()
   await page.getByRole('button', { name: 'Lewati' }).click()
-  await expect(page.getByText('Pilih Mode Petualangan')).not.toBeVisible()
+  await expect(page.getByText('Tekan Mulai Bermain')).not.toBeVisible()
 })

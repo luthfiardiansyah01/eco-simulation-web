@@ -25,10 +25,12 @@ test('language selection localizes server pages and the gameplay client', async 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
   await gotoApp(page, '/')
+  await expect(page.getByRole('link', { name: /Start Playing/ })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Who are you?' })).toBeVisible()
+  await expect(page.getByText('River Ecosystem Simulation')).toBeVisible()
+  await page.getByRole('button', { name: /See all modes/ }).click()
   await expect(page.getByRole('link', { name: /Adventure Mode/ })).toBeVisible()
   await expect(page.getByText('Classic Free Roam')).toBeVisible()
-  await expect(page.getByText('River Ecosystem Simulation')).toBeVisible()
-  await expect(page.getByText('West Java', { exact: true })).toBeVisible()
 
   await gotoApp(page, '/region')
   await expect(page.getByRole('heading', { name: 'Adventure Mode' })).toBeVisible()
@@ -66,10 +68,11 @@ test('language selection localizes server pages and the gameplay client', async 
   await expect(page.locator('html')).toHaveAttribute('lang', 'id')
 
   await gotoApp(page, '/')
+  await expect(page.getByRole('link', { name: /Mulai Bermain/ })).toBeVisible()
+  await expect(page.getByText('Simulasi Ekosistem Sungai')).toBeVisible()
+  await page.getByRole('button', { name: /Lihat semua mode/ }).click()
   await expect(page.getByRole('link', { name: /Mode Petualangan/ })).toBeVisible()
   await expect(page.getByText('Jelajah Bebas Klasik')).toBeVisible()
-  await expect(page.getByText('Simulasi Ekosistem Sungai')).toBeVisible()
-  await expect(page.getByText('Jawa Barat', { exact: true })).toBeVisible()
 
   await gotoApp(page, '/region')
   await expect(page.getByRole('heading', { name: 'Mode Petualangan' })).toBeVisible()

@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 test('home links to the flood monitor, which is labelled as simulated data', async ({ page }) => {
   await page.goto('/')
-  await page.locator('a[href="/flood"]').click()
+  await page.getByRole('link', { name: /Pantau Banjir/ }).click()
   await expect(page).toHaveURL(/\/flood$/)
   await expect(page.getByRole('heading', { name: 'Pantau Banjir Hulu-Hilir' })).toBeVisible()
   await expect(page.getByText('DATA SIMULASI')).toBeVisible()
