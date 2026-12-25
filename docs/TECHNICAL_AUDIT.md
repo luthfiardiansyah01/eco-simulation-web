@@ -1,6 +1,6 @@
 # Technical audit
 
-> Findings about the mission games updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. H1 was resolved afterwards.
+> Findings about the mission games updated against commit `befaf37`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. H1 was resolved afterwards.
 
 **Method:** reading the source and SQL, running the unit tests, and probing the SQL on an embedded Postgres (PGlite) with imitated Supabase roles. Nothing was tested against a real Supabase project, a deployment or an Android device.
 
@@ -10,7 +10,7 @@
 
 | ID | Finding | Evidence | Suggested action |
 |---|---|---|---|
-| H2 | **The production database state is not verified.** The owner reports applying the game migrations up to `20270101000000`; nothing in the repository confirms it, or that `20261223000000` (which removes real names) ran | No record in the repository | Run the check query in [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) |
+| H2 | **The production database state is not verified.** The owner reports applying the game migrations up to `20270102000000`; nothing in the repository confirms it, or that `20261223000000` (which removes real names) ran | No record in the repository | Run the check query in [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) |
 | H3 | **Learning content is a draft.** Objectives, quizzes, reflections, clues and cause-and-effect sentences have had no teacher review, and no students have tried the two-round games | `src/data/lessons.ts`, `src/lib/gameplay/stage-b.ts`, `stage-l2.ts`, the two game screens | Teacher review and a trial with 3 to 5 students |
 | H4 | **Child consent is not enforced for email sign-up.** School-issued accounts exist, but anyone can still register with an email and password | `LoginForm.tsx`, `src/app/privacy/page.tsx` | Decide whether email sign-up stays open to students; legal review |
 | H5 | **The winning paths are narrow.** Computed over every plan: level 1 wins are 11 of 306 (easy), 3 of 236 (normal), 2 of 191 (hard); level 2 15 of 1152, 11 of 1124, 3 of 893. Students may give up | `src/lib/gameplay/stage-b.ts`, `stage-l2.ts` | Watch a trial; add coins if needed (needs a migration) |
@@ -42,6 +42,7 @@
 | L10 | Flood route handlers have no rate limit; the rain cache is per server instance |
 | L11 | A run lost by closing the tab or app is not recorded |
 | L12 | CI does not build the Android app |
+| L13 | A win can still be lost without a question if the tab is closed while saving, or if the session expired (shown as a guest) |
 
 ## Flood module (outside the MVP)
 
@@ -63,7 +64,7 @@ Recorded so they are not forgotten if official mode is revived:
 | M8 and L3: forced landscape, 8–10 px text, outdated tutorial layout | The two-round game screens are built upright with larger text; not yet tried on a physical phone |
 | M7: listed rewards were never granted | `src/data/regions.ts` now lists only points, badges and the level unlock; `unlocked_items` stays unused |
 | M12: "Lead Researcher" needed more points than the missions give | `20270102000000_reachable_lead_researcher.sql`, `src/test/achievements.test.ts` |
-| M13: leaving an unfinished mission asked for no confirmation | `src/components/game/useExitGuard.tsx`, `e2e/navigation.spec.ts`; the Android back button is not yet tried on a device |
+| M13: an unfinished mission, or a win that failed to save, could be left without a question | `src/components/game/useExitGuard.tsx`, `e2e/navigation.spec.ts`, `e2e/mission-auth.spec.ts`; the Android back button is not yet tried on a device |
 | H1: migrations could not create a database from empty | `20261011000000_baseline.sql`, `src/test/migrations.test.ts` |
 | `schema.sql` left table write grants on `user_progress` (row level security still refused writes) | `supabase/schema.sql` |
 | No account deletion | `delete_my_account()`, `DeleteAccount.tsx` |

@@ -1,6 +1,6 @@
 # MVP scope
 
-> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Acceptance criteria are **Proposed** and need agreement.
+> Mission game sections updated against commit `befaf37`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Acceptance criteria are **Proposed** and need agreement.
 
 **Goal:** a teacher can run a class session in which students aged 11–16 learn about a river ecosystem through a mission, show what they understood, and the teacher can see the result.
 
