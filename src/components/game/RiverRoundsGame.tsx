@@ -13,6 +13,7 @@ import RainOverlay from '@/components/game/RainOverlay'
 import { BackLink } from '@/components/layout/Navigation'
 import type { Difficulty } from '@/lib/gameplay/difficulty'
 import { motionReduced } from '@/lib/motion'
+import type { RiverSurge } from '@/lib/gameplay/river-surge'
 import type { MapHotspot } from '@/lib/gameplay/hotspots'
 import {
   ACTION_COST,
@@ -177,8 +178,8 @@ export default function RiverRoundsGame({
   const [report, setReport] = useState<{ lines: string[]; before: number } | null>(null)
   const triggerRef = useRef<MapActionTrigger | null>(null)
   const mapRef = useRef<HTMLDivElement>(null)
-  // 0 while it is not raining; a new number restarts the rain.
-  const [shower, setShower] = useState(0)
+  const [surge, setSurge] = useState<RiverSurge | null>(null)
+  const [raining, setRaining] = useState(false)
   const { save, achievements, saveWin, recordLoss, reset } = useRoundsSave('submit_stage_b', () =>
     isFinished(state) || attemptActions(state).length === 0 ? null : toAttempt(play, state)
   )
@@ -216,7 +217,8 @@ export default function RiverRoundsGame({
     setState(startState(LEVEL_OF[difficulty]))
     setSelectedId(null)
     setReport(null)
-    setShower(0)
+    setSurge(null)
+    setRaining(false)
     reset()
   }
 
@@ -234,7 +236,9 @@ export default function RiverRoundsGame({
     setSelectedId(null)
     playSound('water')
     if (!motionReduced()) {
-      setShower(state.history.length + 1)
+      // The same facts the rain report is written from.
+      setSurge({ id: after.history.length, trash: after.waste, muddy: after.erosion })
+      setRaining(true)
       // The button sits below the map, so bring the rain into view.
       mapRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
     }
@@ -316,7 +320,11 @@ export default function RiverRoundsGame({
         </div>
       </div>
 
-      <div ref={mapRef} className="relative h-64 overflow-hidden rounded-2xl border border-[var(--border-card)] sm:h-80">
+      <div
+        ref={mapRef}
+        data-testid="river-map"
+        data-surge={surge ? [surge.trash && 'trash', surge.muddy && 'muddy'].filter(Boolean).join(' ') : undefined}
+        className="relative h-64 overflow-hidden rounded-2xl border border-[var(--border-card)] sm:h-80">
         <IsometricMap
           pollution={15 + (state.waste ? 45 : 0) + (state.sewage ? 30 : 0)}
           biodiversity={state.aerated ? 45 : 20}
@@ -326,8 +334,9 @@ export default function RiverRoundsGame({
           selectedHotspotId={selectedId}
           onHotspotClick={(hotspot) => !finished && !report && setSelectedId(hotspot.id)}
           onAction={registerTrigger}
+          surge={surge}
         />
-        {shower > 0 && <RainOverlay key={shower} onDone={() => setShower(0)} />}
+        {raining && <RainOverlay key={surge?.id} onDone={() => setRaining(false)} />}
       </div>
 
       {report ? (

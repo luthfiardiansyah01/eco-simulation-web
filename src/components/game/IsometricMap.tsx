@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import { useReducedMotion } from '@/components/settings/use-reduced-motion'
 import { motionReduced } from '@/lib/motion'
+import { SURGE_MS, surgeLevel, type RiverSurge } from '@/lib/gameplay/river-surge'
 import type { GameAction } from '@/types'
 import {
   hotspotLevelColor,
@@ -27,6 +28,8 @@ interface Props {
    * the map to re-render for every action.
    */
   onAction?: (trigger: MapActionTrigger) => void
+  /** Set after a rain: the river rises for a few seconds. */
+  surge?: RiverSurge | null
 }
 
 /**
@@ -236,6 +239,48 @@ function hasWaterNeighbor(row: number, col: number) {
     (isInsideMap(row, col - 1) && MAP[row][col - 1] === 0) ||
     (isInsideMap(row, col + 1) && MAP[row][col + 1] === 0)
   )
+}
+
+/** The middle of the river in each row, from the back of the map to the front. */
+const RIVER_PATH = MAP.flatMap((tiles, row) => {
+  const cols = tiles.flatMap((type, col) => (type === 0 ? [col] : []))
+  if (cols.length === 0) return []
+  return [{ row, col: cols.reduce((sum, col) => sum + col, 0) / cols.length }]
+})
+
+/** Bottles and bags carried downstream. */
+function drawDriftingTrash(
+  ctx: CanvasRenderingContext2D,
+  geo: MapGeometry,
+  elapsed: number,
+  flood: number
+) {
+  const colors = ['#f8fafc', '#f87171', '#fbbf24', '#e2e8f0', '#60a5fa']
+  const count = 8
+  const size = Math.max(9, geo.tileW * 0.26)
+
+  for (let index = 0; index < count; index++) {
+    const along = (index / count + elapsed / SURGE_MS) % 1
+    const step = along * (RIVER_PATH.length - 1)
+    const from = RIVER_PATH[Math.floor(step)]
+    const to = RIVER_PATH[Math.min(RIVER_PATH.length - 1, Math.floor(step) + 1)]
+    const part = step - Math.floor(step)
+    const row = mix(from.row, to.row, part)
+    const col = mix(from.col, to.col, part) + ((index % 3) - 1) * 0.4
+    const x = geo.offsetX + (col - row) * (geo.tileW / 2)
+    const bob = Math.sin(elapsed / 160 + index) * geo.tileH * 0.07
+    const y = geo.offsetY + (col + row) * (geo.tileH / 2) + geo.tileH / 2 - flood * geo.tileH * 0.65 + bob
+
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(Math.sin(elapsed / 300 + index * 2))
+    ctx.fillStyle = colors[index % colors.length]
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.8)'
+    ctx.lineWidth = 1.5
+    ctx.fillRect(-size / 2, -size / 3, size, size / 1.5)
+    ctx.strokeRect(-size / 2, -size / 3, size, size / 1.5)
+    ctx.restore()
+  }
 }
 
 function getMapGeometry(width: number, height: number): MapGeometry {
@@ -1081,6 +1126,7 @@ export default function IsometricMap({
   onTileClick,
   onHotspotClick,
   onAction,
+  surge = null,
 }: Props) {
   const { t } = useI18n()
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -1098,6 +1144,11 @@ export default function IsometricMap({
   const hoveredHotspotRef = useRef<string | null>(null)
   const selectedHotspotRef = useRef<string | null>(null)
   const hotspotsRef = useRef(hotspots)
+  const surgeStartRef = useRef(0)
+
+  useEffect(() => {
+    surgeStartRef.current = surge ? performance.now() : 0
+  }, [surge])
 
   useEffect(() => {
     selectedHotspotRef.current = selectedHotspotId ?? null
@@ -1132,6 +1183,8 @@ export default function IsometricMap({
       ctx.fillRect(0, 0, W, H)
 
       const treeDensity = clamp01(trees / 70)
+      const elapsed = surge && surgeStartRef.current ? now - surgeStartRef.current : 0
+      const flood = surgeLevel(elapsed)
 
       // Draw tiles back to front (painter's algorithm).
       for (let row = 0; row < ROWS; row++) {
@@ -1145,7 +1198,9 @@ export default function IsometricMap({
             pollution
           )
           const base = getTileBase(geo, row, col)
-          const lift = TILE_HEIGHTS[row][col] * TILE_H * 0.55
+          // River tiles stand higher while the water is up.
+          const rise = tileType === 0 ? flood * TILE_H * 0.65 : 0
+          const lift = TILE_HEIGHTS[row][col] * TILE_H * 0.55 + rise
           const topY = base.y - lift
           const centerY = topY + TILE_H / 2
 
@@ -1278,7 +1333,20 @@ export default function IsometricMap({
             drawWasteProp(ctx, base.x, centerY, TILE_W)
           }
 
+          if (tileType === 0 && surge?.muddy && flood > 0) {
+            ctx.fillStyle = `rgba(190, 112, 40, ${0.9 * flood})`
+            ctx.fillRect(base.x - TILE_W / 2, topY, TILE_W, TILE_H)
+          }
+
           ctx.restore()
+
+          // Pale foam marks the edge of the risen water.
+          if (rise > 0) {
+            diamondPath(ctx, base.x, topY, TILE_W, TILE_H)
+            ctx.strokeStyle = `rgba(224, 242, 254, ${0.4 * flood})`
+            ctx.lineWidth = 1.5
+            ctx.stroke()
+          }
 
           // Crisp rim light along the top edge.
           diamondPath(ctx, base.x, topY, TILE_W, TILE_H)
@@ -1286,6 +1354,10 @@ export default function IsometricMap({
           ctx.lineWidth = 0.8
           ctx.stroke()
         }
+      }
+
+      if (surge?.trash && elapsed > 0 && elapsed < SURGE_MS) {
+        drawDriftingTrash(ctx, geo, elapsed, flood)
       }
 
       // Warm sunlight from the upper left.
@@ -1366,7 +1438,7 @@ export default function IsometricMap({
         ctx.fillText(item.label, lx + 11, legendY + 8)
       })
     },
-    [biodiversity, pollution, reducedMotion, selectedHotspotId, hotspots, t, trees, waterQuality]
+    [biodiversity, pollution, reducedMotion, selectedHotspotId, hotspots, surge, t, trees, waterQuality]
   )
 
   /**
