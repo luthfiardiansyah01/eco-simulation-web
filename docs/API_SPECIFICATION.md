@@ -1,6 +1,6 @@
 # API specification
 
-> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. There is no versioned public API. The application uses two route handlers, two auth redirect routes, Supabase Auth, direct table reads and database functions.
+> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. There is no versioned public API. The application uses two route handlers, two auth redirect routes, Supabase Auth, direct table reads and database functions. Feedback and closed functions updated at `b212836`, 26 December 2026.
 
 # HTTP routes
 
@@ -74,7 +74,9 @@ Both routes need `SUPABASE_SERVICE_ROLE_KEY` on the server.
 
 Called with `supabase.rpc(name, params)`.
 
-## `submit_attempt` (signed-in users)
+## `submit_attempt` (closed to clients)
+
+Revoked by `20270104000000`; the app does not call it. Its replay rules are kept and tested.
 
 For app versions from before the two-round games. The current app uses `submit_stage_b` and `submit_stage_l2` below.
 
@@ -126,6 +128,10 @@ Takes no parameters. Grants every achievement the caller has earned according to
 
 `join_class` and `remove_class_member` refuse issued accounts, and `delete_my_account` refuses a teacher who still has some.
 
+## `submit_feedback` (guests and signed-in users)
+
+`20270103000000`. Takes `p_id`, `p_role` (`student`, `teacher`, `resident`), `p_ease` and `p_fun` (1 to 3) and `p_comment` (up to 300 characters, optional). The same id is stored once. At most 60 a minute and 500 a day, from everyone together. No client can read the table.
+
 ## `class_results` (the class teacher)
 
 `class_results(p_class_id uuid)` returns a JSON array with one item per current class member and mission that has any data: `studentId`, `regionId`, `level`, `completed`, `attempts`, `firstScore`, `bestScore`, `total`, `quizTries`, `reflection`, `lastActivity`. It runs under the caller's row level security. Error: `42501`.
@@ -139,7 +145,7 @@ Takes no parameters. Grants every achievement the caller has earned according to
 | `join_class(p_code text)` | student | class id | Case and spaces ignored. `42501`, `22023` unknown code |
 | `remove_class_member(p_class_id, p_student_id)` | class teacher, or the student | nothing | `42501` |
 | `my_school_id()`, `teaches_class()`, `teaches_student()`, `in_class()` | signed in | value about the caller | Used by policies |
-| `complete_mission(...)` | **closed to clients** by `20261225000000` | progress row | Checks the metrics, then calls `record_mission_completion`. Called by `submit_attempt`. The app still falls back to it before that migration |
+| `complete_mission(...)` | **closed to clients** by `20261225000000` | progress row | Checks the metrics, then calls `record_mission_completion`. Used inside the database only |
 | `get_leaderboard(p_limit)` | **closed to clients** by `20261223000000` | ranking rows | Adapter remains, unused by any page |
 | `replay_mission(...)`, `replay_stage_b(...)`, `replay_stage_l2(...)`, `record_mission_completion(...)`, `random_pseudonym()`, `handle_new_user()` | internal | | Not callable by clients |
 

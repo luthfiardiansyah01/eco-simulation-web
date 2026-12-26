@@ -1,6 +1,6 @@
 # Database design
 
-> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Source: `supabase/schema.sql` and `supabase/migrations/`. **The state of any real database is not verified here.**
+> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Source: `supabase/schema.sql` and `supabase/migrations/`. **The state of any real database is not verified here.** Migrations and live state updated at `b212836`, 26 December 2026.
 
 # Part 1: existing (Implemented in SQL)
 
@@ -94,6 +94,8 @@ Apply in file name order.
 | `20261231000000_stage_b_level_one.sql` | Server replay for the level 1 game with rounds; shared completion recording. Additive |
 | `20270101000000_stage_b_level_two.sql` | Server replay for level 2 in seasons; level 1 wins record trees. Additive |
 | `20270102000000_reachable_lead_researcher.sql` | "Lead Researcher" asks for 650 points and is granted to players who have them |
+| `20270103000000_app_feedback.sql` | `app_feedback` table and `submit_feedback`; no user id stored. Additive |
+| `20270104000000_security_hardening.sql` | Closes `submit_attempt`, limits attempts, feedback and PIN guesses, revokes table write privileges |
 
 The migrations and `supabase/schema.sql` produce the same database (`src/test/migrations.test.ts`). Projects set up before the baseline was added may lack three value checks (`level`, `current_level` and `research_points` minimums); the server functions validate these values anyway.
 
@@ -111,6 +113,10 @@ select to_regprocedure('public.delete_my_account()') is not null as privacy,
        to_regprocedure('public.submit_stage_l2(uuid,text,text[],integer,text)') is not null as level_two,
        (select condition_value = 650 from public.achievements where id = 'lead-researcher') as lead_researcher;
 ```
+
+## State of the live project
+
+On 26 December 2026 the check run by the owner showed the live project `kmunjsuyfjdxyuxghgrt` holding nothing after `20261023000000`: saving wins, classes, student accounts, quizzes and feedback cannot work there until the later migrations are applied. The query to check it is in [`supabase/README.md`](../supabase/README.md#check-what-a-project-has).
 
 # Part 2: proposed (not built)
 

@@ -1,6 +1,6 @@
 # VRASS: project overview
 
-> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026.
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Status updated at `b212836`, 26 December 2026.
 
 VRASS (Virtual River Awareness Simulation System) is an **Environmental Learning & Simulation Platform**. Students restore river ecosystems through adventure missions and simulations. The primary users are students aged 11–16.
 
@@ -54,10 +54,14 @@ Roles are defined in `supabase/migrations/20261224000000_roles_classes.sql`.
 | Classes | **Partial** | Student accounts, per-student results and CSV export; no assignments |
 | Home page and guides | **Implemented** | One main choice, roles for guests, and skippable first-visit guides on `/` and `/flood` |
 | Motion | **Implemented** | Home page buttons, page transitions, game effects, quiz, profile and flood monitor, with a setting to turn them off; the owner checked it on a phone on 25 December 2026 and reported no problem |
+| Tester feedback | **Partial** | Built (#43, #44); cannot be stored on the live database yet |
+| Security | **Partial** | Audit of 26 December 2026 and its fixes (#45); open items in [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md) |
 | Languages | **Implemented** | Indonesian (default) and English (`src/lib/i18n.ts`) |
 | Installable app | **Partial** | PWA, plus an Android shell that loads the deployed website |
 
-**Unknown:** which database migrations are applied to the real Supabase project (the owner reports applying those up to `20270102000000`; not checked from the repository), the live deployment address, and behaviour across Android devices (the owner checked one phone on 25 December 2026; the model and the screens covered were not recorded).
+**Database, not ready:** On 26 December 2026 the check run by the owner showed the live project `kmunjsuyfjdxyuxghgrt` holding nothing after `20261023000000`: saving wins, classes, student accounts, quizzes and feedback cannot work there until the later migrations are applied.
+
+**Unknown:** whether that has been fixed since, and behaviour across Android devices (the owner checked one phone on 25 December 2026; the model and the screens covered were not recorded).
 
 ## Technology stack
 

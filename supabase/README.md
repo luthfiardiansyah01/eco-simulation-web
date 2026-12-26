@@ -59,6 +59,33 @@ mission levels change. The games played in rounds do not use its objective limit
 serve older app versions. A level that exists in the app but not in the catalog is rejected
 by the RPC instead of silently saving untrusted progress.
 
+### Check what a project has
+
+Run this in the SQL editor. It only reads. The answer should be `all present`.
+
+```sql
+select coalesce(string_agg(part, ', '), 'all present') as missing
+from (values
+  ('leaderboard', to_regprocedure('public.get_leaderboard(integer)') is not null),
+  ('classes', to_regclass('public.classes') is not null),
+  ('mission_attempts', to_regclass('public.mission_attempts') is not null),
+  ('quiz', to_regclass('public.quiz_attempts') is not null),
+  ('student accounts', to_regclass('public.student_accounts') is not null),
+  ('class_results', to_regprocedure('public.class_results(uuid)') is not null),
+  ('level 1', to_regprocedure('public.submit_stage_b(uuid,text,text[],integer,text)') is not null),
+  ('level 2', to_regprocedure('public.submit_stage_l2(uuid,text,text[],integer,text)') is not null),
+  ('feedback', to_regclass('public.app_feedback') is not null),
+  ('security', exists (select 1 from pg_trigger where tgname = 'mission_attempts_limit'))
+) as t(part, present)
+where not present;
+```
+
+If anything is missing, run **every** file in `migrations/`, in filename order, inside one
+`begin; ... commit;`. They are safe to run again, and one error then leaves the database as
+it was. Do not start part-way: `20261223000000_child_privacy.sql` needs the function from
+`20261022000000_leaderboard.sql`, which a project may lack. That migration also replaces
+existing usernames with pseudonyms, which cannot be undone, so export the data first.
+
 ## Required environment variables
 
 ```
@@ -190,7 +217,7 @@ replays a player's actions on the server, and closes direct client access to
 `complete_mission`. The app falls back to `complete_mission` while this migration is not
 applied, so deploy the app first and apply the migration afterwards.
 
-The current app does not call `submit_attempt`; older versions do.
+The current app does not call `submit_attempt`, and `20270104000000_security_hardening.sql` closes it.
 
 When you change the old step-by-step rules or add a mission, update `mission_catalog` (including `starting_credits`
 and `starting_energy`). When you change action costs, effects or difficulty presets in
@@ -232,3 +259,13 @@ select role, count(*), round(avg(ease), 1) as ease, round(avg(fun), 1) as fun fr
 ```
 
 `ease` and `fun` run from 1 (poor) to 3 (good). It needs `20270103000000_app_feedback.sql`. Anyone can call `submit_feedback`, so it takes at most 60 a minute from everyone together; delete junk rows in the table editor.
+
+A guest or student sends it from the popup after a first won mission, from `/feedback`, or
+from the link on the result screen.
+
+## Security hardening
+
+`20270104000000_security_hardening.sql` closes `submit_attempt`, limits saved attempts to
+150 an hour per user and feedback to 500 a day, makes each wrong-PIN lock longer (15, 30,
+60 minutes, up to a day), and takes table write privileges away from clients. A teacher's
+new PIN unlocks a locked student.
