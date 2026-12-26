@@ -194,7 +194,7 @@ export default function ResetPasswordForm({ email }: { email: string }) {
         <div className="text-center mt-4">
           <Link
             href="/login"
-            className="text-xs text-[var(--text-muted)] hover:text-foreground transition-colors"
+            className="min-h-11 inline-flex items-center text-xs text-[var(--text-muted)] hover:text-foreground transition-colors"
             onClick={() => play('click')}
           >
             {t('← Kembali ke halaman masuk')}

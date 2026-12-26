@@ -19,7 +19,7 @@ export default async function PrivacyPage() {
   return (
     <main className="min-h-screen p-6">
       <div className="max-w-2xl mx-auto">
-        <Link href="/" className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--accent-green)] transition-colors mb-6">
+        <Link href="/" className="min-h-11 inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--accent-green)] transition-colors mb-6">
           {t('← Kembali ke Menu')}
         </Link>
 

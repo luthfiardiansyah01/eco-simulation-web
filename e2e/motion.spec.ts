@@ -120,7 +120,11 @@ test('pages slide forward and back', async ({ page }) => {
 test('the flood page moves with the readings but never flashes', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('vrass_flood_tour_seen', '1'))
   await page.goto('/flood')
-  await page.getByRole('button', { name: /Mulai skenario ini/ }).click()
+  const start = page.getByRole('button', { name: /Mulai skenario ini/ })
+  await expect
+    .poll(() => start.evaluate((button) => Object.keys(button).some((key) => key.startsWith('__react'))))
+    .toBe(true)
+  await start.click()
 
   await expect(page.getByTestId('latest-downstream')).toHaveCount(1)
   // Let a few readings arrive.

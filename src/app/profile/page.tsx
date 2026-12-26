@@ -27,6 +27,8 @@ export default function ProfilePage() {
         const { data: { user } } = await supabase.auth.getUser()
         const [all, unlocked] = await Promise.all([getAllAchievements(), getUserAchievements()])
         if (cancelled) return
+        // Loading errors come back as an empty list, and the catalog is never empty.
+        if (all.length === 0) throw new Error('No achievements were returned')
         if (user) {
           const profile = await supabase.from('profiles').select('username').eq('id', user.id).maybeSingle()
           if (cancelled) return
@@ -69,7 +71,7 @@ export default function ProfilePage() {
 
         {/* Back */}
         <div className="mb-5">
-          <SoundLink href="/" className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--accent-green)] transition-colors">
+          <SoundLink href="/" className="min-h-11 inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--accent-green)] transition-colors">
             {t('← Kembali ke Menu')}
           </SoundLink>
         </div>
