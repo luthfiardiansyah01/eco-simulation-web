@@ -118,6 +118,13 @@ Follow [`supabase/README.md`](./supabase/README.md) for the full setup. At a min
 
 Email confirmation and password recovery require working email delivery. Configure **custom SMTP** in Supabase before editing the templates; the default template cannot be customized until SMTP is set up. The required **Confirm signup** and **Reset Password** templates are documented in [`supabase/README.md`](./supabase/README.md).
 
+## Feedback from testers
+
+After the first mission won on a device, a short form opens as a popup, four seconds after
+the result. It is also at `/feedback`, linked from the home page and the result screens.
+It asks who is answering, whether the app was easy and fun, and for an optional comment.
+No name or account is stored; only the project owner can read it (`supabase/README.md`).
+
 ## Sound effects and ambience
 
 The app uses a small Web Audio synth instead of bundled audio files. UI clicks, navigation, mission actions, errors, objective feedback, mission completion, and achievements are generated at runtime, so they add no audio cache weight. Gameplay also gets a procedural nature ambience: a soft pad, river, wind, and occasional bird calls.
@@ -179,7 +186,7 @@ Accounts get a random pseudonym, never a name taken from the email address. Sign
 
 The ranking is computed by the `get_leaderboard(p_limit)` RPC in `supabase/migrations/20261022000000_leaderboard.sql`. The function uses `security definer` and only returns a username plus aggregate counts. Direct writes to `user_progress` and `mission_results` are revoked; progress is written only by server-side database functions. The global public ranking is closed to protect students: `/leaderboard` shows a notice, and client access to the RPC is revoked by `supabase/migrations/20261223000000_child_privacy.sql`. The board component is kept in `src/components/leaderboard/` for a class ranking.
 
-The app never sends final numbers. It sends the player's plan, and `submit_stage_b` (level 1) or `submit_stage_l2` (level 2) replays it by the same rules and decides whether the mission was won. Research points come from the server-side `mission_catalog`, and first-time completions have a 30-second cooldown. Won, lost, and abandoned games of signed-in users are recorded as attempts. `submit_attempt` and `complete_mission` remain for older app versions.
+The app never sends final numbers. It sends the player's plan, and `submit_stage_b` (level 1) or `submit_stage_l2` (level 2) replays it by the same rules and decides whether the mission was won. Research points come from the server-side `mission_catalog`, and first-time completions have a 30-second cooldown. Won, lost, and abandoned games of signed-in users are recorded as attempts. `submit_attempt` and `complete_mission`, used by older app versions, are closed to clients.
 
 ## Available scripts
 

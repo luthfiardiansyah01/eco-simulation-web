@@ -1,6 +1,6 @@
 # Development roadmap
 
-> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given.
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given. Done and next steps updated at `b212836`, 26 December 2026.
 
 Each item is its own branch and pull request. The owner merges.
 
@@ -35,13 +35,16 @@ Each item is its own branch and pull request. The owner merges.
 | Home page motion | Press, entrance and background motion on the home page | #40 |
 | Home page motion documentation | Docs describe it | #41 |
 | Phone check | The owner tried the app on a phone and reported no problem (25 December 2026; model not recorded) | — |
+| Tester feedback | Form, table and popup after a first win | #43, #44 |
+| Security audit | Open redirect and other fixes; hardening migration | #45 |
+| QA pass | 404 page, profile error, tap sizes | #46 |
 
 ## Next
 
 | Step | Content | Done when | Needs |
 |---|---|---|---|
-| **Now: trial with students** | 3 to 5 students play both missions without help; note where they stop and whether they can explain why | Coins and wording adjusted from what was seen | Students |
-| **Confirm the database** | Run the check query; appoint one test teacher | The query in [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) returns true for all | Supabase access |
+| **First: migrate the live database** | Apply all migrations to the live project; appoint one test teacher; set `SUPABASE_SERVICE_ROLE_KEY` in Vercel | The check in [`supabase/README.md`](../supabase/README.md#check-what-a-project-has) answers `all present`, and a test win is saved | Supabase and Vercel access |
+| **Then: trial with students** | 3 to 5 students play both missions without help; note where they stop and whether they can explain why | Coins and wording adjusted from what was seen | Students |
 | **Teacher review of lessons** | Check `src/data/lessons.ts` and the clues and explanations in both games, including whether one round may stand for a season | A science teacher has approved them | A teacher |
 | **Try on a real phone** | Play both missions on a low-end Android phone | No unreadable text or hidden control | Test device |
 

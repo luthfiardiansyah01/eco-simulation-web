@@ -10,7 +10,7 @@
 
 | ID | Finding | Evidence | Suggested action |
 |---|---|---|---|
-| H2 | **The production database state is not verified.** The owner reports applying the game migrations up to `20270102000000`; nothing in the repository confirms it, or that `20261223000000` (which removes real names) ran | No record in the repository | Run the check query in [DATABASE_DESIGN.md](DATABASE_DESIGN.md#migrations) |
+| H2 | **The live database is behind the app.** On 26 December 2026 the check run by the owner showed the live project `kmunjsuyfjdxyuxghgrt` holding nothing after `20261023000000`: saving wins, classes, student accounts, quizzes and feedback cannot work there until the later migrations are applied. Earlier reports that the migrations had run did not match it | Check query run by the owner | Apply all migrations, then run the check in [`supabase/README.md`](../supabase/README.md#check-what-a-project-has) |
 | H3 | **Learning content is a draft.** Objectives, quizzes, reflections, clues and cause-and-effect sentences have had no teacher review, and no students have tried the two-round games | `src/data/lessons.ts`, `src/lib/gameplay/stage-b.ts`, `stage-l2.ts`, the two game screens | Teacher review and a trial with 3 to 5 students |
 | H4 | **Child consent is not enforced for email sign-up.** School-issued accounts exist, but anyone can still register with an email and password | `LoginForm.tsx`, `src/app/privacy/page.tsx` | Decide whether email sign-up stays open to students; legal review |
 | H5 | **The winning paths are narrow.** Computed over every plan: level 1 wins are 11 of 306 (easy), 3 of 236 (normal), 2 of 191 (hard); level 2 15 of 1152, 11 of 1124, 3 of 893. Students may give up | `src/lib/gameplay/stage-b.ts`, `stage-l2.ts` | Watch a trial; add coins if needed (needs a migration) |
@@ -117,3 +117,9 @@ select proname, has_function_privilege('authenticated', oid, 'execute')
 from pg_proc where pronamespace = 'public'::regnamespace
   and proname in ('submit_attempt', 'complete_mission');
 ```
+
+## QA pass, 26 December 2026
+
+Every page was opened at 360 px in Indonesian with the dark theme and in English with the light theme, on a production build with a mocked Supabase. No page overflowed, and no control lacked a name. Fixed in #46: the default English 404 page, a profile that stayed silent when achievements failed to load, controls of 16 to 23 px, and two tests that tapped before the page was ready.
+
+Not checked: signed-in teacher and student flows against the live project, an Android device or APK, load from many users, and the lesson content. Left as is: most pages share one tab title, and breadcrumb links are small.

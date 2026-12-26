@@ -1,6 +1,6 @@
 # Current architecture
 
-> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md).
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md). Feedback, security and test figures updated at `b212836`, 26 December 2026.
 
 ## System view
 
@@ -125,7 +125,7 @@ sequenceDiagram
 - Completed, failed and abandoned runs of signed-in users are stored. Guests are not recorded.
 - The app then calls `claim_achievements`, which grants achievements from server data (`src/lib/supabase/achievements.ts`).
 - A win records trees planted (50 for level 1, 100 for level 2) for the tree achievements.
-- `submit_attempt` and `replay_mission` still accept runs from older app versions.
+- `submit_attempt` is closed to clients; `replay_mission` stays for its tests.
 
 ## Home page and guides
 
@@ -161,4 +161,10 @@ sequenceDiagram
 | Database rules on an embedded Postgres | `src/test/rls.test.ts`, `src/test/attempts.test.ts`, `src/test/migrations.test.ts` |
 | End to end, with a mocked Supabase | `e2e/` |
 
-At `59b9615`, 326 unit tests and 72 end-to-end tests passed before merge, and the GitHub workflow succeeded on `main`. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
+At `b212836`, 338 unit tests and 78 end-to-end tests passed (the end-to-end suite twice in a row), and the GitHub workflow succeeded on `main`. The tests use an embedded Postgres and a mocked Supabase, so they cannot tell whether the live database is migrated. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
+
+## Feedback, security headers and errors
+
+- **Feedback:** `/feedback` and a popup after the first win on a device (`src/components/feedback/`, `src/lib/feedback-asked.ts`). The popup waits four seconds, and does not open offline or while a win is unsaved. It calls `submit_feedback`.
+- **Response headers** (`next.config.ts`): no framing, no content type sniffing, a referrer policy and no camera, microphone or location. There is no `script-src` policy yet.
+- **Wrong address:** `src/app/not-found.tsx`, in the chosen language, with a link home.
