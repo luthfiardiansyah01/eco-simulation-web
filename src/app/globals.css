@@ -622,3 +622,12 @@ a {
 .driver-popover.vrass-tour .driver-popover-arrow-side-right { border-right-color: var(--bg-card); }
 .driver-popover.vrass-tour .driver-popover-arrow-side-top { border-top-color: var(--bg-card); }
 .driver-popover.vrass-tour .driver-popover-arrow-side-bottom { border-bottom-color: var(--bg-card); }
+
+/* Buttons shaped as small labels, and the shared buttons, stay easy to tap. */
+@layer components {
+  button.badge,
+  button.eco-btn-primary,
+  button.eco-btn-secondary {
+    min-height: 2.75rem;
+  }
+}

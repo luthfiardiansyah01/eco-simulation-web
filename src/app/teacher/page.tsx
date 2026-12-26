@@ -22,7 +22,7 @@ export default async function TeacherPage() {
       <div className="mx-auto max-w-2xl">
         <SoundLink
           href="/"
-          className="mb-5 inline-flex print:hidden items-center gap-2 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent-green)]"
+          className="min-h-11 mb-5 inline-flex print:hidden items-center gap-2 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent-green)]"
         >
           {t('← Kembali ke Menu')}
         </SoundLink>

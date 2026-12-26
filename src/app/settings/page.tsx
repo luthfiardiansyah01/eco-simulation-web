@@ -138,7 +138,7 @@ export default function SettingsPage() {
       <div className="max-w-2xl mx-auto relative z-10">
         <SoundLink
           href="/"
-          className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--accent-green)] transition-colors mb-5"
+          className="min-h-11 inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--accent-green)] transition-colors mb-5"
         >
           {copy.back}
         </SoundLink>

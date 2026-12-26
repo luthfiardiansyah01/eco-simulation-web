@@ -195,7 +195,7 @@ export default function LoginForm({
         </div>
 
         <div className="text-center mt-4">
-          <Link href="/" className="text-xs text-[var(--text-muted)] hover:text-foreground transition-colors" onClick={() => play('click')}>
+          <Link href="/" className="min-h-11 inline-flex items-center text-xs text-[var(--text-muted)] hover:text-foreground transition-colors" onClick={() => play('click')}>
             {t('← Kembali sebagai tamu')}
           </Link>
         </div>

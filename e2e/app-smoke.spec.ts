@@ -86,13 +86,13 @@ test('unknown routes and unknown missions return 404', async ({ page }) => {
   // Dynamic app-router notFound() responses are streamed after the shell in
   // dev, so their HTTP status can be 200 even though the 404 UI is rendered.
   await gotoApp(page, '/mission/not-a-region')
-  await expect(page.getByRole('heading', { name: '404' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeVisible()
 
   await gotoApp(page, '/briefing/west-java/999')
-  await expect(page.getByRole('heading', { name: '404' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeVisible()
 
   await gotoApp(page, '/play/west-java/999')
-  await expect(page.getByRole('heading', { name: '404' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeVisible()
 })
 
 test('unavailable mission placeholders return to the mission list instead of a 404', async ({
