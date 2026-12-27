@@ -1,6 +1,6 @@
 # Development roadmap
 
-> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given. Done and next steps updated at `b212836`, 26 December 2026. Live database status updated at `5b0fb06`, 27 December 2026. Front pages and flood region updated at `2d1b6db`, 27 December 2026.
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given. Done and next steps updated at `b212836`, 26 December 2026. Live database status updated at `5b0fb06`, 27 December 2026. Front pages and flood region updated at `2d1b6db`, and the flood data next step at `7268214`, 27 December 2026.
 
 Each item is its own branch and pull request. The owner merges.
 
@@ -42,14 +42,14 @@ Each item is its own branch and pull request. The owner merges.
 | Label contrast | "DATA SIMULASI" readable in the light theme | #48 |
 | Live database | Migrations applied and checked; the owner reports trying the teacher, student, mission and feedback flows (27 December 2026) | — |
 | Front pages | Email sign-up link, river illustration, role characters | #50–#52 |
-| Flood region | Moved to the Citarum in Greater Bandung | — |
+| Flood region | Moved to the Citarum in Greater Bandung | #53 |
 
 ## Next
 
 | Step | Content | Done when | Needs |
 |---|---|---|---|
 | **First: protect the data** | Delete the test accounts; export the database and try a restore; turn on two-step sign-in; protect `main` | A restore has worked once | Supabase, Vercel and GitHub access |
-| **Official flood data** | Ask BBWS Citarum for permission and a feed; replace the demo thresholds and travel times with theirs | A test feed shows in official-data mode | BBWS Citarum |
+| **Official flood data** | Ask BBWS Citarum for permission and a feed; replace the demo thresholds and travel times with theirs. A request letter is drafted; it is not recorded as sent | A test feed shows in official-data mode | BBWS Citarum |
 | **Then: trial with students** | 3 to 5 students play both missions without help; note where they stop and whether they can explain why | Coins and wording adjusted from what was seen | Students |
 | **Teacher review of lessons** | Check `src/data/lessons.ts` and the clues and explanations in both games, including whether one round may stand for a season | A science teacher has approved them | A teacher |
 | **Try on a real phone** | Play both missions on a low-end Android phone | No unreadable text or hidden control | Test device |
