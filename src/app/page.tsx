@@ -5,6 +5,7 @@ import SoundLink from '@/components/audio/SoundLink'
 import { useSound } from '@/components/audio/SoundProvider'
 import { useHomeUser } from '@/components/home/use-home-state'
 import { useOnline } from '@/components/home/use-online'
+import RoleCharacter from '@/components/ui/RoleCharacter'
 import RiverScene from '@/components/ui/RiverScene'
 import AuthButton from '@/components/layout/AuthButton'
 import { useI18n } from '@/components/settings/PreferencesProvider'
@@ -17,9 +18,9 @@ import { pressEffect } from '@/lib/press-effect'
 const FIRST_MISSION = '/briefing/west-java/1'
 
 const ROLES = [
-  { title: 'Siswa', hint: 'Pakai kode kelas', emoji: '🎒', href: '/student-login' },
-  { title: 'Guru', hint: 'Masuk akun guru', emoji: '🍎', href: '/login' },
-  { title: 'Warga', hint: 'Tanpa daftar', emoji: '🏘️', href: '/flood' },
+  { title: 'Siswa', hint: 'Pakai kode kelas', character: 'student', href: '/student-login' },
+  { title: 'Guru', hint: 'Masuk akun guru', character: 'teacher', href: '/login' },
+  { title: 'Warga', hint: 'Tanpa daftar', character: 'resident', href: '/flood' },
 ] as const
 
 const card =
@@ -128,9 +129,7 @@ export default function Home() {
                   href={role.href}
                   className={`${card} flex min-h-20 min-w-0 flex-col items-center justify-center p-2 text-center`}
                 >
-                  <span aria-hidden="true" className="press-icon text-2xl">
-                    {role.emoji}
-                  </span>
+                  <RoleCharacter role={role.character} className="press-icon mb-1 h-14 w-14" />
                   <span className="text-sm font-bold">{t(role.title)}</span>
                   <span className="text-xs text-[var(--text-muted)]">{t(role.hint)}</span>
                 </SoundLink>
