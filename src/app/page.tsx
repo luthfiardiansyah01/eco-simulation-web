@@ -5,6 +5,7 @@ import SoundLink from '@/components/audio/SoundLink'
 import { useSound } from '@/components/audio/SoundProvider'
 import { useHomeUser } from '@/components/home/use-home-state'
 import { useOnline } from '@/components/home/use-online'
+import RiverScene from '@/components/ui/RiverScene'
 import AuthButton from '@/components/layout/AuthButton'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 import { useGuidedTour } from '@/components/ui/use-guided-tour'
@@ -59,6 +60,7 @@ export default function Home() {
 
       <div className="rise-in relative z-10 w-full max-w-md space-y-4">
         <header className="space-y-2 text-center">
+          <RiverScene className="h-32" />
           <h1 className="shimmer-text text-3xl font-bold tracking-wide">
             <span aria-hidden="true">🌿 </span>
             VRASS
