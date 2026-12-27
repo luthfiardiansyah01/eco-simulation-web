@@ -1,6 +1,6 @@
 # MVP scope
 
-> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Acceptance criteria are **Proposed** and need agreement.
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Acceptance criteria are **Proposed** and need agreement. Live database status updated at `5b0fb06`, 27 December 2026.
 
 **Goal:** a teacher can run a class session in which students aged 11–16 learn about a river ecosystem through a mission, show what they understood, and the teacher can see the result.
 
@@ -41,7 +41,7 @@ The **flood simulation** already exists and is educational, labelled "DATA SIMUL
 
 ## Release conditions
 
-- Database migrations applied and checked on the real project.
+- Database migrations applied and checked on the real project (done 27 December 2026; repeat after each new migration).
 - Automated checks pass.
 - Tested on at least one low-end Android phone and a weak network.
 - Learning content reviewed by a teacher.

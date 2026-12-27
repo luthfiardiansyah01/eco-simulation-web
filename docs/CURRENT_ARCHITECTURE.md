@@ -1,6 +1,6 @@
 # Current architecture
 
-> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md). Feedback, security and test figures updated at `b212836`, 26 December 2026.
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md). Feedback, security and test figures updated at `b212836`, 26 December 2026. Live database status updated at `5b0fb06`, 27 December 2026.
 
 ## System view
 
@@ -161,7 +161,7 @@ sequenceDiagram
 | Database rules on an embedded Postgres | `src/test/rls.test.ts`, `src/test/attempts.test.ts`, `src/test/migrations.test.ts` |
 | End to end, with a mocked Supabase | `e2e/` |
 
-At `b212836`, 338 unit tests and 78 end-to-end tests passed (the end-to-end suite twice in a row), and the GitHub workflow succeeded on `main`. The tests use an embedded Postgres and a mocked Supabase, so they cannot tell whether the live database is migrated. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
+At `5b0fb06`, 338 unit tests and 84 end-to-end tests passed, and the GitHub workflow succeeded on `main`. The tests use an embedded Postgres and a mocked Supabase, so they cannot tell whether the live database is migrated. `.github/workflows/e2e.yml` runs tests, type check, lint, build and end-to-end tests. Hosting is designed for Vercel (`README.md`); database migrations are applied by hand.
 
 ## Feedback, security headers and errors
 
