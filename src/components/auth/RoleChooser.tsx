@@ -1,11 +1,12 @@
 'use client'
 
+import RoleCharacter from '@/components/ui/RoleCharacter'
 import SoundLink from '@/components/audio/SoundLink'
 import { useI18n } from '@/components/settings/PreferencesProvider'
 
 const ROLES = [
-  { id: 'student', href: '/student-login', emoji: '🎒', title: 'Saya siswa', hint: 'Kode kelas dan PIN' },
-  { id: 'teacher', href: '/login', emoji: '🍎', title: 'Saya guru', hint: 'atau punya akun email' },
+  { id: 'student', href: '/student-login', title: 'Saya siswa', hint: 'Kode kelas dan PIN' },
+  { id: 'teacher', href: '/login', title: 'Saya guru', hint: 'atau punya akun email' },
 ] as const
 
 /** Shown on both sign-in pages, so nobody has to guess which form is theirs. */
@@ -25,7 +26,7 @@ export default function RoleChooser({ current }: { current: 'student' | 'teacher
               : 'border-[var(--border-card)] bg-[var(--surface-muted)]'
           }`}
         >
-          <span aria-hidden="true" className="text-2xl">{role.emoji}</span>
+          <RoleCharacter role={role.id} className="mb-1 h-14 w-14" />
           <span className="text-sm font-bold text-foreground">{t(role.title)}</span>
           <span className="text-xs text-[var(--text-muted)]">{t(role.hint)}</span>
         </SoundLink>

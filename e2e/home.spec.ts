@@ -19,6 +19,9 @@ test('the two main choices and the roles are visible without signing up', async 
   await expect(page.getByRole('link', { name: /Pantau Banjir/ })).toBeInViewport({ ratio: 1 })
   const roles = page.getByRole('navigation', { name: 'Siapa kamu?' }).getByRole('link')
   await expect(roles).toHaveCount(3)
+  for (const role of ['student', 'teacher', 'resident']) {
+    await expect(page.locator(`[data-character="${role}"]`)).toBeVisible()
+  }
   await expect(page.getByTestId('connection')).toContainText('Online')
   await expect(page.getByRole('link', { name: /Mode Petualangan/ })).toBeHidden()
 })
