@@ -238,3 +238,12 @@ test('the guide shows on the first visit, can be skipped and replayed', { tag: '
   await guide.getByRole('button', { name: 'Lewati panduan' }).click()
   await expect(guide).toHaveCount(0)
 })
+
+test('lists who looks after the Cikapundung, as information only', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/flood')
+  await page.getByText('Pihak terkait Sungai Cikapundung (Dago)').click()
+  await expect(page.getByText('mereka bukan mitra VRASS')).toBeVisible()
+  await expect(page.getByText('Komunitas Cika-Cika', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})

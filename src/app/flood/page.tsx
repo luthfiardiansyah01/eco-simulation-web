@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import FloodMonitor from '@/components/flood/FloodMonitor'
+import Stakeholders from '@/components/flood/Stakeholders'
 import { BackLink, Breadcrumbs } from '@/components/layout/Navigation'
 import { getTranslator } from '@/lib/i18n-server'
 
@@ -43,6 +44,7 @@ export default async function FloodPage() {
         </div>
 
         <FloodMonitor />
+        <Stakeholders />
       </div>
     </main>
   )
