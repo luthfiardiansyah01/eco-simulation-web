@@ -1019,6 +1019,21 @@ const EN: Record<string, string> = {
   '1. Selidiki lokasi di peta.': '1. Investigate places on the map.',
   '2. Pilih tindakan. Dananya terbatas.': '2. Choose actions. Your funds are limited.',
   '3. Lihat akibatnya, lalu perbaiki rencanamu.': '3. See what happens, then improve your plan.',
+  'BPBD Kota Bandung': 'Bandung City Disaster Management Agency (BPBD)',
+  'Pihak terkait Sungai Cikapundung (Dago)': 'Who looks after the Cikapundung River (Dago)',
+  'Cikapundung mengalir melewati Dago lalu bermuara ke Citarum. Daftar ini untuk informasi saja: mereka bukan mitra VRASS.': 'The Cikapundung flows through Dago and into the Citarum. This list is information only: none of them are VRASS partners.',
+  'Balai pemerintah pusat yang mengelola sungai dan memantau tinggi air, termasuk pos di Teras Cikapundung.': 'Central government river office that manages the river and monitors water levels, including a post at Teras Cikapundung.',
+  'Satuan tugas yang membersihkan dan memulihkan sungai di daerah aliran Citarum.': 'Task force that cleans and restores rivers in the Citarum basin.',
+  "Badan penanggulangan bencana kota.": "The city's disaster management agency.",
+  'Pengelola kawasan hutan di Dago, bagian hulu aliran.': 'Manages the forest park in Dago, upstream on the river.',
+  'Kelurahan Dago, Kecamatan Coblong': 'Dago Urban Village, Coblong District',
+  'Pemerintah setempat bagi warga di bantaran sungai.': 'Local government for riverside residents.',
+  'Komunitas Cika-Cika': 'Cika-Cika community',
+  'Komunitas warga Dago yang menjaga bantaran dan mengajak sekolah belajar di sungai.': 'Dago residents who look after the riverbank and bring schools to learn at the river.',
+  'Bugasil (Ibu-ibu Gang Siliwangi)': 'Bugasil (women of Gang Siliwangi)',
+  'Kelompok warga yang rutin membersihkan sungai.': 'A residents’ group that cleans the river regularly.',
+  'Sekolah, siswa, dan warga bantaran': 'Schools, students and riverside residents',
+  'Mengamati sungai, tidak membuang sampah, dan mengikuti peringatan resmi.': 'Watch the river, do not litter, and follow official warnings.',
 }
 
 export function translate(
