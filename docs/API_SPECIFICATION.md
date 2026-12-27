@@ -1,6 +1,6 @@
 # API specification
 
-> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. There is no versioned public API. The application uses two route handlers, two auth redirect routes, Supabase Auth, direct table reads and database functions. Feedback and closed functions updated at `b212836`, 26 December 2026.
+> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. There is no versioned public API. The application uses two route handlers, two auth redirect routes, Supabase Auth, direct table reads and database functions. Feedback and closed functions updated at `b212836`, 26 December 2026. Flood post names updated at `7268214`, 27 December 2026.
 
 # HTTP routes
 
@@ -15,7 +15,7 @@ Relays official water levels. Source: `src/app/api/flood/live/route.ts`. No auth
 | Provider answer unreadable | 502 | `{ "configured": true, "error": "format" }` |
 | Success | 200 | `{ "configured": true, "updatedAt": <ms>, "posts": { "upstream", "midstream", "downstream" } }` |
 
-A post is `null` or `{ waterLevelCm, rainfallMmH, raining, status }`, with `status` one of `normal`, `waspada`, `siaga`, `awas`. Success is cached for 60 s. `FLOOD_LIVE_TOKEN`, if set, is sent to the provider as a bearer token. The expected provider format is documented in `src/lib/flood/live/payload.ts`; **no real provider is connected.**
+A post is `null` or `{ waterLevelCm, rainfallMmH, raining, status }`, with `status` one of `normal`, `waspada`, `siaga`, `awas`. Success is cached for 60 s. `FLOOD_LIVE_TOKEN`, if set, is sent to the provider as a bearer token. The expected provider format is documented in `src/lib/flood/live/payload.ts`; **no real provider is connected.** In the provider format the posts are `majalaya` (upstream), `sapan` (midstream) and `dayeuhkolot` (downstream), on the Citarum in Greater Bandung.
 
 ## GET `/api/flood/rain`
 

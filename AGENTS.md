@@ -36,4 +36,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ### Status
 - Prototipe: simulasi + mode data resmi (belum terhubung, butuh `FLOOD_LIVE_URL`) + panel hujan WeatherAPI.
-- Belum ada: data tinggi muka air nyata, validasi ambang dan jeda, notifikasi push, uji pengguna, simulasi evakuasi, uji Android.
+- Wilayah Pantau Banjir: Bandung Raya (Citarum: Majalaya, Sapan, Dayeuhkolot). Ambang dan jeda masih angka demo.
+- Belum ada: data tinggi muka air nyata, validasi ambang dan jeda, notifikasi push, uji pengguna, simulasi evakuasi, uji APK menyeluruh (pemilik baru mencoba di satu ponsel).
