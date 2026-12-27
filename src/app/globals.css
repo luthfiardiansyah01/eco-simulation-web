@@ -459,7 +459,7 @@ html[data-motion='reduce']::view-transition-new(*) {
 
 [data-theme='light'] .badge-green  { background: rgba(22, 163, 74, 0.12); color: #15803d; border-color: rgba(22, 163, 74, 0.3); }
 [data-theme='light'] .badge-teal   { background: rgba(13, 148, 136, 0.12); color: #0f766e; border-color: rgba(13, 148, 136, 0.3); }
-[data-theme='light'] .badge-amber  { background: rgba(180, 83, 9, 0.1); color: #b45309; border-color: rgba(180, 83, 9, 0.3); }
+[data-theme='light'] .badge-amber  { background: rgba(180, 83, 9, 0.1); color: #92400e; border-color: rgba(180, 83, 9, 0.3); }
 [data-theme='light'] .badge-red    { background: rgba(185, 28, 28, 0.1); color: #b91c1c; border-color: rgba(185, 28, 28, 0.3); }
 
 .locked-overlay {

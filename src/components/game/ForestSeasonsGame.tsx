@@ -280,7 +280,7 @@ export default function ForestSeasonsGame({
             <BackLink href={exitHref} label={t('Kembali ke Pengantar')} onNavigate={exit.onNavigate(exitHref)} />
             <SoundToggle floating={false} />
           </div>
-          <p className="inline-block rounded-full border border-amber-400/60 px-3 py-1 text-xs font-bold text-amber-400">
+          <p className="badge badge-amber text-xs font-bold">
             {t('DATA SIMULASI')}
           </p>
           <h1 className="text-2xl font-bold text-foreground">{title}</h1>
