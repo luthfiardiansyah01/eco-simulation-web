@@ -11,16 +11,19 @@ import RoleChooser from '@/components/auth/RoleChooser'
 export default function LoginForm({
   initialError = '',
   initialMessage = '',
+  initialSignUp = false,
 }: {
   initialError?: string
   initialMessage?: string
+  /** Opened from "sign up" on the home page: anyone, not only a teacher. */
+  initialSignUp?: boolean
 }) {
   const router = useRouter()
   const { play } = useSound()
   const { t } = useI18n()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [isSignUp, setIsSignUp] = useState(false)
+  const [isSignUp, setIsSignUp] = useState(initialSignUp)
   const [error, setError] = useState(initialError)
   const [message, setMessage] = useState(initialMessage)
   const [loading, setLoading] = useState(false)
@@ -110,7 +113,7 @@ export default function LoginForm({
           </p>
         </div>
 
-        <RoleChooser current="teacher" />
+        {!initialSignUp && <RoleChooser current="teacher" />}
 
         {/* Card */}
         <div className="eco-card p-6">

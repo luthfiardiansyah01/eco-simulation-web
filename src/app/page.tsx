@@ -137,6 +137,17 @@ export default function Home() {
           </nav>
         )}
 
+        {!signedIn && (
+          <div className="space-y-1 text-center">
+            <SoundLink href="/login?signup=1" data-press className={`${small} w-full`}>
+              {t('📧 Daftar pakai email untuk menyimpan progres')}
+            </SoundLink>
+            <p className="text-xs text-[var(--text-muted)]">
+              {t('Di bawah 18 tahun? Minta izin orang tua atau guru dulu.')}
+            </p>
+          </div>
+        )}
+
         <div className="space-y-2">
           <button
             type="button"
