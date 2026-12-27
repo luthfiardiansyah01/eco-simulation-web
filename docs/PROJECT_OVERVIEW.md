@@ -56,7 +56,7 @@ Roles are defined in `supabase/migrations/20261224000000_roles_classes.sql`.
 | Motion | **Implemented** | Home page buttons, page transitions, game effects, quiz, profile and flood monitor, with a setting to turn them off; the owner checked it on a phone on 25 December 2026 and reported no problem |
 | Tester feedback | **Partial** | Built (#43, #44); the owner sent a message on the live site |
 | Security | **Partial** | Audit of 26 December 2026 and its fixes (#45); open items in [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md) |
-| Flood monitor region | **Partial** | Greater Bandung: Majalaya, Sapan and Dayeuhkolot on the Citarum. Demo thresholds; no official data |
+| Flood monitor region | **Partial** | Greater Bandung: Majalaya, Sapan and Dayeuhkolot on the Citarum. Demo thresholds; no official data. An unconfirmed list of Cikapundung stakeholders is shown as information |
 | Languages | **Implemented** | Indonesian (default) and English (`src/lib/i18n.ts`) |
 | Installable app | **Partial** | PWA, plus an Android shell that loads the deployed website |
 

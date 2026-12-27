@@ -1,6 +1,6 @@
 # Development roadmap
 
-> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given. Done and next steps updated at `b212836`, 26 December 2026. Live database status updated at `5b0fb06`, 27 December 2026. Front pages and flood region updated at `2d1b6db`, and the flood data next step at `7268214`, 27 December 2026.
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. No dates or estimates are given. Done and next steps updated at `b212836`, 26 December 2026. Live database status updated at `5b0fb06`, 27 December 2026. Front pages and flood region updated at `2d1b6db`, and the flood data next step at `7268214`, and the stakeholder list and region cards at `c60f7e2`, 27 December 2026.
 
 Each item is its own branch and pull request. The owner merges.
 
@@ -43,6 +43,8 @@ Each item is its own branch and pull request. The owner merges.
 | Live database | Migrations applied and checked; the owner reports trying the teacher, student, mission and feedback flows (27 December 2026) | — |
 | Front pages | Email sign-up link, river illustration, role characters | #50–#52 |
 | Flood region | Moved to the Citarum in Greater Bandung | #53 |
+| Cikapundung stakeholders | Information list for Dago on `/flood` | #55 |
+| Region cards | Whole artwork shown; labels below the picture | #56 |
 
 ## Next
 

@@ -91,6 +91,10 @@ times are demo numbers, not measurements or official values. Official-data mode 
 connected: it needs permission from BBWS Citarum and `FLOOD_LIVE_URL`. The rain panel
 uses WeatherAPI at approximate coordinates for the three posts.
 
+A collapsed list at the bottom of the page names the public bodies and community groups
+around the Cikapundung in Dago, which flows into the Citarum. They are not partners of
+VRASS; the entries come from public web sources and have not been confirmed.
+
 ## Motion
 
 | Where | What moves |

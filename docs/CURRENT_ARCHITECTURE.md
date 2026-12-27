@@ -174,5 +174,6 @@ At `5b0fb06`, 338 unit tests and 84 end-to-end tests passed, and the GitHub work
 - **Region:** Greater Bandung. The posts are Majalaya, Sapan and Dayeuhkolot on the Citarum (`src/lib/flood/config.ts`, `live/payload.ts`, `rain/weather.ts`). A provider payload identifies them as `majalaya`, `sapan` and `dayeuhkolot`. Thresholds and travel times are demo values, not checked against this river, and the coordinates are approximate.
 - **Cikapundung stakeholders:** `src/components/flood/Stakeholders.tsx` lists public bodies and community groups around Dago on `/flood`, marked as not being partners. The entries come from public web sources and have not been confirmed with the groups.
 - **Front pages:** guests get a link to email sign-up (`/login?signup=1`); `src/components/ui/RiverScene.tsx` and `RoleCharacter.tsx` draw the illustration and the role characters.
+- **Region cards:** `/region` shows each picture at its own 3:2 shape, with the region, locked, current and completed labels below it.
 
-At `2d1b6db`, 338 unit tests and 85 end-to-end tests passed.
+At `c60f7e2`, the GitHub workflow succeeded on `main`. The branch for #56 passed 338 unit tests and 85 end-to-end tests.
