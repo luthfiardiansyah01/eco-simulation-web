@@ -89,9 +89,7 @@ export default async function RegionPage() {
             return (
               <div key={region.id} className="relative">
                 <div
-                  className={`eco-card card-lift flex h-full flex-col overflow-hidden ${
-                    isLocked ? 'opacity-70' : ''
-                  }`}
+                  className="eco-card card-lift flex h-full flex-col overflow-hidden"
                   style={
                     isCurrent && !isLocked
                       ? { borderColor: 'var(--accent-teal)', boxShadow: 'var(--glow-teal)' }
@@ -103,7 +101,8 @@ export default async function RegionPage() {
                   )}
 
                   {/* Image */}
-                  <div className="group relative h-44 overflow-hidden rounded-t-2xl">
+                  {/* Same shape as the artwork (3:2), so no title or landmark is cut off. */}
+                  <div className="group relative aspect-[3/2] overflow-hidden rounded-t-2xl">
                     <Image
                       src={region.image}
                       alt={`${region.name} — ${region.location}`}
@@ -114,46 +113,26 @@ export default async function RegionPage() {
                       sizes="(max-width: 768px) 100vw, 33vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    {/* Gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0d1f1a]/85 via-[#0d1f1a]/10 to-transparent" />
-
-                    {/* Region number badge */}
-                    <div className="absolute left-3 top-3">
-                      <span className="badge badge-teal chip-on-image">
-                        {t('Wilayah {number}', { number: idx + 1 })}
-                      </span>
-                    </div>
-
-                    {/* Current region reminder, placed on the dark gradient so
-                        it stays readable over the artwork title. */}
-                    {isCurrent && !isLocked && (
-                      <div className="absolute bottom-3 left-3">
-                        <span className="badge badge-amber chip-on-image">{t('★ Lanjut di sini')}</span>
-                      </div>
-                    )}
-
-                    {/* Lock overlay — no blur so the artwork stays readable */}
-                    {isLocked && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-[var(--locked-overlay)]">
-                        <div className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)]/95 px-3 py-2 text-center">
-                          <div className="mb-0.5 text-2xl" aria-hidden="true">🔒</div>
-                          <p className="text-[11px] font-medium text-[var(--text-secondary)]">
-                            {t('Segera hadir')}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Completion badge */}
-                    {region.completionPct === 100 && (
-                      <div className="absolute right-3 top-3">
-                        <span className="badge badge-amber chip-on-image">{t('✓ SELESAI')}</span>
-                      </div>
-                    )}
                   </div>
 
                   {/* Content */}
                   <div className="flex flex-1 flex-col p-4">
+                    {/* Labels sit under the artwork, so they cover none of its title or landmarks. */}
+                    <div className="mb-3 flex flex-wrap items-center gap-2">
+                      <span className="badge badge-teal">{t('Wilayah {number}', { number: idx + 1 })}</span>
+                      {isCurrent && !isLocked && (
+                        <span className="badge badge-amber">{t('★ Lanjut di sini')}</span>
+                      )}
+                      {region.completionPct === 100 && (
+                        <span className="badge badge-amber">{t('✓ SELESAI')}</span>
+                      )}
+                      {isLocked && (
+                        <span className="badge badge-gray">
+                          <span aria-hidden="true">🔒 </span>
+                          {t('Segera hadir')}
+                        </span>
+                      )}
+                    </div>
                     <div className="mb-1 flex items-center gap-2">
                       <span className="text-xl" aria-hidden="true">{emoji}</span>
                       <h2 className="text-base font-bold text-foreground">{region.name}</h2>
