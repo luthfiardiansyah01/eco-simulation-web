@@ -16,9 +16,9 @@ function provider(overrides: Record<string, unknown> = {}) {
   return {
     updatedAt: new Date(NOW).toISOString(),
     posts: [
-      { id: 'katulampa', waterLevelCm: 40, weather: 'G', status: 'Siaga 4' },
-      { id: 'depok', waterLevelCm: 220, rainfallMmH: 3.5, status: 'siaga3' },
-      { id: 'manggarai', waterLevelCm: 670, weather: 'M', status: 'siaga2' },
+      { id: 'majalaya', waterLevelCm: 40, weather: 'G', status: 'Siaga 4' },
+      { id: 'sapan', waterLevelCm: 220, rainfallMmH: 3.5, status: 'siaga3' },
+      { id: 'dayeuhkolot', waterLevelCm: 670, weather: 'M', status: 'siaga2' },
     ],
     ...overrides,
   }
@@ -54,9 +54,9 @@ describe('provider payload', () => {
     const payload = parseProviderPayload(
       provider({
         posts: [
-          { id: 'katulampa', waterLevelCm: 'x', status: 'siaga4' },
-          { id: 'depok', waterLevelCm: 100 },
-          { id: 'manggarai', waterLevelCm: 700, status: 'siaga1' },
+          { id: 'majalaya', waterLevelCm: 'x', status: 'siaga4' },
+          { id: 'sapan', waterLevelCm: 100 },
+          { id: 'dayeuhkolot', waterLevelCm: 700, status: 'siaga1' },
         ],
       })
     )!
@@ -113,9 +113,9 @@ describe('LiveSensorSource', () => {
       provider({
         updatedAt,
         posts: [
-          { id: 'katulampa', waterLevelCm: 40, weather: 'T', status: 'siaga4' },
-          { id: 'depok', waterLevelCm: 100, weather: 'T', status: 'siaga4' },
-          { id: 'manggarai', waterLevelCm: 600, weather: 'T', status: level },
+          { id: 'majalaya', waterLevelCm: 40, weather: 'T', status: 'siaga4' },
+          { id: 'sapan', waterLevelCm: 100, weather: 'T', status: 'siaga4' },
+          { id: 'dayeuhkolot', waterLevelCm: 600, weather: 'T', status: level },
         ],
       })
     )!,

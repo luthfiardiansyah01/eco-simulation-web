@@ -32,6 +32,9 @@ export default async function FloodPage() {
               <h1 className="mt-1 text-2xl font-bold text-foreground">
                 {t('Pantau Banjir Hulu-Hilir')}
               </h1>
+              <p className="text-sm font-semibold text-foreground">
+                {t('Sungai Citarum, Bandung Raya')}
+              </p>
               <p className="text-xs text-[var(--text-muted)]">
                 {t('Lihat bagaimana kenaikan air di hulu merambat ke hilir dan kapan sekolah serta komunitas perlu bersiap.')}
               </p>

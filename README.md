@@ -78,6 +78,19 @@ behaviour is in `src/components/ui/use-guided-tour.ts`. An element is pointed at
 through its `data-tour` attribute, and a step whose element is not on the page
 is left out.
 
+Guests also see "Daftar pakai email untuk menyimpan progres", which opens the sign-up form
+(`/login?signup=1`), with a note that under-18s need permission. The home and sign-in pages
+carry an original river illustration (`RiverScene`), and the role cards have drawn
+characters (`RoleCharacter`).
+
+## Flood monitor
+
+`/flood` follows the Citarum in Greater Bandung: Majalaya (upstream), Sapan (midstream)
+and Dayeuhkolot (downstream). Simulation mode is for learning; its thresholds and travel
+times are demo numbers, not measurements or official values. Official-data mode is not
+connected: it needs permission from BBWS Citarum and `FLOOD_LIVE_URL`. The rain panel
+uses WeatherAPI at approximate coordinates for the three posts.
+
 ## Motion
 
 | Where | What moves |

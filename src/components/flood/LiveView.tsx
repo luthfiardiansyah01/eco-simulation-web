@@ -59,10 +59,10 @@ export default function LiveView() {
         <span className="badge badge-teal">{t('DATA RESMI')}</span>
         <p className="text-xs text-[var(--text-muted)]">
           {status.updatedAt !== null
-            ? t('Sumber: Dinas SDA Prov. DKI Jakarta lewat BPBD DKI. Diperbarui {time} WIB.', {
+            ? t('Sumber: BBWS Citarum. Diperbarui {time} WIB.', {
                 time: formatWib(status.updatedAt),
               })
-            : t('Sumber: Dinas SDA Prov. DKI Jakarta lewat BPBD DKI.')}
+            : t('Sumber: BBWS Citarum.')}
         </p>
       </div>
 
@@ -85,7 +85,7 @@ export default function LiveView() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
-                {t('Status resmi Pintu Air Manggarai')}
+                {t('Status resmi Pos Dayeuhkolot')}
               </p>
               <p className="text-2xl font-extrabold" style={{ color }}>
                 {t(content.title)}
@@ -113,8 +113,8 @@ export default function LiveView() {
           </p>
           <p className="mt-2 text-sm text-foreground">
             {status.state === 'unconfigured'
-              ? t('Mode ini butuh API atau izin dari Dinas SDA DKI Jakarta. Sementara itu gunakan mode Simulasi.')
-              : t('Jangan anggap sungai aman karena data tidak tampil. Pantau bpbd.jakarta.go.id/waterlevel atau hubungi 112.')}
+              ? t('Mode ini butuh API atau izin dari BBWS Citarum. Sementara itu gunakan mode Simulasi.')
+              : t('Jangan anggap sungai aman karena data tidak tampil. Pantau ffws-bbwscitarum.id atau hubungi 112.')}
           </p>
         </section>
       )}

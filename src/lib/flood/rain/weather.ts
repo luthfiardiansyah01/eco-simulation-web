@@ -9,9 +9,9 @@ export const RAIN_LOCATIONS: Record<
   SensorNodeId,
   { label: string; lat: number; lon: number }
 > = {
-  upstream: { label: 'Bendung Katulampa', lat: -6.6337, lon: 106.8369 },
-  midstream: { label: 'Pos Depok', lat: -6.4025, lon: 106.7942 },
-  downstream: { label: 'Pintu Air Manggarai', lat: -6.2099, lon: 106.8503 },
+  upstream: { label: 'Pos Majalaya', lat: -7.05, lon: 107.755 },
+  midstream: { label: 'Pos Sapan', lat: -7.0, lon: 107.7 },
+  downstream: { label: 'Pos Dayeuhkolot', lat: -6.99, lon: 107.625 },
 }
 
 /** How many hours ahead the panel summarises. */
