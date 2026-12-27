@@ -27,7 +27,6 @@
   --skeleton-base: rgba(255, 255, 255, 0.04);
   --skeleton-highlight: rgba(255, 255, 255, 0.08);
   --overlay-backdrop: rgba(0, 0, 0, 0.88);
-  --locked-overlay: rgba(13, 31, 26, 0.7);
   --map-bg: #0a1a14;
 
   --decor-green: rgba(20, 83, 45, 0.2);
@@ -70,7 +69,6 @@
   --skeleton-base: rgba(15, 40, 30, 0.05);
   --skeleton-highlight: rgba(15, 40, 30, 0.1);
   --overlay-backdrop: rgba(15, 40, 30, 0.35);
-  --locked-overlay: rgba(244, 250, 246, 0.75);
 
   --decor-green: rgba(22, 163, 74, 0.14);
   --decor-teal: rgba(13, 148, 136, 0.14);
@@ -461,10 +459,6 @@ html[data-motion='reduce']::view-transition-new(*) {
 [data-theme='light'] .badge-teal   { background: rgba(13, 148, 136, 0.12); color: #0f766e; border-color: rgba(13, 148, 136, 0.3); }
 [data-theme='light'] .badge-amber  { background: rgba(180, 83, 9, 0.1); color: #92400e; border-color: rgba(180, 83, 9, 0.3); }
 [data-theme='light'] .badge-red    { background: rgba(185, 28, 28, 0.1); color: #b91c1c; border-color: rgba(185, 28, 28, 0.3); }
-
-.locked-overlay {
-  background: var(--locked-overlay);
-}
 
 /* Badges that sit on top of bright artwork need their own dark plate. */
 .chip-on-image {
