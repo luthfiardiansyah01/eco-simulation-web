@@ -1,6 +1,6 @@
 # Current architecture
 
-> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md). Feedback, security and test figures updated at `b212836`, 26 December 2026. Live database status updated at `5b0fb06`, 27 December 2026.
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. This document describes only what exists. Plans are in [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md). Feedback, security and test figures updated at `b212836`, 26 December 2026. Live database status updated at `5b0fb06`, 27 December 2026. Front pages and flood region updated at `2d1b6db`, 27 December 2026.
 
 ## System view
 
@@ -168,3 +168,10 @@ At `5b0fb06`, 338 unit tests and 84 end-to-end tests passed, and the GitHub work
 - **Feedback:** `/feedback` and a popup after the first win on a device (`src/components/feedback/`, `src/lib/feedback-asked.ts`). The popup waits four seconds, and does not open offline or while a win is unsaved. It calls `submit_feedback`.
 - **Response headers** (`next.config.ts`): no framing, no content type sniffing, a referrer policy and no camera, microphone or location. There is no `script-src` policy yet.
 - **Wrong address:** `src/app/not-found.tsx`, in the chosen language, with a link home.
+
+## Flood monitor region and front pages
+
+- **Region:** Greater Bandung. The posts are Majalaya, Sapan and Dayeuhkolot on the Citarum (`src/lib/flood/config.ts`, `live/payload.ts`, `rain/weather.ts`). A provider payload identifies them as `majalaya`, `sapan` and `dayeuhkolot`. Thresholds and travel times are demo values, not checked against this river, and the coordinates are approximate.
+- **Front pages:** guests get a link to email sign-up (`/login?signup=1`); `src/components/ui/RiverScene.tsx` and `RoleCharacter.tsx` draw the illustration and the role characters.
+
+At `2d1b6db`, 338 unit tests and 85 end-to-end tests passed.

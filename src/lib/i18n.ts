@@ -844,9 +844,10 @@ const EN: Record<string, string> = {
   'Simpul Hulu': 'Upstream Node',
   'Simpul Tengah': 'Midstream Node',
   'Simpul Hilir': 'Downstream Node',
-  'Bogor': 'Bogor',
-  'Antara hulu dan hilir': 'Between upstream and downstream',
-  'Jakarta': 'Jakarta',
+  'Majalaya': 'Majalaya',
+  'Sapan': 'Sapan',
+  'Dayeuhkolot': 'Dayeuhkolot',
+  'Sungai Citarum, Bandung Raya': 'Citarum River, Greater Bandung',
   'Prakiraan simpul hilir': 'Downstream forecast',
   'Model demo': 'Demo model',
   'Belum ada kenaikan berarti di hulu. Tidak ada kiriman air yang perlu diwaspadai.':
@@ -895,30 +896,30 @@ const EN: Record<string, string> = {
   'Simulasi': 'Simulation',
   'Data resmi': 'Official data',
   'DATA RESMI': 'OFFICIAL DATA',
-  'Sumber: Dinas SDA Prov. DKI Jakarta lewat BPBD DKI. Diperbarui {time} WIB.':
-    'Source: Jakarta Water Resources Agency via BPBD DKI. Updated {time} WIB.',
-  'Sumber: Dinas SDA Prov. DKI Jakarta lewat BPBD DKI.':
-    'Source: Jakarta Water Resources Agency via BPBD DKI.',
-  'Status resmi Pintu Air Manggarai': 'Official status of Manggarai Sluice Gate',
+  'Sumber: BBWS Citarum. Diperbarui {time} WIB.':
+    'Source: Citarum River Basin Agency (BBWS). Updated {time} WIB.',
+  'Sumber: BBWS Citarum.':
+    'Source: Citarum River Basin Agency (BBWS).',
+  'Status resmi Pos Dayeuhkolot': 'Official status of Dayeuhkolot post',
   'Memuat data resmi…': 'Loading official data…',
   'Sumber data resmi belum dihubungkan': 'The official data source is not connected yet',
   'Data resmi belum diperbarui': 'Official data has not been updated',
   'Data resmi tidak dapat diambil': 'Official data could not be retrieved',
-  'Mode ini butuh API atau izin dari Dinas SDA DKI Jakarta. Sementara itu gunakan mode Simulasi.':
-    'This mode needs an API or permission from the Jakarta Water Resources Agency. Use Simulation mode for now.',
-  'Jangan anggap sungai aman karena data tidak tampil. Pantau bpbd.jakarta.go.id/waterlevel atau hubungi 112.':
-    'Do not assume the river is safe because no data is shown. Check bpbd.jakarta.go.id/waterlevel or call 112.',
+  'Mode ini butuh API atau izin dari BBWS Citarum. Sementara itu gunakan mode Simulasi.':
+    'This mode needs an API or permission from the Citarum River Basin Agency. Use Simulation mode for now.',
+  'Jangan anggap sungai aman karena data tidak tampil. Pantau ffws-bbwscitarum.id atau hubungi 112.':
+    'Do not assume the river is safe because no data is shown. Check ffws-bbwscitarum.id or call 112.',
   'VRASS meneruskan peringatan resmi dan tidak menerbitkan peringatan resmi.':
     'VRASS relays official warnings and does not issue them.',
   'Data terakhir: {time} (tidak terbarui)': 'Last data: {time} (not updated)',
   'Diperbarui: {time}': 'Updated: {time}',
   'Tidak tersedia': 'Not available',
-  'Bendung Katulampa': 'Katulampa Weir',
-  'Bogor (hulu)': 'Bogor (upstream)',
-  'Pos Depok': 'Depok Post',
-  'Depok (tengah)': 'Depok (midstream)',
-  'Pintu Air Manggarai': 'Manggarai Sluice Gate',
-  'Jakarta (hilir)': 'Jakarta (downstream)',
+  'Pos Majalaya': 'Majalaya Post',
+  'Majalaya (hulu)': 'Majalaya (upstream)',
+  'Pos Sapan': 'Sapan Post',
+  'Sapan (tengah)': 'Sapan (midstream)',
+  'Pos Dayeuhkolot': 'Dayeuhkolot Post',
+  'Dayeuhkolot (hilir)': 'Dayeuhkolot (downstream)',
   'Curah hujan sekitar pos': 'Rainfall around the posts',
   'Data hujan belum dihubungkan. Server butuh kunci WeatherAPI.':
     'Rain data is not connected yet. The server needs a WeatherAPI key.',
@@ -938,8 +939,8 @@ const EN: Record<string, string> = {
   'Hujan (simulasi)': 'Rain (simulated)',
   'Grafik tren, geser ke samping untuk melihat seluruhnya':
     'Trend chart, scroll sideways to see all of it',
-  'Hujan di sini bagian dari skenario simulasi, bukan pengukuran. Awan hujan bergerak dari hulu ke hilir dengan jeda sekitar 1 jam ke Depok dan 2 jam ke Manggarai, dan hujan bisa berhenti padahal air masih naik menuju hilir. Hujan nyata ada di panel Curah hujan sekitar pos.':
-    'The rain here is part of the simulated scenario, not a measurement. Rain clouds move from upstream to downstream with a delay of about 1 hour to Depok and 2 hours to Manggarai, and the rain can stop while the water is still rising toward downstream. Real rain is in the Rainfall around the posts panel.',
+  'Hujan di sini bagian dari skenario simulasi, bukan pengukuran. Awan hujan bergerak dari hulu ke hilir dengan jeda sekitar 1 jam ke Sapan dan 2 jam ke Dayeuhkolot, dan hujan bisa berhenti padahal air masih naik menuju hilir. Hujan nyata ada di panel Curah hujan sekitar pos.':
+    'The rain here is part of the simulated scenario, not a measurement. Rain clouds move from upstream to downstream with a delay of about 1 hour to Sapan and 2 hours to Dayeuhkolot, and the rain can stop while the water is still rising toward downstream. Real rain is in the Rainfall around the posts panel.',
   'Skenario "{name}" sudah dipilih tetapi belum berjalan. Hujan dan kenaikan air baru muncul setelah simulasi dimulai.':
     'Scenario "{name}" is selected but not running. Rain and rising water only appear once the simulation starts.',
   '▶ Mulai skenario ini': '▶ Start this scenario',

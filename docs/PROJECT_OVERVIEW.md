@@ -1,6 +1,6 @@
 # VRASS: project overview
 
-> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Status updated at `b212836`, 26 December 2026. Live database status updated at `5b0fb06`, 27 December 2026.
+> Mission game sections updated against commit `befaf37`, home page and guide sections against `98521e3`, and motion sections against `59b9615`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Status updated at `b212836`, 26 December 2026. Live database status updated at `5b0fb06`, 27 December 2026. Front pages and flood region updated at `2d1b6db`, 27 December 2026.
 
 VRASS (Virtual River Awareness Simulation System) is an **Environmental Learning & Simulation Platform**. Students restore river ecosystems through adventure missions and simulations. The primary users are students aged 11–16.
 
@@ -56,6 +56,7 @@ Roles are defined in `supabase/migrations/20261224000000_roles_classes.sql`.
 | Motion | **Implemented** | Home page buttons, page transitions, game effects, quiz, profile and flood monitor, with a setting to turn them off; the owner checked it on a phone on 25 December 2026 and reported no problem |
 | Tester feedback | **Partial** | Built (#43, #44); the owner sent a message on the live site |
 | Security | **Partial** | Audit of 26 December 2026 and its fixes (#45); open items in [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md) |
+| Flood monitor region | **Partial** | Greater Bandung: Majalaya, Sapan and Dayeuhkolot on the Citarum. Demo thresholds; no official data |
 | Languages | **Implemented** | Indonesian (default) and English (`src/lib/i18n.ts`) |
 | Installable app | **Partial** | PWA, plus an Android shell that loads the deployed website |
 

@@ -10,7 +10,7 @@ import { SENSOR_NODE_IDS } from '../types'
  *   {
  *     "updatedAt": "2026-12-21T07:00:00Z" | 1766300400000,
  *     "posts": [
- *       { "id": "katulampa", "waterLevelCm": 40, "rainfallMmH": 0,
+ *       { "id": "majalaya", "waterLevelCm": 40, "rainfallMmH": 0,
  *         "weather": "G", "status": "siaga4" }
  *     ]
  *   }
@@ -19,16 +19,16 @@ import { SENSOR_NODE_IDS } from '../types'
 
 /** Which provider post feeds which node of the monitor. */
 export const LIVE_POST_IDS: Record<SensorNodeId, string> = {
-  upstream: 'katulampa',
-  midstream: 'depok',
-  downstream: 'manggarai',
+  upstream: 'majalaya',
+  midstream: 'sapan',
+  downstream: 'dayeuhkolot',
 }
 
 /** Proper names of the posts, shown instead of the demo node names. */
 export const LIVE_POST_LABELS: Record<SensorNodeId, { label: string; place: string }> = {
-  upstream: { label: 'Bendung Katulampa', place: 'Bogor (hulu)' },
-  midstream: { label: 'Pos Depok', place: 'Depok (tengah)' },
-  downstream: { label: 'Pintu Air Manggarai', place: 'Jakarta (hilir)' },
+  upstream: { label: 'Pos Majalaya', place: 'Majalaya (hulu)' },
+  midstream: { label: 'Pos Sapan', place: 'Sapan (tengah)' },
+  downstream: { label: 'Pos Dayeuhkolot', place: 'Dayeuhkolot (hilir)' },
 }
 
 /** Official status names to the monitor's alert levels. */

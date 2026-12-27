@@ -117,7 +117,7 @@ export default function StationTable({
             id="rain-help"
             className="mt-2 rounded-lg bg-[var(--surface-muted)] p-2 text-[11px] text-[var(--text-secondary)]"
           >
-            {t('Hujan di sini bagian dari skenario simulasi, bukan pengukuran. Awan hujan bergerak dari hulu ke hilir dengan jeda sekitar 1 jam ke Depok dan 2 jam ke Manggarai, dan hujan bisa berhenti padahal air masih naik menuju hilir. Hujan nyata ada di panel Curah hujan sekitar pos.')}
+            {t('Hujan di sini bagian dari skenario simulasi, bukan pengukuran. Awan hujan bergerak dari hulu ke hilir dengan jeda sekitar 1 jam ke Sapan dan 2 jam ke Dayeuhkolot, dan hujan bisa berhenti padahal air masih naik menuju hilir. Hujan nyata ada di panel Curah hujan sekitar pos.')}
           </p>
         )}
       </div>

@@ -83,7 +83,7 @@ describe('GET /api/flood/rain', () => {
     expect(spy).toHaveBeenCalledTimes(3)
     const urls = spy.mock.calls.map((call) => String(call[0]))
     expect(urls.every((u) => u.startsWith('https://api.weatherapi.com/v1/forecast.json?'))).toBe(true)
-    expect(urls[0]).toContain('q=-6.6337%2C106.8369')
+    expect(urls[0]).toContain('q=-7.05%2C107.755')
     expect(JSON.stringify(first)).not.toContain('k-test-123')
     expect(first.locations.downstream.currentMm).toBe(1.2)
 
