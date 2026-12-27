@@ -1,6 +1,6 @@
 # Technical audit
 
-> Findings about the mission games updated against commit `befaf37`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. H1 was resolved afterwards.
+> Findings about the mission games updated against commit `befaf37`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. H1 was resolved afterwards. Live database status updated at `5b0fb06`, 27 December 2026.
 
 **Method:** reading the source and SQL, running the unit tests, and probing the SQL on an embedded Postgres (PGlite) with imitated Supabase roles. Nothing was tested against a real Supabase project, a deployment or an Android device.
 
@@ -10,7 +10,7 @@
 
 | ID | Finding | Evidence | Suggested action |
 |---|---|---|---|
-| H2 | **The live database is behind the app.** On 26 December 2026 the check run by the owner showed the live project `kmunjsuyfjdxyuxghgrt` holding nothing after `20261023000000`: saving wins, classes, student accounts, quizzes and feedback cannot work there until the later migrations are applied. Earlier reports that the migrations had run did not match it | Check query run by the owner | Apply all migrations, then run the check in [`supabase/README.md`](../supabase/README.md#check-what-a-project-has) |
+| H2 | **Migrations are applied by hand, and nothing records which have run.** Until 27 December 2026 the live database lacked everything after `20261023000000` while earlier reports said otherwise. Now applied | Read-only check of the live project | After each migration, run the check in [`supabase/README.md`](../supabase/README.md#check-what-a-project-has) |
 | H3 | **Learning content is a draft.** Objectives, quizzes, reflections, clues and cause-and-effect sentences have had no teacher review, and no students have tried the two-round games | `src/data/lessons.ts`, `src/lib/gameplay/stage-b.ts`, `stage-l2.ts`, the two game screens | Teacher review and a trial with 3 to 5 students |
 | H4 | **Child consent is not enforced for email sign-up.** School-issued accounts exist, but anyone can still register with an email and password | `LoginForm.tsx`, `src/app/privacy/page.tsx` | Decide whether email sign-up stays open to students; legal review |
 | H5 | **The winning paths are narrow.** Computed over every plan: level 1 wins are 11 of 306 (easy), 3 of 236 (normal), 2 of 191 (hard); level 2 15 of 1152, 11 of 1124, 3 of 893. Students may give up | `src/lib/gameplay/stage-b.ts`, `stage-l2.ts` | Watch a trial; add coins if needed (needs a migration) |
@@ -123,3 +123,25 @@ from pg_proc where pronamespace = 'public'::regnamespace
 Every page was opened at 360 px in Indonesian with the dark theme and in English with the light theme, on a production build with a mocked Supabase. No page overflowed, and no control lacked a name. Fixed in #46: the default English 404 page, a profile that stayed silent when achievements failed to load, controls of 16 to 23 px, and two tests that tapped before the page was ready.
 
 Not checked: signed-in teacher and student flows against the live project, an Android device or APK, load from many users, and the lesson content. Left as is: most pages share one tab title, and breadcrumb links are small.
+
+## Full audit, 27 December 2026
+
+On 27 December 2026 the migrations were applied to the live project. A read-only check from outside then found every table present and closed to guests, and the public leaderboard refused. The owner reports trying, on the live site the same day, a teacher sign-in with a class, a student sign-in with class code and PIN, a won mission that saved, and a feedback message.
+
+Measured on a production build with a mocked Supabase:
+
+- **Accessibility:** axe (WCAG 2 A and AA) reported no violation on 17 pages in both themes. It cannot judge text over gradients. No screen reader test was made.
+- **Speed**, at 4x slower CPU and slow 4G: home, both missions and the flood monitor loaded in 2.0 to 2.5 s, 270 to 374 KB.
+- **Load**, 100 requests at once on one computer: no errors. This says nothing about the capacity of Vercel or Supabase.
+
+Fixed since: the "DATA SIMULASI" label was hard to read in the light theme (#48).
+
+Open:
+
+- No backup or restore procedure, and no recovery plan.
+- No error tracking, uptime check, alerts or record of teacher actions.
+- Parental consent is stated in the privacy page but never asked for, and the page names no retention period. No review against PP 17/2025 has been made.
+- `main` is not protected, and there are no release tags.
+- Server functions ran in `iad1` (United States) while requests entered through Singapore.
+- The `phaser` package and three functions in `src/lib/supabase/progress.ts` are unused.
+- Some light-theme text is just under the contrast minimum, and much of the flood monitor is under 12 px.

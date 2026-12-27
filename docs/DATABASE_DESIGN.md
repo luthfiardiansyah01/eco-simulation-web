@@ -1,6 +1,6 @@
 # Database design
 
-> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Source: `supabase/schema.sql` and `supabase/migrations/`. **The state of any real database is not verified here.** Migrations and live state updated at `b212836`, 26 December 2026.
+> Mission game sections updated against commit `20997f5`, 25 December 2026; the rest was verified against `2771a34`, 23 December 2026. Source: `supabase/schema.sql` and `supabase/migrations/`. **The state of any real database is not verified here.** Migrations and live state updated at `b212836`, 26 December 2026. Live database status updated at `5b0fb06`, 27 December 2026.
 
 # Part 1: existing (Implemented in SQL)
 
@@ -116,7 +116,7 @@ select to_regprocedure('public.delete_my_account()') is not null as privacy,
 
 ## State of the live project
 
-On 26 December 2026 the check run by the owner showed the live project `kmunjsuyfjdxyuxghgrt` holding nothing after `20261023000000`: saving wins, classes, student accounts, quizzes and feedback cannot work there until the later migrations are applied. The query to check it is in [`supabase/README.md`](../supabase/README.md#check-what-a-project-has).
+On 27 December 2026 the migrations were applied to the live project. A read-only check from outside then found every table present and closed to guests, and the public leaderboard refused. The owner reports trying, on the live site the same day, a teacher sign-in with a class, a student sign-in with class code and PIN, a won mission that saved, and a feedback message. The day before, the project held nothing after `20261023000000`, because migrations are applied by hand and nothing records which have run. After any new migration, run the query in [`supabase/README.md`](../supabase/README.md#check-what-a-project-has).
 
 # Part 2: proposed (not built)
 
