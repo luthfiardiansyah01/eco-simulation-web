@@ -631,3 +631,40 @@ a {
     min-height: 2.75rem;
   }
 }
+
+/* The river picture on the home and sign-in pages (RiverScene). */
+.river-scene {
+  --scene-sky: #12343b;
+  --scene-sun: #fde68a;
+  --scene-cloud: rgba(203, 240, 232, 0.22);
+  --scene-mountain: #1d4a45;
+  --scene-hill: #1f5c3c;
+  --scene-land: #2b7a47;
+  --scene-water: #1f8fb0;
+  --scene-foam: rgba(224, 247, 255, 0.75);
+  --scene-tree: #4ade80;
+  --scene-trunk: #5b3a24;
+  --scene-wall: #e7d9bd;
+  --scene-roof: #d9663f;
+}
+[data-theme='light'] .river-scene {
+  --scene-sky: #cfeefb;
+  --scene-sun: #fbbf24;
+  --scene-cloud: #ffffff;
+  --scene-mountain: #8fc3b8;
+  --scene-hill: #6fbf7f;
+  --scene-land: #86cf7a;
+  --scene-water: #38bdf8;
+  --scene-tree: #15803d;
+  --scene-wall: #fff7e8;
+}
+.scene-flow { stroke-dasharray: 8 14; animation: scene-flow 2.4s linear infinite; }
+.scene-cloud { animation: scene-cloud 14s ease-in-out infinite alternate; }
+.scene-cloud-far { animation-duration: 20s; animation-direction: alternate-reverse; }
+@keyframes scene-flow { to { stroke-dashoffset: -44; } }
+@keyframes scene-cloud { to { transform: translateX(34px); } }
+@media (prefers-reduced-motion: reduce) {
+  .scene-flow, .scene-cloud { animation: none; }
+}
+[data-motion='reduce'] .scene-flow,
+[data-motion='reduce'] .scene-cloud { animation: none; }

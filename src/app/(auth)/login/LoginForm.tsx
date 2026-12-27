@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useSound } from '@/components/audio/SoundProvider'
 import { useI18n } from '@/components/settings/PreferencesProvider'
+import RiverScene from '@/components/ui/RiverScene'
 import RoleChooser from '@/components/auth/RoleChooser'
 
 export default function LoginForm({
@@ -103,9 +104,10 @@ export default function LoginForm({
       <div className="max-w-sm w-full relative z-10">
 
         {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <span className="text-3xl float">🌿</span>
+        <div className="text-center mb-5">
+          <RiverScene className="h-28 mb-3" />
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <span aria-hidden="true" className="text-3xl float">🌿</span>
             <h1 className="text-2xl font-bold shimmer-text">VRASS</h1>
           </div>
           <p className="text-sm text-[var(--text-muted)]">

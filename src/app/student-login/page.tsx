@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { BackLink } from '@/components/layout/Navigation'
 import RoleChooser from '@/components/auth/RoleChooser'
+import RiverScene from '@/components/ui/RiverScene'
 import StudentLoginForm from '@/components/auth/StudentLoginForm'
 import { getTranslator } from '@/lib/i18n-server'
 
@@ -17,6 +18,7 @@ export default async function StudentLoginPage() {
       <div className="mx-auto max-w-sm">
         <BackLink href="/login" label={t('Kembali ke Masuk')} />
         <div className="mt-4">
+          <RiverScene className="h-28 mb-4" />
           <RoleChooser current="student" />
         </div>
         <div className="eco-card p-6">
