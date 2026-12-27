@@ -32,6 +32,8 @@ const EN: Record<string, string> = {
   'Pakai kode kelas': 'Use a class code',
   'Masuk akun guru': 'Teacher sign-in',
   'Tanpa daftar': 'No sign-up',
+  '📧 Daftar pakai email untuk menyimpan progres': '📧 Sign up with email to save progress',
+  'Di bawah 18 tahun? Minta izin orang tua atau guru dulu.': 'Under 18? Ask a parent or teacher first.',
   'Lihat semua mode': 'See all modes',
   'Pilih wilayah dan misi': 'Choose a region and mission',
   // Flood page guide

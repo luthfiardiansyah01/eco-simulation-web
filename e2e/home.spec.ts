@@ -33,6 +33,18 @@ test('a guest can start playing', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Turunkan hujan' })).toBeVisible()
 })
 
+test('a resident can find where to sign up with email', async ({ page }) => {
+  await mockSupabase(page)
+  await page.goto('/')
+
+  await expect(page.getByText('Minta izin orang tua atau guru', { exact: false })).toBeVisible()
+  await page.getByRole('link', { name: /Daftar pakai email/ }).click()
+
+  await expect(page).toHaveURL(/\/login\?signup=1$/)
+  await expect(page.getByRole('button', { name: /Buat Akun/ })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Siapa kamu?' })).toHaveCount(0)
+})
+
 test('nothing overflows at 360 px and every control is big enough to tap', async ({ page }) => {
   await mockSupabase(page)
   await page.goto('/')
@@ -69,5 +81,6 @@ test('a signed-in player continues with the next mission', async ({ page }) => {
   await expect(resume).toHaveAttribute('href', '/briefing/west-java/2')
   await expect(page.getByRole('button', { name: 'Keluar' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Siapa kamu?' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Daftar pakai email/ })).toHaveCount(0)
   expect(await overflow(page)).toBeLessThanOrEqual(0)
 })

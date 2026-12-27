@@ -14,9 +14,9 @@ const STATUS_MESSAGES: Record<string, string> = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; message?: string }>
+  searchParams: Promise<{ error?: string; message?: string; signup?: string }>
 }) {
-  const { error, message } = await searchParams
+  const { error, message, signup } = await searchParams
   const { t } = await getTranslator()
   const initialError = error
     ? t(ERROR_MESSAGES[error] ?? 'Terjadi kesalahan autentikasi.')
@@ -33,7 +33,8 @@ export default async function LoginPage({
       backLabel={t('← Kembali ke Beranda')}
     >
       <LoginForm
-        key={`${initialError}-${initialMessage}`}
+        key={`${initialError}-${initialMessage}-${signup}`}
+        initialSignUp={signup === '1'}
         initialError={initialError}
         initialMessage={initialMessage}
       />
